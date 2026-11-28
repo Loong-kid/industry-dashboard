@@ -21,7 +21,7 @@ class ProcessEtchSpecsTests(unittest.TestCase):
             self.assertTrue(set(view['keys']) <= columns)
         for sid, source in self.doc['sources'].items():
             self.assertTrue(source['url'].startswith('https://'), sid)
-            self.assertIn(source['kind'], ('page', 'release', 'history', 'user'))
+            self.assertIn(source['kind'], ('page', 'release', 'history', 'filing', 'user'))
         for row in self.doc['rows']:
             self.assertIn(row['group'], GROUPS)
             self.assertIn(row['company'], COMPANIES)
@@ -69,6 +69,11 @@ class ProcessEtchSpecsTests(unittest.TestCase):
         self.assertEqual(self.rows['hht-9060']['launched'], '2024-11-27')
         self.assertEqual(self.rows['naura-helix']['launched'], '2026-10-29')
         self.assertIn('5,000', self.rows['amec-drie']['adoption'])
+        # 2026-11-29: Korean dates and SEMES tool names from DART business reports.
+        self.assertEqual(self.rows['tes-cumax']['launched'], '2012')
+        self.assertEqual(self.rows['psk-precia']['launched'], '2021-03')
+        self.assertIn('HARC', self.rows['semes-michelan-o3']['apps'])
+        self.assertNotIn('semes-etch', self.rows)
 
     def test_catalog_builds_process_detail_tabs(self):
         catalog = json.loads((ROOT / 'data/catalog.json').read_text(encoding='utf-8'))

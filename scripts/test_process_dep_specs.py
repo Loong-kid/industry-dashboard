@@ -20,7 +20,7 @@ class ProcessDepSpecsTests(unittest.TestCase):
             self.assertTrue(set(view['keys']) <= columns)
         for sid, source in self.doc['sources'].items():
             self.assertTrue(source['url'].startswith('https://'), sid)
-            self.assertIn(source['kind'], ('page', 'release', 'history', 'user'))
+            self.assertIn(source['kind'], ('page', 'release', 'history', 'filing', 'user'))
         for row in self.doc['rows']:
             self.assertIn(row['group'], GROUPS)
             self.assertIn(row['company'], COMPANIES)
@@ -66,6 +66,10 @@ class ProcessDepSpecsTests(unittest.TestCase):
         self.assertEqual(self.rows['wonik-noa']['launched'], '2018-02')
         self.assertIn('±500', self.rows['tes-keid']['figures'])
         self.assertEqual(self.rows['amat-trillium-ald']['launched'], '2026-04-08')
+        self.assertEqual(self.rows['tes-keid']['launched'], '2022')
+        self.assertEqual(self.rows['tes-challenger']['launched'], '2013')
+        self.assertEqual(self.rows['eugene-harrier-m']['launched'], '2020')
+        self.assertEqual(self.doc['sources']['dart_tes']['kind'], 'filing')
 
     def test_catalog_places_matrix_and_table(self):
         catalog = json.loads((ROOT / 'data/catalog.json').read_text(encoding='utf-8'))

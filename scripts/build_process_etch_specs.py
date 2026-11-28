@@ -47,9 +47,18 @@ COMPANIES = {  # display order = matrix column order; value = country
     'AMEC': '중국', 'NAURA': '중국', '세메스': '한국', '브이엠': '한국', '테스': '한국', '피에스케이': '한국',
 }
 KIND_NOTE = {'page': '공식 제품 페이지 기재', 'release': '공식 보도자료 기재', 'history': '회사 연혁·제품 페이지 기재',
-             'user': '사용자 제공 자료'}
+             'filing': '사업보고서(DART) 기재', 'user': '사용자 제공 자료'}
 SOURCE_NOTE = {'page': '제품 페이지 본문.', 'release': '보도자료·뉴스 원문.', 'history': '회사 홈페이지 연혁·제품 소개.',
-               'user': '사용자가 제공한 자료.'}
+               'filing': '금융감독원 전자공시(DART) 사업보고서 원문 (연구개발 실적·주요 제품).', 'user': '사용자가 제공한 자료.'}
+DART = 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo='
+# 2025 business reports (filed 2026-03) read through the OpenDART API.
+DART_SOURCES = {
+    'dart_tes': ('테스 사업보고서 (2025.12) · 연구개발 실적', DART + '20260313000585', 'filing'),
+    'dart_psk': ('피에스케이 사업보고서 (2025.12) · 연구개발 실적', DART + '20260323000017', 'filing'),
+    'dart_semes': ('세메스 사업보고서 (2025.12) · 연구개발 실적', DART + '20260331003653', 'filing'),
+    'dart_vm': ('브이엠 사업보고서 (2025.12) · 연구개발 실적', DART + '20260320000666', 'filing'),
+    'dart_eugene': ('유진테크 사업보고서 (2025.12) · 연구개발 실적', DART + '20260319000837', 'filing'),
+}
 
 TEL = 'https://www.tel.com/'
 AMAT = 'https://www.appliedmaterials.com/us/en/semiconductor/products/shape/etch/'
@@ -138,7 +147,6 @@ SOURCES = {
     'naura_r_glaion': ('NAURA 뉴스 2026-06-02 · GCIB 식각기 Acme Glaion130 발표', 'https://mp.weixin.qq.com/s/vIkTVCqxusI11kvv7_cp5A', 'release'),
     'naura_r_helix': ('NAURA 뉴스 2026-10-29 · 마이크로파 ECR 식각기 Acme Helix430 발표', 'https://mp.weixin.qq.com/s/dr473sNlWcLF8EBumgKrOg', 'release'),
     # Korean makers
-    'semes_p': ('세메스 · 제품 페이지 (식각: Oxide·Poly)', 'https://www.semes.com/ko/product/product/view', 'page'),
     'vm_h': ('브이엠 · 회사 연혁', VM + 'History', 'history'),
     'vm_poly': ('브이엠 · Poly Etcher 제품 페이지', VM + 'PolyEtcherbrSystem', 'history'),
     'vm_metal': ('브이엠 · Metal Etcher 제품 페이지', VM + 'MetalEtcherSystem', 'history'),
@@ -147,6 +155,7 @@ SOURCES = {
     'tes_p': ('테스 · 반도체 장비 제품 페이지', 'https://www.hites.co.kr/bbs/board.php?bo_table=b1', 'page'),
     'psk_p': ('피에스케이 · Edge clean 제품 페이지', 'https://www.pskinc.com/producttech/edge_clean.php', 'page'),
 }
+SOURCES.update(DART_SOURCES)
 # Lam sources keep their own ids with a lam_ prefix.
 for sid, (title, url) in lam.SOURCES.items():
     SOURCES['lam_' + sid] = (title, url, 'release' if sid.startswith('r_') else 'page')
@@ -371,40 +380,57 @@ PRODUCTS = [
         apps='첨단 로직·메모리 방향성 식각(마스크 층 절감·측벽 거칠기 감소·브리지 결함 제거) · 첨단 패키징 표면 활성화 · 실리콘 포토닉스 · AR/VR 격자',
         tech='가스 클러스터 이온원 · 고속 이동 하부 전극 · 인시투 막 두께 측정으로 웨이퍼 국소 정밀 수정')),
     # ---------------- 한국 ----------------
-    ('semes-etch', '세메스 식각 장비 (Oxide·Poly)', '세메스', '유전체 식각', 'semes_p', dict(
-        method='산화막·폴리 건식 식각', status=ON_SALE, figures='공식 사이트에 장비명·사양 미공개', adoption=NO_FIG,
-        apps='산화막 · 폴리')),
+    ('semes-michelan-o3', 'MICHELAN O3', '세메스', '유전체 식각', 'dart_semes', dict(
+        method='CCP 플라즈마 식각', status='상품화', figures='양산성 극대화(생산성·세정 주기·소모품 비용) 주장, 수치 미기재',
+        adoption='사업보고서상 상품화 (출시 연도 미기재)', apps='고종횡비 콘택(HARC) 식각 · 비아·다마신 식각',
+        lineup='MICHELAN O3 · O5 (CCP) · C4 (ICP)')),
+    ('semes-michelan-o5', 'MICHELAN O5', '세메스', '유전체 식각', 'dart_semes', dict(
+        method='CCP 플라즈마 식각 (고출력)', status='상품화', figures='고출력·고선택비·내구성 강화 주장, 수치 미기재',
+        adoption='사업보고서상 상품화 (출시 연도 미기재)', apps='고종횡비 콘택(HARC) 식각')),
+    ('semes-michelan-c4', 'MICHELAN C4', '세메스', '도체 식각', 'dart_semes', dict(
+        method='ICP 플라즈마 식각', status='상품화', figures='UPEH·세정 주기 극대화, 경시 변화 최소화 주장 (수치 미기재)',
+        adoption='사업보고서상 상품화 (출시 연도 미기재)', apps='WLP · SOH(스핀온 하드마스크) · DPT(이중 패터닝) 식각')),
     ('vm-leo-nk', 'Leo NK I · NK I-C', '브이엠', '도체 식각', 'vm_poly', dict(
         method='폴리(도체) 식각', status=ON_SALE, launched=('2016-01', 'vm_h'), config='300 mm', figures=NO_FIG,
         adoption=('NK I: 2016-01 SK하이닉스 양산 판매 · NK I-C: 2017-12 SK하이닉스 양산, 2018-04 SK하이닉스 우시 수출', 'vm_h'),
         apps='폴리 식각 (메모리)', lineup=('Leo NK I(2015-05 개발) · NK I-C(2016-06 개발)', 'vm_h'))),
     ('vm-leo-wh', 'Leo WH', '브이엠', '도체 식각', 'vm_poly', dict(
         method='폴리(도체) 식각', status=ON_SALE, launched=('2021-01', 'vm_h'), config='300 mm', figures=NO_FIG,
-        adoption=('2021-01 SK하이닉스 양산 판매 성공', 'vm_h'), apps='폴리 식각 (메모리)')),
+        adoption=('2021-01 SK하이닉스 양산 판매 성공', 'vm_h'), apps='폴리 식각 (메모리)',
+        lineup=('Leo WH(2세대, 2019-01~2020-12 개발) · Leo WH LT(극저온 고종횡비 콘택 폴리, 2021~2022 개발, 양산 판매 시작)', 'dart_vm'))),
     ('vm-leo-ws', 'Leo WS', '브이엠', '도체 식각', 'vm_poly', dict(
         method='폴리(도체) 식각', status='개발 완료 (2027 양산 판매 예정)', config='300 mm', figures=NO_FIG,
-        adoption='2025년 개발 완료, 2027년 양산 판매 예정', apps='폴리 식각')),
+        adoption=('3세대 폴리 식각기, 2021-01~2025-12 개발 · 2025 하반기 고객사 HW·공정 평가 완료 · 2026-03 고객 JDP 예정 · 개량형 Leo WSE 개발 중', 'dart_vm'),
+        apps='폴리 식각', tech=('Leo WH 대비 모든 공정 성능 우위 (회사 평가)', 'dart_vm'))),
     ('vm-nardo-m', 'Nardo-M', '브이엠', '금속 식각', 'vm_metal', dict(
         method='금속 식각', status=ON_SALE, launched=('2020-10', 'vm_h'), config='300 mm', figures=NO_FIG,
         adoption=('2020-10 SK하이닉스 우시 수출 · 2021-01 SK하이닉스 양산 판매 (2009년 국내 첫 300 mm 금속 식각 양산 판매)', 'vm_h'),
         apps='금속 배선 식각')),
     ('vm-oxide', 'Oxide Etcher (개발 중)', '브이엠', '유전체 식각', 'vm_oxide', dict(
         method='산화막(유전체) 식각', status=DEV, figures=NO_FIG, adoption='2026년 개발 완료 예정, 2028년 양산 판매 예정',
-        apps='유전체 식각')),
+        apps='유전체 식각',
+        tech=('국책과제 "차세대 300 mm 고종횡비 산화막 건식 식각 장비"(2022-06~2025-12): CCP 방식·고출력 RF, 정량 목표 달성·공인 평가 완료', 'dart_vm'))),
     ('vm-apes', 'APES A (원자층 식각, 개발 중)', '브이엠', '선택적·등방성 식각', 'vm_dev', dict(
-        method='원자층 식각(ALE)', status=DEV, figures=NO_FIG, adoption='2027년 개발 완료 예정, 2029년 양산 판매 예정', apps='원자층 식각')),
+        method='원자층 식각(ALE)', status=DEV, figures=NO_FIG, adoption='2027년 개발 완료 예정, 2029년 양산 판매 예정', apps='원자층 식각',
+        tech=('국책과제 10 nm 이하 딥 트렌치 실리콘용 하이브리드 ALE: 1차년도 열 ALE 알파 챔버 타당성 시험 완료', 'dart_vm'))),
     ('tes-cumax', 'CUMAX', '테스', '선택적·등방성 식각', 'tes_p', dict(
         method='가스·라디칼 기반 등방성 식각 (CCP 라디칼 + 가스)', status=ON_SALE, figures='SiGe 선택비 200 이상',
-        adoption=NO_FIG,
+        launched=('2012', 'dart_tes'),
+        adoption=('CUMAX ET·FT 2012 양산 적용 · AT·HTi 2017 양산 적용 (건식 기상 식각 + 처리·세정 하이브리드, 2011 개발 완료)', 'dart_tes'),
         apps='자연 산화막 제거 · 산화막 측면 리세스 · 에어갭 · 3D 구조 산화막 패터닝 · 3D DRAM·로직 SiGe 적층 식각 · 폴리 하드마스크 제거',
         tech='램프 가열 인시투 건식 세정 · 고속 반복 식각 · 질화막 대비 선택비 가변 (회사 분류는 건식 세정)')),
     ('tes-spica', 'SPICA', '테스', '선택적·등방성 식각', 'tes_p', dict(
-        method='CCP 플라즈마 라디칼 식각 (플라즈마 손상 없음)', status=ON_SALE, figures=NO_FIG, adoption=NO_FIG,
+        method='CCP 플라즈마 라디칼 식각 (플라즈마 손상 없음)', status=ON_SALE, figures=NO_FIG, launched=('2022', 'dart_tes'),
+        adoption=('2022 양산 적용 · SiCN 리세스용 라디칼 식각, 습식 세정 대체 기대', 'dart_tes'),
         apps='등방성 질화막 리세스 · 폴리 세정 · 3D 구조 질화막 패터닝 · SiGe 적층 고선택 패터닝 · 뒷면 제거',
         tech='고속 반복 식각 · 인시투 챔버 세정 · 높은 식각 속도·선택비')),
     ('psk-precia', 'PRECIA (Edge clean)', '피에스케이', '베벨·가장자리', 'psk_p', dict(
-        method='이중 플라즈마 소스 베벨 식각', status=ON_SALE, figures='높은 생산성·낮은 CoO (수치 미기재)', adoption=NO_FIG,
+        method='이중 플라즈마 소스 베벨 식각', status=ON_SALE, figures='높은 생산성·낮은 CoO (수치 미기재)',
+        launched=('2021-03', 'dart_psk'), adoption=('개발 2017-04~2021-03 · 20 nm 이하 소자 가장자리 공정용', 'dart_psk'),
         apps='웨이퍼 가장자리(베벨) 막·잔여물 제거', tech='이중 플라즈마 소스 · 자동 웨이퍼 센터링 · 비전 시스템으로 베벨 식각 모니터링')),
+    ('psk-ale', '피에스케이 원자층 식각(ALE) 장비', '피에스케이', '선택적·등방성 식각', 'dart_psk', dict(
+        method='원자층 식각(ALE, 실시간 공정 제어)', status='개발 완료 (2023-12, 국책과제)', launched='2023-12', figures=NO_FIG,
+        adoption='산업통상자원부 과제 2020-07~2023-12 개발 (제품명 미기재)', apps='차세대 원자층 식각')),
 ]
 
 FIELD_KEYS = [c['id'] for c in COLUMNS if c['id'] not in ('name', 'country')]
@@ -465,7 +491,7 @@ def build():
         note=('같은 식각 분야(도체·유전체·선택적 식각 등)에서 업체별 장비를 비교합니다. 위 대결표는 분야별로 각 업체가 내놓은 장비와 출시 연도를, '
               '아래 표는 장비별 세부 내용을 보여 줍니다. 제조사는 처리량·가격을 공개하지 않아 빈칸이며, 비용 우위는 제조사가 밝힌 주장(면적·소유비용 등)만 옮겼습니다. '
               '"출시"는 제조사가 밝힌 시점이고 기준이 제각각(출시·발표·첫 양산 판매)이라 셀에 마우스를 올려 근거를 확인하세요. '
-              '세메스는 공식 사이트에 장비명·사양이 없어 분류만 적었습니다. 테스 CUMAX·SPICA는 회사가 건식 세정으로 분류하지만 '
+              '국내 업체 출시일은 사업보고서(DART) 연구개발 실적의 양산 적용·개발 완료 시점이고, 세메스 장비명도 사업보고서에서 확인했습니다. 테스 CUMAX·SPICA는 회사가 건식 세정으로 분류하지만 '
               '선택적·등방성 식각 경쟁 장비라 여기 넣었습니다. 드라이 스트립·애싱 장비는 세정·스트립 분야에서 따로 다룹니다.'))
 
 

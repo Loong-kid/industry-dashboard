@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 
 import build_amat_dep_specs as amat
-from build_process_etch_specs import KIND_NOTE, NO_FIG, ON_SALE, SOURCE_NOTE
+from build_process_etch_specs import DART_SOURCES, KIND_NOTE, NO_FIG, ON_SALE, SOURCE_NOTE
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'data/semicon/process_dep_specs.json'
@@ -203,6 +203,7 @@ SOURCES = {
     # 테스
     'tes_p': ('테스 · 반도체 장비 제품 페이지 (PECVD)', 'https://www.hites.co.kr/bbs/board.php?bo_table=b1', 'page'),
 }
+SOURCES.update(DART_SOURCES)
 # Applied Materials sources keep their own ids with an amat_ prefix.
 for sid, (title, url) in amat.SOURCES.items():
     SOURCES['amat_' + sid] = (title, url, 'release')
@@ -590,34 +591,44 @@ PRODUCTS = [
     # ---------------- 유진테크 ----------------
     ('eugene-bluejay', 'BlueJay', '유진테크', FURNACE, 'eug_bluejay', dict(
         method='단일 웨이퍼 열 LPCVD (다중 챔버)', status=ON_SALE, config='최대 800°C · 이중 구역 온도 제어', figures=NO_FIG,
+        launched=('2004', 'dart_eugene'),
         adoption=('회사 연혁: 2003-12 Nitride CVD 장비 첫 수출(Hynix America) · 2007-03 삼성전자에 300 mm Nitride CVD 공급 (제품명 미기재)', 'eug_h'),
         apps='Poly·a-Si · SiN · SiBN · SiOCN · SiO2 (3D NAND 채널 Si·ON 적층, DRAM 하드마스크 등)',
         lineup='BlueJay · BlueJay-e(소형, 낮은 CoO)', tech='기존 배치 퍼니스 대비 낮은 열 예산 · 인시투 건식 세정')),
     ('eugene-harrier-l', 'Harrier-L', '유진테크', FURNACE, 'eug_harrier_l', dict(
-        method='대형 배치 열·플라즈마 ALD·LPCVD', status=ON_SALE, config='배치 최대 150장 · 7+1 구역 히터', figures=NO_FIG, adoption=NO_FIG,
+        method='대형 배치 열·플라즈마 ALD·LPCVD', status=ON_SALE, config='배치 최대 150장 · 7+1 구역 히터', figures=NO_FIG,
+        launched=('2021', 'dart_eugene'), adoption=('사업보고서: 3D 소자용 12인치 배치형 열·플라즈마 ALD 설비 2019-07~2021 개발 성공, 판매 중 (과제명 기준)', 'dart_eugene'),
         apps='초박막 a-Si · 저온 고품질 산화막·질화막 · 3D NAND 터널·블로킹·갭필 산화막 · 스페이서', tech='고진공 컨덕턴스 · 인시투 세정')),
     ('eugene-harrier-m', 'Harrier-M', '유진테크', FURNACE, 'eug_harrier_m', dict(
-        method='미니 배치 ALD (400~850°C)', status=ON_SALE, config='이중 튜브 · 5+1 구역 히터', figures=NO_FIG, adoption=NO_FIG,
+        method='미니 배치 ALD (400~850°C)', status=ON_SALE, config='이중 튜브 · 5+1 구역 히터', figures=NO_FIG,
+        launched=('2020', 'dart_eugene'), adoption=('사업보고서: 차세대 3D NAND용 미니 배치 ALD 2017~2020 개발 성공, 판매 중 (과제명 기준)', 'dart_eugene'),
         apps='PMOS TiN · low-k 스페이서 SiOCN · ALD SiO·SiN · 차지 트랩 질화막 · 커패시터 TiN 전극', tech='좁은 간격·넓은 보트 피치의 층류')),
     # ---------------- 테스 ----------------
     ('tes-challenger', 'Challenger', '테스', PECVD, 'tes_p', dict(
-        method='PECVD 탄소 하드마스크 (300~650°C)', status=ON_SALE, figures=NO_FIG, adoption=NO_FIG,
+        method='PECVD 탄소 하드마스크 (300~650°C)', status=ON_SALE, figures=NO_FIG, launched=('2013', 'dart_tes'),
+        adoption=('매출 주력 제품 (Challenger 300HTi·HTx 등)', 'dart_tes'),
+        lineup=('HT+(2013)·HTi(2014)·HTx(2015)·HTe·HTA(2018)·SE/SE+(2024) 양산 적용 · Challenger TE(EUV 하부층, 개발 중)', 'dart_tes'),
         apps='라인·콘택·고종횡비 식각용 하드마스크 · 갭필 탄소·탄소 라이너 · EUV 하부층 (DRAM·3D NAND·로직)',
         tech='2구역 히터로 가장자리 조정 · 금속 도핑 탄소(선택비·제거 용이)')),
     ('tes-cygnus', 'CYGNUS', '테스', PECVD, 'tes_p', dict(
-        method='PECVD 저온 식각 하드마스크', status=ON_SALE, figures=NO_FIG, adoption=NO_FIG, apps='DRAM 식각 하드마스크',
+        method='PECVD 저온 식각 하드마스크 (ICP 방식 고밀도 ACL)', status=('개발 중 (2023~)', 'dart_tes'), figures=NO_FIG,
+        adoption=('국내 첫 ICP 방식 저온 ACL 증착 (사업보고서상 2023~ 진행 중)', 'dart_tes'), apps='DRAM 식각 하드마스크',
         tech='높은 식각 선택비 · 낮은 선폭 거칠기(LWR)')),
     ('tes-keid', 'KEID', '테스', BACK, 'tes_p', dict(
-        method='뒷면 PECVD (SiO2·SiN, 300~550°C)', status=ON_SALE, figures='휨 ±500 µm 제어', adoption=NO_FIG,
+        method='뒷면 PECVD (SiO2·SiN, 300~550°C)', status=ON_SALE, figures='휨 ±500 µm 제어', launched=('2022', 'dart_tes'),
+        adoption=('2022 양산 적용 · 국내 최초 휨 제어 뒷면 증착', 'dart_tes'),
         apps='웨이퍼 휨 제어 · 오버레이·뒷면 손상 개선', tech='균일도·저결함·균열 저항')),
     ('tes-saiph', 'SAIPH', '테스', PECVD, 'tes_p', dict(
-        method='PECVD low-k', status=ON_SALE, config='트윈·쿼드 챔버', figures='k=2.5~3.0', adoption=NO_FIG, apps='DRAM·로직 low-k·ULK 산화막',
+        method='PECVD low-k', status=ON_SALE, config='트윈·쿼드 챔버', figures='k=2.5~3.0', launched=('2022', 'dart_tes'),
+        adoption=('2022 양산 적용 · 전량 수입하던 외산 장비 대체', 'dart_tes'), apps='DRAM·로직 low-k·ULK 산화막',
         tech='균일도·접착력·기계 특성')),
     ('tes-tetra', 'TETRA', '테스', PECVD, 'tes_p', dict(
-        method='PECVD 유전막 (200~550°C)', status=ON_SALE, figures=NO_FIG, adoption=NO_FIG,
+        method='PECVD 유전막 (200~550°C)', status=('개발 중 (2019~)', 'dart_tes'), figures=NO_FIG,
+        adoption=('국내 첫 쿼드 챔버 SiCN 장비, 외산 대체 목표 (사업보고서상 2019~ 진행 중)', 'dart_tes'),
         apps='식각 정지막·본딩 SiCN · 패시베이션 SiN · low-k·ULK · ON 적층 · 하이브리드 본딩 PE-SiCN', tech='여러 공정용 플랫폼')),
     ('tes-meissa', 'MEISSA', '테스', PECVD, 'tes_p', dict(
-        method='PECVD (a-Si·SiON·고온 SiN)', status=ON_SALE, figures=NO_FIG, adoption='양산 검증 완료 (수치 미기재)',
+        method='PECVD (a-Si·SiON·고온 SiN)', status=ON_SALE, figures=NO_FIG, launched=('2021', 'dart_tes'),
+        adoption=('2021 양산 적용 · 기존 ACL과 다른 a-Si 하드마스크', 'dart_tes'),
         apps='α-Si · SiON · 고온 SiN (DRAM·3D NAND)', tech='공정 전환 쉬움 · 높은 처리량')),
 ]
 
@@ -680,7 +691,7 @@ def build():
               '넣었고 측정 조건이 제각각이라 단순 비교하면 안 됩니다. 비용 우위는 제조사가 밝힌 주장(면적·CO2·소유비용 등)만 옮겼습니다. '
               '"출시"는 제조사가 밝힌 시점이고 기준이 제각각(출시·발표·첫 출하·개발 완료)이라 셀에 마우스를 올려 근거를 확인하세요. '
               'Applied Materials 행은 보도자료의 발표일이라 오래된 제품군은 개량판 날짜입니다. 플라즈마 질화·산화 같은 처리 장비와 '
-              '하이브리드 본딩 장비는 넣지 않았습니다.'))
+              '하이브리드 본딩 장비는 넣지 않았습니다. 국내 업체 출시일은 사업보고서(DART) 연구개발 실적의 양산 적용·개발 완료 시점입니다.'))
 
 
 if __name__ == '__main__':
