@@ -48,12 +48,14 @@ class AmatDepSpecsTests(unittest.TestCase):
         self.assertEqual(len(self.rows), 18)
         self.assertEqual({r['group'] for r in self.doc['rows']}, set(GROUPS))
 
-    def test_catalog_places_table_in_deposition_process_tab(self):
-        # 2026-11-28: moved from 전공정 (financials) to 전공정 세부 > 증착.
+    def test_rows_live_in_the_deposition_comparison(self):
+        # 2026-11-29: the AMAT-only card was folded into 전공정 세부 > 증착 (build_process_dep_specs reuses these rows).
         catalog = json.loads((ROOT / 'data/catalog.json').read_text(encoding='utf-8'))
         semicon = next(i for i in catalog['industries'] if i['id'] == 'semicon')
-        section = next(s for s in semicon['sections'] if s['indicators'] == ['amat_dep_specs'])
-        self.assertEqual((section['tab'], section['table_kind'], section['type']), ('process_deposition', 'gpu_specs', 'table'))
+        self.assertFalse([s for s in semicon['sections'] if s['indicators'] == ['amat_dep_specs']])
+        process = json.loads((ROOT / 'data/semicon/process_dep_specs.json').read_text(encoding='utf-8'))
+        ids = {r['id'] for r in process['rows'] if r['company'] == 'Applied Materials'}
+        self.assertEqual(ids, {'amat-' + r['id'] for r in self.doc['rows']})
 
 
 if __name__ == '__main__':

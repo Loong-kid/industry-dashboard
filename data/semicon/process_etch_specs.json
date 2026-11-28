@@ -10,8 +10,8 @@
  "source_url": "",
  "source_label": "출처는 아래 목록",
  "basis_label": "제조사 공식 자료 기준",
- "updated": "2026-11-28",
- "fetched": "2026-11-28",
+ "updated": "2026-11-29",
+ "fetched": "2026-11-29",
  "update_note": "제조사 자료를 확인한 날짜 기준 스냅샷입니다. 새 장비·처리량·가격 자료가 생기면 scripts/build_process_etch_specs.py에 출처와 함께 추가합니다.",
  "evidence_text": "모든 값은 각 제조사의 공식 제품 페이지, 보도자료, 회사 연혁에서 확인했습니다. 셀에 마우스를 올리면 그 값이 적힌 자료가 나옵니다. 처리량(WPH)과 가격은 제조사가 공개하지 않아 비워 뒀고, 확인된 자료를 받으면 출처와 함께 채웁니다.",
  "columns": [
@@ -1425,6 +1425,72 @@
    "review_note": "제조사 공식 자료 기준. 처리량·가격은 제조사가 공개하지 않아 비워 두고, 확인된 자료가 생기면 출처와 함께 채웁니다."
   },
   {
+   "id": "tel-acrevia",
+   "sheet_row": null,
+   "name": "Acrevia",
+   "company": "TEL",
+   "group": "패턴 형상",
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "가스 클러스터 빔(GCB) 식각",
+     "source": "tel_r_acrevia",
+     "note": "공식 보도자료 기재"
+    },
+    "status": {
+     "value": "판매 중",
+     "source": "tel_r_acrevia",
+     "note": "공식 보도자료 기재"
+    },
+    "launched": {
+     "value": "2024-07-08",
+     "source": "tel_r_acrevia",
+     "note": "공식 보도자료 기재"
+    },
+    "config": {
+     "value": "300 mm",
+     "source": "tel_r_acrevia",
+     "note": "공식 보도자료 기재"
+    },
+    "figures": {
+     "value": "수치 미기재",
+     "source": "tel_r_acrevia",
+     "note": "공식 보도자료 기재"
+    },
+    "adoption": {
+     "value": "2024-07 출시 (수치 미기재)",
+     "source": "tel_r_acrevia",
+     "note": "공식 보도자료 기재"
+    },
+    "apps": {
+     "value": "EUV 단일 노광·식각 뒤 미세 패턴 CD·형상 수정 · 측벽 거칠기(LER) 감소 · 확률적 노광 결함 감소 · EUV 패터닝 비용 절감",
+     "source": "tel_r_acrevia",
+     "note": "공식 보도자료 기재"
+    },
+    "tech": {
+     "value": "웨이퍼를 기울여 방향성 빔으로 측벽 식각 · 위치별 처리(LSP)로 웨이퍼 내 균일도 보정 · 저손상·높은 식각 속도",
+     "source": "tel_r_acrevia",
+     "note": "공식 보도자료 기재"
+    },
+    "page": {
+     "value": "https://www.tel.com/news/product/2024/20240708_002.html",
+     "source": "tel_r_acrevia",
+     "note": "공식 보도자료 기재"
+    },
+    "name": {
+     "value": "Acrevia",
+     "source": "tel_r_acrevia",
+     "note": "제조사 공식 제품명"
+    },
+    "country": {
+     "value": "일본",
+     "source": "tel_r_acrevia",
+     "note": "제조사 본사 국가"
+    }
+   },
+   "review_note": "제조사 공식 자료 기준. 처리량·가격은 제조사가 공개하지 않아 비워 두고, 확인된 자료가 생기면 출처와 함께 채웁니다."
+  },
+  {
    "id": "amat-sym3z",
    "sheet_row": null,
    "name": "Centris Sym3 Z Magnum",
@@ -1923,6 +1989,67 @@
    "review_note": "제조사 공식 자료 기준. 처리량·가격은 제조사가 공개하지 않아 비워 두고, 확인된 자료가 생기면 출처와 함께 채웁니다."
   },
   {
+   "id": "hht-9060",
+   "sheet_row": null,
+   "name": "DCR 식각 9060 시리즈",
+   "company": "Hitachi High-Tech",
+   "group": "선택적·등방성 식각",
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "DCR(건식 화학 제거) · 플라즈마 + 적외선 램프 가열·웨이퍼 냉각 반복",
+     "source": "hht_r_9060",
+     "note": "공식 보도자료 기재"
+    },
+    "status": {
+     "value": "판매 중",
+     "source": "hht_r_9060",
+     "note": "공식 보도자료 기재"
+    },
+    "launched": {
+     "value": "2024-11-27",
+     "source": "hht_r_9060",
+     "note": "공식 보도자료 기재"
+    },
+    "figures": {
+     "value": "높은 처리량·작은 설치 면적 (수치 미기재)",
+     "source": "hht_r_9060",
+     "note": "공식 보도자료 기재"
+    },
+    "adoption": {
+     "value": "2024-11 출시 (수치 미기재)",
+     "source": "hht_r_9060",
+     "note": "공식 보도자료 기재"
+    },
+    "apps": {
+     "value": "3D NAND·3D DRAM 고종횡비 구조의 원자층 수준 등방성(수평) 식각",
+     "source": "hht_r_9060",
+     "note": "공식 보도자료 기재"
+    },
+    "tech": {
+     "value": "한 진공 반응기 안에서 저온 흡착·고온 탈착을 빠르게 반복 · 패턴 입구·바닥 형상을 원자층 수준으로 제어",
+     "source": "hht_r_9060",
+     "note": "공식 보도자료 기재"
+    },
+    "page": {
+     "value": "https://www.hitachi-hightech.com/global/en/news/nr20241127.html",
+     "source": "hht_r_9060",
+     "note": "공식 보도자료 기재"
+    },
+    "name": {
+     "value": "DCR 식각 9060 시리즈",
+     "source": "hht_r_9060",
+     "note": "제조사 공식 제품명"
+    },
+    "country": {
+     "value": "일본",
+     "source": "hht_r_9060",
+     "note": "제조사 본사 국가"
+    }
+   },
+   "review_note": "제조사 공식 자료 기준. 처리량·가격은 제조사가 공개하지 않아 비워 두고, 확인된 자료가 생기면 출처와 함께 채웁니다."
+  },
+  {
    "id": "kla-spts-rapier",
    "sheet_row": null,
    "name": "SPTS Omega (Rapier·DSi-v)",
@@ -2022,9 +2149,9 @@
      "note": "공식 제품 페이지 기재"
     },
     "adoption": {
-     "value": "CCP 식각 제품군 누적 1,500번째 스테이션 출하 (2021-11) · 중국 내 반복 주문",
-     "source": "amec_r2021_ccp",
-     "note": "공식 보도자료 기재"
+     "value": "CCP 식각 누적 1,500번째(2021-11)·2,000번째(2022-08)·3,000번째(2024-04) 스테이션 출하 · 식각 전체 5,000번째 스테이션 (2025-03)",
+     "source": "amec_h",
+     "note": "회사 연혁·제품 페이지 기재"
     },
     "apps": {
      "value": "65~16 nm 산화막·질화막·low-k 유전체",
@@ -2418,9 +2545,9 @@
      "note": "공식 제품 페이지 기재"
     },
     "adoption": {
-     "value": "여러 고객 주문·출하, 첫 장비 양산 투입 (2018 발표)",
-     "source": "amec_r2018",
-     "note": "공식 보도자료 기재"
+     "value": "여러 고객 주문·출하, 첫 장비 양산 투입 (2018 발표) · 500번째 챔버 출하 (2024-03)",
+     "source": "amec_h",
+     "note": "회사 연혁·제품 페이지 기재"
     },
     "apps": {
      "value": "로직·DRAM 1x nm 이하 · STI·폴리 게이트·스페이서·마스크·에치백",
@@ -2539,6 +2666,11 @@
      "source": "amec_p_tsv",
      "note": "공식 제품 페이지 기재"
     },
+    "launched": {
+     "value": "2010-06",
+     "source": "amec_h",
+     "note": "회사 연혁·제품 페이지 기재"
+    },
     "config": {
      "value": "200·300 mm · 2스테이션 공정 모듈 최대 3개",
      "source": "amec_p_tsv",
@@ -2550,9 +2682,9 @@
      "note": "공식 제품 페이지 기재"
     },
     "adoption": {
-     "value": "수치 미기재",
-     "source": "amec_p_tsv",
-     "note": "공식 제품 페이지 기재"
+     "value": "2010-06 첫 TSV·MEMS·플라즈마 다이싱 장비 고객 출하",
+     "source": "amec_h",
+     "note": "회사 연혁·제품 페이지 기재"
     },
     "apps": {
      "value": "CMOS 이미지센서 · 2.5D·3D IC · 플라즈마 다이싱",
@@ -2577,6 +2709,62 @@
     "country": {
      "value": "중국",
      "source": "amec_p_tsv",
+     "note": "제조사 본사 국가"
+    }
+   },
+   "review_note": "제조사 공식 자료 기준. 처리량·가격은 제조사가 공개하지 않아 비워 두고, 확인된 자료가 생기면 출처와 함께 채웁니다."
+  },
+  {
+   "id": "amec-halona",
+   "sheet_row": null,
+   "name": "Primo Halona",
+   "company": "AMEC",
+   "group": "베벨·가장자리",
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "웨이퍼 베벨 식각",
+     "source": "amec_h",
+     "note": "회사 연혁·제품 페이지 기재"
+    },
+    "status": {
+     "value": "판매 중",
+     "source": "amec_h",
+     "note": "회사 연혁·제품 페이지 기재"
+    },
+    "launched": {
+     "value": "2025-03",
+     "source": "amec_h",
+     "note": "회사 연혁·제품 페이지 기재"
+    },
+    "figures": {
+     "value": "수치 미기재",
+     "source": "amec_h",
+     "note": "회사 연혁·제품 페이지 기재"
+    },
+    "adoption": {
+     "value": "2025-03 출시 (수치 미기재)",
+     "source": "amec_h",
+     "note": "회사 연혁·제품 페이지 기재"
+    },
+    "apps": {
+     "value": "웨이퍼 가장자리(베벨) 막·잔여물 제거",
+     "source": "amec_h",
+     "note": "회사 연혁·제품 페이지 기재"
+    },
+    "page": {
+     "value": "https://www.amec-inc.com/en/index/Lists/index/catid/14.html",
+     "source": "amec_h",
+     "note": "회사 연혁·제품 페이지 기재"
+    },
+    "name": {
+     "value": "Primo Halona",
+     "source": "amec_h",
+     "note": "제조사 공식 제품명"
+    },
+    "country": {
+     "value": "중국",
+     "source": "amec_h",
      "note": "제조사 본사 국가"
     }
    },
@@ -2611,9 +2799,9 @@
      "note": "공식 제품 페이지 기재"
     },
     "adoption": {
-     "value": "양산 경험 풍부 (수치 미기재)",
-     "source": "naura_612e",
-     "note": "공식 제품 페이지 기재"
+     "value": "NAURA ICP 식각기 누적 1,000챔버 출하 (2020-12, 첫 8인치 ICP 양산 투입 2005년 · 제품군 합계)",
+     "source": "naura_r_icp1000",
+     "note": "공식 보도자료 기재"
     },
     "apps": {
      "value": "STI · 게이트 · 스페이서 · SAMP · 텅스텐 · 금속 하드마스크 · high-k (로직·DRAM·3D NAND)",
@@ -2869,6 +3057,11 @@
      "source": "naura_lx",
      "note": "공식 제품 페이지 기재"
     },
+    "launched": {
+     "value": "2024-03-15",
+     "source": "naura_r_lx",
+     "note": "공식 보도자료 기재"
+    },
     "page": {
      "value": "https://www.naura.com/product/details_15_2456.html",
      "source": "naura_lx",
@@ -2914,6 +3107,11 @@
      "value": "수치 미기재",
      "source": "naura_612g",
      "note": "공식 제품 페이지 기재"
+    },
+    "launched": {
+     "value": "2020-06-29",
+     "source": "naura_r_612g",
+     "note": "공식 보도자료 기재"
     },
     "adoption": {
      "value": "로직·DRAM·3D NAND·전력·CIS 등 양산 경험 풍부",
@@ -3132,6 +3330,133 @@
    "review_note": "제조사 공식 자료 기준. 처리량·가격은 제조사가 공개하지 않아 비워 두고, 확인된 자료가 생기면 출처와 함께 채웁니다."
   },
   {
+   "id": "naura-ale",
+   "sheet_row": null,
+   "name": "NAURA 원자층 식각(ALE) 장비",
+   "company": "NAURA",
+   "group": "선택적·등방성 식각",
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "원자층 식각(ALE, 표면 개질·제거 반복)",
+     "source": "naura_r_ale",
+     "note": "공식 보도자료 기재"
+    },
+    "status": {
+     "value": "고객 양산 라인 진입 (2019)",
+     "source": "naura_r_ale",
+     "note": "공식 보도자료 기재"
+    },
+    "launched": {
+     "value": "2019-03-20",
+     "source": "naura_r_ale",
+     "note": "공식 보도자료 기재"
+    },
+    "figures": {
+     "value": "수치 미기재",
+     "source": "naura_r_ale",
+     "note": "공식 보도자료 기재"
+    },
+    "adoption": {
+     "value": "유명 고객사 생산 라인 진입 (2019-03 발표, 제품명 미기재)",
+     "source": "naura_r_ale",
+     "note": "공식 보도자료 기재"
+    },
+    "apps": {
+     "value": "식각 깊이·속도를 원자층 단위로 제어하는 정밀 식각",
+     "source": "naura_r_ale",
+     "note": "공식 보도자료 기재"
+    },
+    "tech": {
+     "value": "자기 제한(self-limiting) 표면 반응 · 반복 횟수로 깊이 제어",
+     "source": "naura_r_ale",
+     "note": "공식 보도자료 기재"
+    },
+    "page": {
+     "value": "https://www.naura.com/content/details_30_2032.html",
+     "source": "naura_r_ale",
+     "note": "공식 보도자료 기재"
+    },
+    "name": {
+     "value": "NAURA 원자층 식각(ALE) 장비",
+     "source": "naura_r_ale",
+     "note": "제조사 공식 제품명"
+    },
+    "country": {
+     "value": "중국",
+     "source": "naura_r_ale",
+     "note": "제조사 본사 국가"
+    }
+   },
+   "review_note": "제조사 공식 자료 기준. 처리량·가격은 제조사가 공개하지 않아 비워 두고, 확인된 자료가 생기면 출처와 함께 채웁니다."
+  },
+  {
+   "id": "naura-excor",
+   "sheet_row": null,
+   "name": "Excor D630",
+   "company": "NAURA",
+   "group": "선택적·등방성 식각",
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "비플라즈마 건식 산화막 제거 (건식 세정)",
+     "source": "naura_r_excor",
+     "note": "공식 보도자료 기재"
+    },
+    "status": {
+     "value": "발표 (현 제품 목록 미기재)",
+     "source": "naura_r_excor",
+     "note": "공식 보도자료 기재"
+    },
+    "launched": {
+     "value": "2019-03-20",
+     "source": "naura_r_excor",
+     "note": "공식 보도자료 기재"
+    },
+    "config": {
+     "value": "Polaris 8K 플랫폼",
+     "source": "naura_r_excor",
+     "note": "공식 보도자료 기재"
+    },
+    "figures": {
+     "value": "수치 미기재",
+     "source": "naura_r_excor",
+     "note": "공식 보도자료 기재"
+    },
+    "adoption": {
+     "value": "고객 신뢰 확보 (수치 미기재)",
+     "source": "naura_r_excor",
+     "note": "공식 보도자료 기재"
+    },
+    "apps": {
+     "value": "로직·메모리 SiO2 건식 세정·제거 (3D 구조)",
+     "source": "naura_r_excor",
+     "note": "공식 보도자료 기재"
+    },
+    "tech": {
+     "value": "넓은 선택비 창 · 2016년부터 개발",
+     "source": "naura_r_excor",
+     "note": "공식 보도자료 기재"
+    },
+    "page": {
+     "value": "https://www.naura.com/content/details_30_2033.html",
+     "source": "naura_r_excor",
+     "note": "공식 보도자료 기재"
+    },
+    "name": {
+     "value": "Excor D630",
+     "source": "naura_r_excor",
+     "note": "제조사 공식 제품명"
+    },
+    "country": {
+     "value": "중국",
+     "source": "naura_r_excor",
+     "note": "제조사 본사 국가"
+    }
+   },
+   "review_note": "제조사 공식 자료 기준. 처리량·가격은 제조사가 공개하지 않아 비워 두고, 확인된 자료가 생기면 출처와 함께 채웁니다."
+  },
+  {
    "id": "naura-pse",
    "sheet_row": null,
    "name": "PSE V300",
@@ -3160,9 +3485,9 @@
      "note": "공식 제품 페이지 기재"
     },
     "adoption": {
-     "value": "현지 전문가 현장 대응 (수치 미기재)",
-     "source": "naura_pse",
-     "note": "공식 제품 페이지 기재"
+     "value": "12인치 TSV 양산 주력 장비, 설치 100챔버 이상 (2024-03 발표) · 50:1 이상 고종횡비",
+     "source": "naura_r_pse",
+     "note": "공식 보도자료 기재"
     },
     "apps": {
      "value": "TSV · 딥 트렌치 분리·커패시터 · 전력 실리콘 트렌치 · MEMS",
@@ -3220,15 +3545,20 @@
      "source": "naura_be",
      "note": "공식 제품 페이지 기재"
     },
+    "launched": {
+     "value": "2023-07-01",
+     "source": "naura_r_be",
+     "note": "공식 보도자료 기재"
+    },
     "figures": {
      "value": "윗면 식각 거리 0~3 mm · 뒷면 0~5 mm 조절",
      "source": "naura_be",
      "note": "공식 제품 페이지 기재"
     },
     "adoption": {
-     "value": "수치 미기재",
-     "source": "naura_be",
-     "note": "공식 제품 페이지 기재"
+     "value": "중국 첫 12인치 베벨 건식 식각기 (2023-07 발표)",
+     "source": "naura_r_be",
+     "note": "공식 보도자료 기재"
     },
     "apps": {
      "value": "로직·3D NAND·DRAM 웨이퍼 가장자리 폴리머·막 제거 (결함 감소)",
@@ -3287,9 +3617,9 @@
      "note": "공식 제품 페이지 기재"
     },
     "adoption": {
-     "value": "수치 미기재",
-     "source": "naura_508i",
-     "note": "공식 제품 페이지 기재"
+     "value": "NMC508 RIE(8인치 CCP 유전체) 2022-08 발표, 고객 5곳 검증·양산 (2022-07 기준)",
+     "source": "naura_r_508rie",
+     "note": "공식 보도자료 기재"
     },
     "apps": {
      "value": "IC·패키징·화합물 반도체 금속·실리콘·딥실리콘·유전체",
@@ -3319,6 +3649,204 @@
     "country": {
      "value": "중국",
      "source": "naura_508i",
+     "note": "제조사 본사 국가"
+    }
+   },
+   "review_note": "제조사 공식 자료 기준. 처리량·가격은 제조사가 공개하지 않아 비워 두고, 확인된 자료가 생기면 출처와 함께 채웁니다."
+  },
+  {
+   "id": "naura-612h",
+   "sheet_row": null,
+   "name": "NMC612H",
+   "company": "NAURA",
+   "group": "도체 식각",
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "ICP 식각 (펄스 DC 바이어스·다중 상태 RF 펄스)",
+     "source": "naura_r_612h",
+     "note": "공식 보도자료 기재"
+    },
+    "status": {
+     "value": "판매 중",
+     "source": "naura_r_612h",
+     "note": "공식 보도자료 기재"
+    },
+    "launched": {
+     "value": "2026-03-25",
+     "source": "naura_r_612h",
+     "note": "공식 보도자료 기재"
+    },
+    "config": {
+     "value": "300 mm · 100구역 이상 독립 온도 제어 ESC · 같은 챔버 ALD 모듈",
+     "source": "naura_r_612h",
+     "note": "공식 보도자료 기재"
+    },
+    "figures": {
+     "value": "소구경 수백:1 고종횡비 · 패터닝 CD 균일도 실리콘 원자 1개 지름 이내 · ESC 온도 균일도 0.3°C 이내 · RF 매칭 초→밀리초",
+     "source": "naura_r_612h",
+     "note": "공식 보도자료 기재"
+    },
+    "adoption": {
+     "value": "2026-03 발표 (차세대 고급 ICP, 수치 미기재)",
+     "source": "naura_r_612h",
+     "note": "공식 보도자료 기재"
+    },
+    "apps": {
+     "value": "첨단 로직·메모리 고종횡비·패터닝 식각",
+     "source": "naura_r_612h",
+     "note": "공식 보도자료 기재"
+    },
+    "tech": {
+     "value": "펄스 DC 바이어스(PDV) · 다중 상태 RF 펄스(MLP) · 식각·ALD 증착 같은 챔버 교대 · AI 레시피 최적화",
+     "source": "naura_r_612h",
+     "note": "공식 보도자료 기재"
+    },
+    "page": {
+     "value": "https://mp.weixin.qq.com/s/7BuF0aeKK1UqjGWSzbJFgw",
+     "source": "naura_r_612h",
+     "note": "공식 보도자료 기재"
+    },
+    "name": {
+     "value": "NMC612H",
+     "source": "naura_r_612h",
+     "note": "제조사 공식 제품명"
+    },
+    "country": {
+     "value": "중국",
+     "source": "naura_r_612h",
+     "note": "제조사 본사 국가"
+    }
+   },
+   "review_note": "제조사 공식 자료 기준. 처리량·가격은 제조사가 공개하지 않아 비워 두고, 확인된 자료가 생기면 출처와 함께 채웁니다."
+  },
+  {
+   "id": "naura-helix",
+   "sheet_row": null,
+   "name": "Acme Helix430",
+   "company": "NAURA",
+   "group": "도체 식각",
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "마이크로파 ECR 플라즈마 식각 (고밀도·초저 이온 에너지)",
+     "source": "naura_r_helix",
+     "note": "공식 보도자료 기재"
+    },
+    "status": {
+     "value": "판매 중",
+     "source": "naura_r_helix",
+     "note": "공식 보도자료 기재"
+    },
+    "launched": {
+     "value": "2026-10-29",
+     "source": "naura_r_helix",
+     "note": "공식 보도자료 기재"
+    },
+    "config": {
+     "value": "300 mm · mTorr 수준 압력 제어 · 대용량 분자 펌프",
+     "source": "naura_r_helix",
+     "note": "공식 보도자료 기재"
+    },
+    "figures": {
+     "value": "20:1 이상 고종횡비 식각 · 순환 식각으로 Si/SiGe 선택비 이론 한계 근접",
+     "source": "naura_r_helix",
+     "note": "공식 보도자료 기재"
+    },
+    "adoption": {
+     "value": "NAURA 첫 12인치 마이크로파 ECR 식각기 (ICP·CCP와 보완)",
+     "source": "naura_r_helix",
+     "note": "공식 보도자료 기재"
+    },
+    "apps": {
+     "value": "GAA 노드 STI·게이트 식각 · 저손상 고선택비 식각",
+     "source": "naura_r_helix",
+     "note": "공식 보도자료 기재"
+    },
+    "tech": {
+     "value": "자체 개발 마이크로파 ECR · ALE 모드 · 고유량 배기로 부산물 제거 · 자기장 토폴로지 최적화",
+     "source": "naura_r_helix",
+     "note": "공식 보도자료 기재"
+    },
+    "page": {
+     "value": "https://mp.weixin.qq.com/s/dr473sNlWcLF8EBumgKrOg",
+     "source": "naura_r_helix",
+     "note": "공식 보도자료 기재"
+    },
+    "name": {
+     "value": "Acme Helix430",
+     "source": "naura_r_helix",
+     "note": "제조사 공식 제품명"
+    },
+    "country": {
+     "value": "중국",
+     "source": "naura_r_helix",
+     "note": "제조사 본사 국가"
+    }
+   },
+   "review_note": "제조사 공식 자료 기준. 처리량·가격은 제조사가 공개하지 않아 비워 두고, 확인된 자료가 생기면 출처와 함께 채웁니다."
+  },
+  {
+   "id": "naura-glaion",
+   "sheet_row": null,
+   "name": "Acme Glaion130",
+   "company": "NAURA",
+   "group": "패턴 형상",
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "가스 클러스터 이온빔(GCIB) 식각",
+     "source": "naura_r_glaion",
+     "note": "공식 보도자료 기재"
+    },
+    "status": {
+     "value": "판매 중",
+     "source": "naura_r_glaion",
+     "note": "공식 보도자료 기재"
+    },
+    "launched": {
+     "value": "2026-06-02",
+     "source": "naura_r_glaion",
+     "note": "공식 보도자료 기재"
+    },
+    "config": {
+     "value": "300 mm",
+     "source": "naura_r_glaion",
+     "note": "공식 보도자료 기재"
+    },
+    "figures": {
+     "value": "나노미터 정밀도 · 근접 제로 손상 (수치 미기재)",
+     "source": "naura_r_glaion",
+     "note": "공식 보도자료 기재"
+    },
+    "adoption": {
+     "value": "2026-06 발표 (수치 미기재)",
+     "source": "naura_r_glaion",
+     "note": "공식 보도자료 기재"
+    },
+    "apps": {
+     "value": "첨단 로직·메모리 방향성 식각(마스크 층 절감·측벽 거칠기 감소·브리지 결함 제거) · 첨단 패키징 표면 활성화 · 실리콘 포토닉스 · AR/VR 격자",
+     "source": "naura_r_glaion",
+     "note": "공식 보도자료 기재"
+    },
+    "tech": {
+     "value": "가스 클러스터 이온원 · 고속 이동 하부 전극 · 인시투 막 두께 측정으로 웨이퍼 국소 정밀 수정",
+     "source": "naura_r_glaion",
+     "note": "공식 보도자료 기재"
+    },
+    "page": {
+     "value": "https://mp.weixin.qq.com/s/vIkTVCqxusI11kvv7_cp5A",
+     "source": "naura_r_glaion",
+     "note": "공식 보도자료 기재"
+    },
+    "name": {
+     "value": "Acme Glaion130",
+     "source": "naura_r_glaion",
+     "note": "제조사 공식 제품명"
+    },
+    "country": {
+     "value": "중국",
+     "source": "naura_r_glaion",
      "note": "제조사 본사 국가"
     }
    },
@@ -3957,518 +4485,616 @@
   "tel_p_episode": {
    "title": "TEL · Episode UL 제품 페이지",
    "url": "https://www.tel.com/product/episode_ul.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "tel_p_tactras": {
    "title": "TEL · Tactras 제품 페이지",
    "url": "https://www.tel.com/product/tactras.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "tel_p_certas": {
    "title": "TEL · Certas 제품 페이지",
    "url": "https://www.tel.com/product/certas_leaga.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "tel_p_unity": {
    "title": "TEL · UNITY 제품 페이지",
    "url": "https://www.tel.com/product/unity.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "tel_r_episode": {
    "title": "TEL 뉴스 2021-01-14 · Episode UL 발표",
    "url": "https://www.tel.com/news/product/2021/20210114_001.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   },
   "tel_r_udemae": {
    "title": "TEL 뉴스 2021-12-14 · Tactras-UDEMAE (300 mm 전력 소자)",
    "url": "https://www.tel.com/news/product/2021/20211214_001.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   },
   "tel_r_cryo": {
    "title": "TEL 뉴스 2023-06-09 · 400단 이상 3D NAND 채널홀 극저온 식각 기술",
    "url": "https://www.tel.com/news/product/2023/20230609_001.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
+   "kind": "release",
+   "note": "보도자료·뉴스 원문."
+  },
+  "tel_r_acrevia": {
+   "title": "TEL 뉴스 2024-07-08 · Acrevia 가스 클러스터 빔 장비 출시",
+   "url": "https://www.tel.com/news/product/2024/20240708_002.html",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   },
   "amat_p_sym3z": {
    "title": "AMAT · Sym3 Z Magnum 제품 페이지",
    "url": "https://www.appliedmaterials.com/us/en/semiconductor/products/shape/etch/sym3z-etch.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "amat_p_selectra": {
    "title": "AMAT · Producer Selectra Etch 제품 페이지",
    "url": "https://www.appliedmaterials.com/us/en/semiconductor/products/shape/etch/producer-selectra-etch.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "amat_p_producer": {
    "title": "AMAT · Producer Etch 제품 페이지",
    "url": "https://www.appliedmaterials.com/us/en/semiconductor/products/shape/etch/producer-etch.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "amat_r2022": {
    "title": "AMAT 보도자료 2022-04-21 · EUV·GAA (Selectra 2016 출시·챔버 1000개)",
    "url": "https://www.nasdaq.com/press-release/applied-materials-technologies-enable-2d-scaling-with-euv-and-3d-gate-all-around",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   },
   "amat_r2024": {
    "title": "AMAT 보도자료 2024-02-26 · Sym3 Y Magnum · Sculpta",
    "url": "https://www.nasdaq.com/press-release/applied-materials-expands-patterning-solutions-portfolio-for-angstrom-era-chipmaking",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   },
   "amat_r2026_feb": {
    "title": "AMAT 보도자료 2026-02-10 · Sym3 Z Magnum",
    "url": "https://www.theglobeandmail.com/investing/markets/stocks/AMAT/pressreleases/36491210/applied-materials-unveils-transistor-and-wiring-innovations-for-faster-ai-chips/",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   },
   "amat_r2026_jun": {
    "title": "AMAT 보도자료 2026-06-15 · Selectra Mo Etch",
    "url": "https://www.nasdaq.com/press-release/applied-materials-unveils-deposition-and-selective-etch-systems-advance-3d-chip",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   },
   "hht_p_9000": {
    "title": "Hitachi High-Tech · 9000 시리즈 제품 페이지",
    "url": "https://www.hitachi-hightech.com/us/en/products/semiconductor-manufacturing/dry-etch-systems/conductor/9000.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "hht_p_conductor": {
    "title": "Hitachi High-Tech · 도체 식각 제품군 페이지",
    "url": "https://www.hitachi-hightech.com/global/en/products/semiconductor-manufacturing/dry-etch-systems/conductor/",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "hht_p_ecr": {
    "title": "Hitachi High-Tech · 마이크로파 ECR 챔버 페이지",
    "url": "https://www.hitachi-hightech.com/us/en/products/semiconductor-manufacturing/dry-etch-systems/microwave-ecr.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
+  },
+  "hht_r_9060": {
+   "title": "Hitachi High-Tech 뉴스 2024-11-27 · DCR 식각 9060 시리즈 출시",
+   "url": "https://www.hitachi-hightech.com/global/en/news/nr20241127.html",
+   "checked": "2026-11-29",
+   "kind": "release",
+   "note": "보도자료·뉴스 원문."
   },
   "kla_p_etch": {
    "title": "KLA · SPTS 식각 제품 페이지",
    "url": "https://www.kla.com/products/chip-manufacturing/etch",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "amec_p_drie": {
    "title": "AMEC · Primo D-RIE 제품 페이지",
    "url": "https://www.amec-inc.com/en/index/Lists/show/catid/29/id/82.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "amec_p_adrie": {
    "title": "AMEC · Primo AD-RIE 제품 페이지",
    "url": "https://www.amec-inc.com/en/index/Lists/show/catid/29/id/513.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "amec_p_ssc": {
    "title": "AMEC · Primo SSC AD-RIE 제품 페이지",
    "url": "https://www.amec-inc.com/en/index/Lists/show/catid/29/id/514.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "amec_p_idea": {
    "title": "AMEC · Primo iDEA 제품 페이지",
    "url": "https://www.amec-inc.com/en/index/Lists/show/catid/29/id/515.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "amec_p_twinstar": {
    "title": "AMEC · Primo Twin-Star 제품 페이지",
    "url": "https://www.amec-inc.com/en/index/Lists/show/catid/29/id/516.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "amec_p_hdrie": {
    "title": "AMEC · Primo HD-RIE 제품 페이지",
    "url": "https://www.amec-inc.com/en/index/Lists/show/catid/29/id/517.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "amec_p_udrie": {
    "title": "AMEC · Primo UD-RIE 제품 페이지",
    "url": "https://www.amec-inc.com/en/index/Lists/show/catid/29/id/605.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "amec_p_nanova": {
    "title": "AMEC · Primo Nanova 제품 페이지",
    "url": "https://www.amec-inc.com/en/index/Lists/show/catid/29/id/269.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "amec_p_tsv": {
    "title": "AMEC · Primo TSV 제품 페이지",
    "url": "https://www.amec-inc.com/en/index/Lists/show/catid/29/id/289.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "amec_r2011": {
    "title": "AMEC 보도자료 2011-07 · Primo AD-RIE 출시",
    "url": "https://www.amec-inc.com/en/index/Lists/show/catid/97/id/540.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   },
   "amec_r2018": {
    "title": "AMEC 보도자료 2018-03 · Primo Nanova 출시 (첫 ICP)",
    "url": "https://www.amec-inc.com/en/index/Lists/show/catid/97/id/547.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   },
   "amec_r2021_tw": {
    "title": "AMEC 보도자료 2021-03-16 · Primo Twin-Star 출시",
    "url": "https://www.amec-inc.com/en/index/Lists/show/catid/97/id/172.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   },
   "amec_r2021_ccp": {
    "title": "AMEC 보도자료 2021-11 · CCP 식각 1,500번째 스테이션 출하",
    "url": "https://www.amec-inc.com/en/index/Lists/show/catid/97/id/175.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
+  },
+  "amec_h": {
+   "title": "AMEC · 회사 연혁 (Milestones)",
+   "url": "https://www.amec-inc.com/en/index/Lists/index/catid/14.html",
+   "checked": "2026-11-29",
+   "kind": "history",
+   "note": "회사 홈페이지 연혁·제품 소개."
   },
   "naura_rx": {
    "title": "NAURA · Accura RX 제품 페이지",
    "url": "https://www.naura.com/product/details_15_2454.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "naura_nz": {
    "title": "NAURA · Accura NZ 제품 페이지",
    "url": "https://www.naura.com/product/details_15_2455.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "naura_lx": {
    "title": "NAURA · Accura LX 제품 페이지",
    "url": "https://www.naura.com/product/details_15_2456.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "naura_be": {
    "title": "NAURA · Accura BE 제품 페이지",
    "url": "https://www.naura.com/product/details_15_2457.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "naura_612g": {
    "title": "NAURA · NMC 612G 제품 페이지",
    "url": "https://www.naura.com/product/details_15_2459.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "naura_612m": {
    "title": "NAURA · NMC 612M 제품 페이지",
    "url": "https://www.naura.com/product/details_15_2460.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "naura_612e": {
    "title": "NAURA · NMC 612E 제품 페이지",
    "url": "https://www.naura.com/product/details_15_2461.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "naura_612d": {
    "title": "NAURA · NMC 612D 제품 페이지",
    "url": "https://www.naura.com/product/details_15_2462.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "naura_612c": {
    "title": "NAURA · NMC 612C 제품 페이지",
    "url": "https://www.naura.com/product/details_15_2463.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "naura_gde": {
    "title": "NAURA · GDE C200 제품 페이지",
    "url": "https://www.naura.com/product/details_15_2466.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "naura_508c": {
    "title": "NAURA · NMC 508 CCP 제품 페이지",
    "url": "https://www.naura.com/product/details_15_2467.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "naura_508i": {
    "title": "NAURA · NMC 508 ICP 제품 페이지",
    "url": "https://www.naura.com/product/details_15_2468.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "naura_ace": {
    "title": "NAURA · ACE E300 제품 페이지",
    "url": "https://www.naura.com/product/details_15_2469.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "naura_acege": {
    "title": "NAURA · ACE E300Ge 제품 페이지",
    "url": "https://www.naura.com/product/details_15_2470.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "naura_hse": {
    "title": "NAURA · HSE P300 제품 페이지",
    "url": "https://www.naura.com/product/details_15_2473.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "naura_pse": {
    "title": "NAURA · PSE V300 제품 페이지",
    "url": "https://www.naura.com/product/details_15_2475.html",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
+  },
+  "naura_r_ale": {
+   "title": "NAURA 뉴스 2019-03-20 · 원자층 식각(ALE) 장비 고객 라인 진입",
+   "url": "https://www.naura.com/content/details_30_2032.html",
+   "checked": "2026-11-29",
+   "kind": "release",
+   "note": "보도자료·뉴스 원문."
+  },
+  "naura_r_excor": {
+   "title": "NAURA 뉴스 2019-03-20 · 산화막 건식 제거 장비 Excor D630 발표",
+   "url": "https://www.naura.com/content/details_30_2033.html",
+   "checked": "2026-11-29",
+   "kind": "release",
+   "note": "보도자료·뉴스 원문."
+  },
+  "naura_r_612g": {
+   "title": "NAURA 뉴스 2020-06-29 · NMC612G 금속 식각기 발표 (SEMICON China 2020)",
+   "url": "https://www.naura.com/content/details_30_2080.html",
+   "checked": "2026-11-29",
+   "kind": "release",
+   "note": "보도자료·뉴스 원문."
+  },
+  "naura_r_icp1000": {
+   "title": "NAURA 뉴스 2020-12-11 · ICP 식각기 1,000번째 챔버 출하",
+   "url": "https://www.naura.com/content/details_30_2108.html",
+   "checked": "2026-11-29",
+   "kind": "release",
+   "note": "보도자료·뉴스 원문."
+  },
+  "naura_r_508rie": {
+   "title": "NAURA 뉴스 2022-08-15 · CCP 유전체 식각기 NMC508 RIE 발표",
+   "url": "https://www.naura.com/content/details_30_2142.html",
+   "checked": "2026-11-29",
+   "kind": "release",
+   "note": "보도자료·뉴스 원문."
+  },
+  "naura_r_be": {
+   "title": "NAURA 뉴스 2023-07-01 · 12인치 베벨 식각기 Accura BE 발표",
+   "url": "https://www.naura.com/content/details_30_2170.html",
+   "checked": "2026-11-29",
+   "kind": "release",
+   "note": "보도자료·뉴스 원문."
+  },
+  "naura_r_lx": {
+   "title": "NAURA 뉴스 2024-03-15 · 12인치 CCP 유전체 식각기 Accura LX 발표",
+   "url": "https://www.naura.com/content/details_30_2280.html",
+   "checked": "2026-11-29",
+   "kind": "release",
+   "note": "보도자료·뉴스 원문."
+  },
+  "naura_r_pse": {
+   "title": "NAURA 뉴스 2024-03-21 · PSE V300 TSV 식각기 100챔버 이상",
+   "url": "https://www.naura.com/content/details_30_2282.html",
+   "checked": "2026-11-29",
+   "kind": "release",
+   "note": "보도자료·뉴스 원문."
+  },
+  "naura_r_612h": {
+   "title": "NAURA 뉴스 2026-03-25 · 차세대 ICP 식각기 NMC612H 발표",
+   "url": "https://mp.weixin.qq.com/s/7BuF0aeKK1UqjGWSzbJFgw",
+   "checked": "2026-11-29",
+   "kind": "release",
+   "note": "보도자료·뉴스 원문."
+  },
+  "naura_r_glaion": {
+   "title": "NAURA 뉴스 2026-06-02 · GCIB 식각기 Acme Glaion130 발표",
+   "url": "https://mp.weixin.qq.com/s/vIkTVCqxusI11kvv7_cp5A",
+   "checked": "2026-11-29",
+   "kind": "release",
+   "note": "보도자료·뉴스 원문."
+  },
+  "naura_r_helix": {
+   "title": "NAURA 뉴스 2026-10-29 · 마이크로파 ECR 식각기 Acme Helix430 발표",
+   "url": "https://mp.weixin.qq.com/s/dr473sNlWcLF8EBumgKrOg",
+   "checked": "2026-11-29",
+   "kind": "release",
+   "note": "보도자료·뉴스 원문."
   },
   "semes_p": {
    "title": "세메스 · 제품 페이지 (식각: Oxide·Poly)",
    "url": "https://www.semes.com/ko/product/product/view",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "vm_h": {
    "title": "브이엠 · 회사 연혁",
    "url": "https://www.vmsemi.com/kor/History",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "history",
    "note": "회사 홈페이지 연혁·제품 소개."
   },
   "vm_poly": {
    "title": "브이엠 · Poly Etcher 제품 페이지",
    "url": "https://www.vmsemi.com/kor/PolyEtcherbrSystem",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "history",
    "note": "회사 홈페이지 연혁·제품 소개."
   },
   "vm_metal": {
    "title": "브이엠 · Metal Etcher 제품 페이지",
    "url": "https://www.vmsemi.com/kor/MetalEtcherSystem",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "history",
    "note": "회사 홈페이지 연혁·제품 소개."
   },
   "vm_oxide": {
    "title": "브이엠 · Oxide Etcher 제품 페이지",
    "url": "https://www.vmsemi.com/kor/OxideEtcherSystem",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "history",
    "note": "회사 홈페이지 연혁·제품 소개."
   },
   "vm_dev": {
    "title": "브이엠 · 개발 계획 장비 페이지",
    "url": "https://www.vmsemi.com/kor/UnderDevelopment",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "history",
    "note": "회사 홈페이지 연혁·제품 소개."
   },
   "tes_p": {
    "title": "테스 · 반도체 장비 제품 페이지",
    "url": "https://www.hites.co.kr/bbs/board.php?bo_table=b1",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "psk_p": {
    "title": "피에스케이 · Edge clean 제품 페이지",
    "url": "https://www.pskinc.com/producttech/edge_clean.php",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "lam_p_akara": {
    "title": "Lam · Akara 제품 페이지",
    "url": "https://www.lamresearch.com/product/akara/",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "lam_p_kiyo": {
    "title": "Lam · Kiyo 제품군 페이지",
    "url": "https://www.lamresearch.com/product/kiyo-product-family/",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "lam_p_sensei": {
    "title": "Lam · Sense.i 제품군 페이지",
    "url": "https://www.lamresearch.com/product/sense-i/",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "lam_p_vantex": {
    "title": "Lam · Vantex 제품군 페이지",
    "url": "https://www.lamresearch.com/product/vantex/",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "lam_p_flex": {
    "title": "Lam · Flex 제품군 페이지",
    "url": "https://www.lamresearch.com/product/flex-product-family/",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "lam_p_cryo": {
    "title": "Lam · 극저온 식각(Cryogenic Etching) 페이지",
    "url": "https://www.lamresearch.com/products/our-solutions/cryogenic-etching/",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "lam_p_versys": {
    "title": "Lam · Versys Metal 제품군 페이지",
    "url": "https://www.lamresearch.com/product/versys-metal-product-family/",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "lam_p_syndion": {
    "title": "Lam · Syndion 제품군 페이지",
    "url": "https://www.lamresearch.com/product/syndion-product-family/",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "lam_p_selective": {
    "title": "Lam · 선택적 식각 제품군 페이지",
    "url": "https://www.lamresearch.com/product/selective-etch-product-family/",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "lam_p_coronus": {
    "title": "Lam · Coronus 제품군 페이지",
    "url": "https://www.lamresearch.com/product/coronus-product-family/",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "lam_p_reliant": {
    "title": "Lam · Reliant 식각 제품 페이지",
    "url": "https://www.lamresearch.com/product/reliant-etch-products/",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "page",
    "note": "제품 페이지 본문."
   },
   "lam_r_sensei": {
    "title": "Lam 보도자료 2020-03-03 · Sense.i 발표",
    "url": "https://newsroom.lamresearch.com/2020-03-03-Lam-Research-Breaks-New-Ground-in-Etch-Technology-and-Productivity-for-Chipmaking-Processes",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   },
   "lam_r_vantex": {
    "title": "Lam 보도자료 2021-01-27 · Vantex 발표",
    "url": "https://newsroom.lamresearch.com/2021-01-27-Lam-Research-Advances-Next-Generation-3D-Memory-Manufacturing-with-Revolutionary-New-Etch-Technology",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   },
   "lam_r_syndion2007": {
    "title": "Lam 보도자료 2007-08-20 · 첫 300 mm Syndion 출하",
    "url": "https://newsroom.lamresearch.com/2007-08-20-Lam-Research-Corporation-Ships-First-300-mm-2300-R-Syndion-TM-System-for-3-D-IC-Through-Silicon-Via-Etch",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   },
   "lam_r_syndiongp": {
    "title": "Lam 보도자료 2021-12-07 · Syndion GP 발표",
    "url": "https://newsroom.lamresearch.com/2021-12-07-Lam-Research-Unveils-Syndion-GP-to-Help-Chipmakers-Meet-Demand-for-Advanced-Power-Devices",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   },
   "lam_r_selective": {
    "title": "Lam 보도자료 2022-02-09 · 선택적 식각 3종 발표",
    "url": "https://newsroom.lamresearch.com/2022-02-09-Lam-Research-Introduces-Groundbreaking-Suite-of-Selective-Etch-Tools-to-Accelerate-Chipmakers-3D-Roadmaps",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   },
   "lam_r_coronusdx": {
    "title": "Lam 보도자료 2023-06-20 · Coronus DX 발표",
    "url": "https://newsroom.lamresearch.com/2023-06-20-Lam-Research-Introduces-Worlds-First-Bevel-Deposition-Solution-to-Increase-Yield-in-Chip-Production",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   },
   "lam_r_cryo3": {
    "title": "Lam 보도자료 2024-07-31 · Lam Cryo 3.0 발표",
    "url": "https://newsroom.lamresearch.com/2024-07-31-Lam-Research-Introduces-Lam-Cryo-TM-3-0-Cryogenic-Etch-Technology-to-Accelerate-Scaling-of-3D-NAND-for-the-AI-Era",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   },
   "lam_r_akara": {
    "title": "Lam 보도자료 2025-02-19 · Akara 발표",
    "url": "https://newsroom.lamresearch.com/2025-02-19-Lam-Research-Unveils-Industrys-Most-Advanced-Conductor-Etch-Technology-to-Date",
-   "checked": "2026-11-28",
+   "checked": "2026-11-29",
    "kind": "release",
    "note": "보도자료·뉴스 원문."
   }
@@ -4503,7 +5129,7 @@
  "item_label": "장비",
  "search_placeholder": "장비명·공정·기술 검색",
  "caption": "제조사 공식 자료 기준 · 출시는 제조사가 밝힌 출시·발표·양산 판매 시점 (연도만 있으면 연도)",
- "evidence_summary": "11개 업체 · 60개 장비 · 모든 값 제조사 공식 자료 확인",
+ "evidence_summary": "11개 업체 · 68개 장비 · 모든 값 제조사 공식 자료 확인",
  "scroll_hint": "셀에 마우스를 올리면 근거 · 맨 오른쪽 상세",
  "note": "같은 식각 분야(도체·유전체·선택적 식각 등)에서 업체별 장비를 비교합니다. 위 대결표는 분야별로 각 업체가 내놓은 장비와 출시 연도를, 아래 표는 장비별 세부 내용을 보여 줍니다. 제조사는 처리량·가격을 공개하지 않아 빈칸이며, 비용 우위는 제조사가 밝힌 주장(면적·소유비용 등)만 옮겼습니다. \"출시\"는 제조사가 밝힌 시점이고 기준이 제각각(출시·발표·첫 양산 판매)이라 셀에 마우스를 올려 근거를 확인하세요. 세메스는 공식 사이트에 장비명·사양이 없어 분류만 적었습니다. 테스 CUMAX·SPICA는 회사가 건식 세정으로 분류하지만 선택적·등방성 식각 경쟁 장비라 여기 넣었습니다. 드라이 스트립·애싱 장비는 세정·스트립 분야에서 따로 다룹니다."
 }

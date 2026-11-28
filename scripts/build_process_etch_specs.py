@@ -17,7 +17,7 @@ import build_lam_etch_specs as lam
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'data/semicon/process_etch_specs.json'
-CHECKED = '2026-11-28'
+CHECKED = '2026-11-29'
 
 COLUMNS = [
     dict(id='name', label='장비', width=190),
@@ -57,6 +57,7 @@ NASDAQ = 'https://www.nasdaq.com/press-release/'
 HHT = 'https://www.hitachi-hightech.com/'
 AMEC = 'https://www.amec-inc.com/en/index/Lists/show/catid/'
 NAURA = 'https://www.naura.com/product/details_15_'
+NEWS_NAURA = 'https://www.naura.com/content/details_30_'  # NAURA news (2026 items link to NAURA's WeChat account)
 VM = 'https://www.vmsemi.com/kor/'
 
 # source id -> (title, url, kind)
@@ -69,6 +70,7 @@ SOURCES = {
     'tel_r_episode': ('TEL 뉴스 2021-01-14 · Episode UL 발표', TEL + 'news/product/2021/20210114_001.html', 'release'),
     'tel_r_udemae': ('TEL 뉴스 2021-12-14 · Tactras-UDEMAE (300 mm 전력 소자)', TEL + 'news/product/2021/20211214_001.html', 'release'),
     'tel_r_cryo': ('TEL 뉴스 2023-06-09 · 400단 이상 3D NAND 채널홀 극저온 식각 기술', TEL + 'news/product/2023/20230609_001.html', 'release'),
+    'tel_r_acrevia': ('TEL 뉴스 2024-07-08 · Acrevia 가스 클러스터 빔 장비 출시', TEL + 'news/product/2024/20240708_002.html', 'release'),
     # Applied Materials
     'amat_p_sym3z': ('AMAT · Sym3 Z Magnum 제품 페이지', AMAT + 'sym3z-etch.html', 'page'),
     'amat_p_selectra': ('AMAT · Producer Selectra Etch 제품 페이지', AMAT + 'producer-selectra-etch.html', 'page'),
@@ -89,6 +91,7 @@ SOURCES = {
                         HHT + 'global/en/products/semiconductor-manufacturing/dry-etch-systems/conductor/', 'page'),
     'hht_p_ecr': ('Hitachi High-Tech · 마이크로파 ECR 챔버 페이지',
                   HHT + 'us/en/products/semiconductor-manufacturing/dry-etch-systems/microwave-ecr.html', 'page'),
+    'hht_r_9060': ('Hitachi High-Tech 뉴스 2024-11-27 · DCR 식각 9060 시리즈 출시', HHT + 'global/en/news/nr20241127.html', 'release'),
     # KLA (SPTS)
     'kla_p_etch': ('KLA · SPTS 식각 제품 페이지', 'https://www.kla.com/products/chip-manufacturing/etch', 'page'),
     # AMEC
@@ -105,6 +108,7 @@ SOURCES = {
     'amec_r2018': ('AMEC 보도자료 2018-03 · Primo Nanova 출시 (첫 ICP)', AMEC + '97/id/547.html', 'release'),
     'amec_r2021_tw': ('AMEC 보도자료 2021-03-16 · Primo Twin-Star 출시', AMEC + '97/id/172.html', 'release'),
     'amec_r2021_ccp': ('AMEC 보도자료 2021-11 · CCP 식각 1,500번째 스테이션 출하', AMEC + '97/id/175.html', 'release'),
+    'amec_h': ('AMEC · 회사 연혁 (Milestones)', 'https://www.amec-inc.com/en/index/Lists/index/catid/14.html', 'history'),
     # NAURA (product pages in Chinese)
     'naura_rx': ('NAURA · Accura RX 제품 페이지', NAURA + '2454.html', 'page'),
     'naura_nz': ('NAURA · Accura NZ 제품 페이지', NAURA + '2455.html', 'page'),
@@ -122,6 +126,17 @@ SOURCES = {
     'naura_acege': ('NAURA · ACE E300Ge 제품 페이지', NAURA + '2470.html', 'page'),
     'naura_hse': ('NAURA · HSE P300 제품 페이지', NAURA + '2473.html', 'page'),
     'naura_pse': ('NAURA · PSE V300 제품 페이지', NAURA + '2475.html', 'page'),
+    'naura_r_ale': ('NAURA 뉴스 2019-03-20 · 원자층 식각(ALE) 장비 고객 라인 진입', NEWS_NAURA + '2032.html', 'release'),
+    'naura_r_excor': ('NAURA 뉴스 2019-03-20 · 산화막 건식 제거 장비 Excor D630 발표', NEWS_NAURA + '2033.html', 'release'),
+    'naura_r_612g': ('NAURA 뉴스 2020-06-29 · NMC612G 금속 식각기 발표 (SEMICON China 2020)', NEWS_NAURA + '2080.html', 'release'),
+    'naura_r_icp1000': ('NAURA 뉴스 2020-12-11 · ICP 식각기 1,000번째 챔버 출하', NEWS_NAURA + '2108.html', 'release'),
+    'naura_r_508rie': ('NAURA 뉴스 2022-08-15 · CCP 유전체 식각기 NMC508 RIE 발표', NEWS_NAURA + '2142.html', 'release'),
+    'naura_r_be': ('NAURA 뉴스 2023-07-01 · 12인치 베벨 식각기 Accura BE 발표', NEWS_NAURA + '2170.html', 'release'),
+    'naura_r_lx': ('NAURA 뉴스 2024-03-15 · 12인치 CCP 유전체 식각기 Accura LX 발표', NEWS_NAURA + '2280.html', 'release'),
+    'naura_r_pse': ('NAURA 뉴스 2024-03-21 · PSE V300 TSV 식각기 100챔버 이상', NEWS_NAURA + '2282.html', 'release'),
+    'naura_r_612h': ('NAURA 뉴스 2026-03-25 · 차세대 ICP 식각기 NMC612H 발표', 'https://mp.weixin.qq.com/s/7BuF0aeKK1UqjGWSzbJFgw', 'release'),
+    'naura_r_glaion': ('NAURA 뉴스 2026-06-02 · GCIB 식각기 Acme Glaion130 발표', 'https://mp.weixin.qq.com/s/vIkTVCqxusI11kvv7_cp5A', 'release'),
+    'naura_r_helix': ('NAURA 뉴스 2026-10-29 · 마이크로파 ECR 식각기 Acme Helix430 발표', 'https://mp.weixin.qq.com/s/dr473sNlWcLF8EBumgKrOg', 'release'),
     # Korean makers
     'semes_p': ('세메스 · 제품 페이지 (식각: Oxide·Poly)', 'https://www.semes.com/ko/product/product/view', 'page'),
     'vm_h': ('브이엠 · 회사 연혁', VM + 'History', 'history'),
@@ -179,6 +194,11 @@ PRODUCTS = [
         config='300 mm (Tactras 플랫폼)', figures=NO_FIG,
         adoption='200 mm 전력 소자 시장 설치 기반 1위 반응기를 300 mm로 확장',
         apps='300 mm 전력·개별 소자', tech='200 mm 공정 라이브러리를 300 mm에 그대로 적용 · 웨이퍼 가장자리 파티클 억제')),
+    ('tel-acrevia', 'Acrevia', 'TEL', '패턴 형상', 'tel_r_acrevia', dict(
+        method='가스 클러스터 빔(GCB) 식각', status=ON_SALE, launched='2024-07-08', config='300 mm', figures=NO_FIG,
+        adoption='2024-07 출시 (수치 미기재)',
+        apps='EUV 단일 노광·식각 뒤 미세 패턴 CD·형상 수정 · 측벽 거칠기(LER) 감소 · 확률적 노광 결함 감소 · EUV 패터닝 비용 절감',
+        tech='웨이퍼를 기울여 방향성 빔으로 측벽 식각 · 위치별 처리(LSP)로 웨이퍼 내 균일도 보정 · 저손상·높은 식각 속도')),
     # ---------------- Applied Materials ----------------
     ('amat-sym3z', 'Centris Sym3 Z Magnum', 'Applied Materials', '도체 식각', 'amat_p_sym3z', dict(
         method='도체 플라즈마 식각 (펄스 전압 PVT2)', status=ON_SALE, launched=('2026-02-10', 'amat_r2026_feb'),
@@ -218,6 +238,11 @@ PRODUCTS = [
         method='마이크로파 ECR 플라즈마', status=ON_SALE, figures=NO_FIG, adoption=NO_FIG,
         apps='32 nm 이하 하드마스크·실리콘 식각 · 이중 패터닝 · HKMG', lineup='M-8000 · (구형) M-600/6000',
         tech='소자·재료·장비 업체와 공동개발(JDP)로 공정 개발')),
+    ('hht-9060', 'DCR 식각 9060 시리즈', 'Hitachi High-Tech', '선택적·등방성 식각', 'hht_r_9060', dict(
+        method='DCR(건식 화학 제거) · 플라즈마 + 적외선 램프 가열·웨이퍼 냉각 반복', status=ON_SALE, launched='2024-11-27',
+        figures='높은 처리량·작은 설치 면적 (수치 미기재)', adoption='2024-11 출시 (수치 미기재)',
+        apps='3D NAND·3D DRAM 고종횡비 구조의 원자층 수준 등방성(수평) 식각',
+        tech='한 진공 반응기 안에서 저온 흡착·고온 탈착을 빠르게 반복 · 패턴 입구·바닥 형상을 원자층 수준으로 제어')),
     # ---------------- KLA (SPTS) ----------------
     ('kla-spts-rapier', 'SPTS Omega (Rapier·DSi-v)', 'KLA (SPTS)', '실리콘 딥 식각', 'kla_p_etch', dict(
         method='딥 반응성 이온 식각(DRIE, Bosch 공정)', status=ON_SALE, figures=NO_FIG,
@@ -228,7 +253,7 @@ PRODUCTS = [
     ('amec-drie', 'Primo D-RIE', 'AMEC', '유전체 식각', 'amec_p_drie', dict(
         method='CCP 유전체 식각 (VHF·LF 분리)', status=ON_SALE, launched='2007',
         config='300 mm · 2스테이션 공정 모듈 최대 3개 (모듈당 2매 동시)', figures=NO_FIG,
-        adoption=('CCP 식각 제품군 누적 1,500번째 스테이션 출하 (2021-11) · 중국 내 반복 주문', 'amec_r2021_ccp'),
+        adoption=('CCP 식각 누적 1,500번째(2021-11)·2,000번째(2022-08)·3,000번째(2024-04) 스테이션 출하 · 식각 전체 5,000번째 스테이션 (2025-03)', 'amec_h'),
         apps='65~16 nm 산화막·질화막·low-k 유전체', lineup='Primo D-RIE (1세대)', tech='VHF·LF 분리 RF 소스 · FEIS 링 플라즈마 가둠')),
     ('amec-adrie', 'Primo AD-RIE', 'AMEC', '유전체 식각', 'amec_p_adrie', dict(
         method='CCP 유전체 식각 (2세대)', status=ON_SALE, launched=('2011-07', 'amec_r2011'),
@@ -255,7 +280,7 @@ PRODUCTS = [
     ('amec-nanova', 'Primo Nanova', 'AMEC', '도체 식각', 'amec_p_nanova', dict(
         method='ICP 도체 식각 (단일 스테이션)', status=ON_SALE, launched=('2018-03', 'amec_r2018'),
         config='300 mm · 챔버 최대 6개 + 스트립 챔버 2개', figures=NO_FIG,
-        adoption=('여러 고객 주문·출하, 첫 장비 양산 투입 (2018 발표)', 'amec_r2018'),
+        adoption=('여러 고객 주문·출하, 첫 장비 양산 투입 (2018 발표) · 500번째 챔버 출하 (2024-03)', 'amec_h'),
         apps='로직·DRAM 1x nm 이하 · STI·폴리 게이트·스페이서·마스크·에치백', lineup='Primo Nanova (AMEC 첫 ICP)',
         tech='저용량 결합 3D 코일 · 대칭 챔버·고속 배기 · 다구역 온도 제어 ESC')),
     ('amec-twinstar', 'Primo Twin-Star', 'AMEC', '도체 식각', 'amec_p_twinstar', dict(
@@ -264,12 +289,17 @@ PRODUCTS = [
         adoption=('중국 선두 고객 주문·출하, 첫 장비 양산 투입 (2021 발표)', 'amec_r2021_tw'),
         apps='FEOL·BEOL 도체·유전체 · 폴리 · 전력·CIS DTI·BSI', tech='2스테이션 챔버(배기구 영향 최소) · 저용량 결합 3D 코일 · 다구역 ESC')),
     ('amec-tsv', 'Primo TSV', 'AMEC', '실리콘 딥 식각', 'amec_p_tsv', dict(
-        method='고밀도 플라즈마 TSV 식각 (Bosch·정상상태 겸용)', status=ON_SALE,
-        config='200·300 mm · 2스테이션 공정 모듈 최대 3개', figures=NO_FIG, adoption=NO_FIG,
+        method='고밀도 플라즈마 TSV 식각 (Bosch·정상상태 겸용)', status=ON_SALE, launched=('2010-06', 'amec_h'),
+        config='200·300 mm · 2스테이션 공정 모듈 최대 3개', figures=NO_FIG,
+        adoption=('2010-06 첫 TSV·MEMS·플라즈마 다이싱 장비 고객 출하', 'amec_h'),
         apps='CMOS 이미지센서 · 2.5D·3D IC · 플라즈마 다이싱', tech='한 챔버에서 Bosch·정상상태 공정')),
+    ('amec-halona', 'Primo Halona', 'AMEC', '베벨·가장자리', 'amec_h', dict(
+        method='웨이퍼 베벨 식각', status=ON_SALE, launched='2025-03', figures=NO_FIG, adoption='2025-03 출시 (수치 미기재)',
+        apps='웨이퍼 가장자리(베벨) 막·잔여물 제거')),
     # ---------------- NAURA ----------------
     ('naura-612e', 'NMC 612E', 'NAURA', '도체 식각', 'naura_612e', dict(
-        method='ICP 식각 (펄스 플라즈마)', status=ON_SALE, config='300 mm', figures=NO_FIG, adoption='양산 경험 풍부 (수치 미기재)',
+        method='ICP 식각 (펄스 플라즈마)', status=ON_SALE, config='300 mm', figures=NO_FIG,
+        adoption=('NAURA ICP 식각기 누적 1,000챔버 출하 (2020-12, 첫 8인치 ICP 양산 투입 2005년 · 제품군 합계)', 'naura_r_icp1000'),
         apps='STI · 게이트 · 스페이서 · SAMP · 텅스텐 · 금속 하드마스크 · high-k (로직·DRAM·3D NAND)',
         tech='유연한 펄스 플라즈마 · 다구역 온도 ESC · 가스 고속 전환 준원자층 식각')),
     ('naura-612d', 'NMC 612D', 'NAURA', '도체 식각', 'naura_612d', dict(
@@ -284,9 +314,11 @@ PRODUCTS = [
         apps='3D NAND G5 이상 채널홀 (산화막·질화막 적층)', tech='가장자리 플라즈마 조절(PEA) · 4구역 자기장 코일 · ESC 고·저온 빠른 전환')),
     ('naura-lx', 'Accura LX', 'NAURA', '유전체 식각', 'naura_lx', dict(
         method='유전체 식각 (이중 주파수 펄스 + Top DC)', status=ON_SALE, config='300 mm', figures=NO_FIG, adoption=NO_FIG,
-        apps='로직 G0 노드 이상 BEOL 일체형(AIO) 비아·트렌치 · 듀얼 다마신 · 콘택', tech='TiN 선택비 향상 · ESC 4구역 정밀 온도 · 고온 챔버로 부산물 감소')),
+        apps='로직 G0 노드 이상 BEOL 일체형(AIO) 비아·트렌치 · 듀얼 다마신 · 콘택', tech='TiN 선택비 향상 · ESC 4구역 정밀 온도 · 고온 챔버로 부산물 감소',
+        launched=('2024-03-15', 'naura_r_lx'))),
     ('naura-612g', 'NMC 612G', 'NAURA', '금속 식각', 'naura_612g', dict(
         method='금속 플라즈마 식각', status=ON_SALE, config='300 mm · Si·SiC·유리 웨이퍼', figures=NO_FIG,
+        launched=('2020-06-29', 'naura_r_612g'),
         adoption='로직·DRAM·3D NAND·전력·CIS 등 양산 경험 풍부', apps='알루미늄 배선·패드 · 몰리브덴·텅스텐·ITO',
         tech='고성능 ESC · 다양한 균일도 조절 (UPH·WPH 경쟁력 주장, 수치 미기재)')),
     ('naura-612m', 'NMC 612M', 'NAURA', '금속 식각', 'naura_612m', dict(
@@ -299,18 +331,45 @@ PRODUCTS = [
         method='이온 필터 고선택비 식각', status=ON_SALE, config='300 mm', figures=NO_FIG, adoption=NO_FIG,
         apps=('E300: 로직·3D 구조 Si·폴리·STI·low-k · E300Ge: 첨단 메모리 횡방향 식각·TiN·표면 손상층 처리', 'naura_acege'),
         tech='초고효율 이온 필터로 입자 에너지 정밀 제어 · 하부층 무손상 · OES Plus 모니터링')),
+    ('naura-ale', 'NAURA 원자층 식각(ALE) 장비', 'NAURA', '선택적·등방성 식각', 'naura_r_ale', dict(
+        method='원자층 식각(ALE, 표면 개질·제거 반복)', status='고객 양산 라인 진입 (2019)', launched='2019-03-20', figures=NO_FIG,
+        adoption='유명 고객사 생산 라인 진입 (2019-03 발표, 제품명 미기재)', apps='식각 깊이·속도를 원자층 단위로 제어하는 정밀 식각',
+        tech='자기 제한(self-limiting) 표면 반응 · 반복 횟수로 깊이 제어')),
+    ('naura-excor', 'Excor D630', 'NAURA', '선택적·등방성 식각', 'naura_r_excor', dict(
+        method='비플라즈마 건식 산화막 제거 (건식 세정)', status='발표 (현 제품 목록 미기재)', launched='2019-03-20',
+        config='Polaris 8K 플랫폼', figures=NO_FIG, adoption='고객 신뢰 확보 (수치 미기재)',
+        apps='로직·메모리 SiO2 건식 세정·제거 (3D 구조)', tech='넓은 선택비 창 · 2016년부터 개발')),
     ('naura-pse', 'PSE V300', 'NAURA', '실리콘 딥 식각', 'naura_pse', dict(
         method='딥 실리콘 식각 (Bosch·비Bosch 겸용)', status=ON_SALE, config='300 mm · 독립 반응 챔버 최대 6개', figures=NO_FIG,
-        adoption='현지 전문가 현장 대응 (수치 미기재)', apps='TSV · 딥 트렌치 분리·커패시터 · 전력 실리콘 트렌치 · MEMS',
+        adoption=('12인치 TSV 양산 주력 장비, 설치 100챔버 이상 (2024-03 발표) · 50:1 이상 고종횡비', 'naura_r_pse'),
+        apps='TSV · 딥 트렌치 분리·커패시터 · 전력 실리콘 트렌치 · MEMS',
         lineup=('PSE V300 · HSE P300(첨단 패키징 딥 실리콘)', 'naura_hse'), tech='구역별 가스·고속 전환 · 저스캘럽·고식각 속도')),
     ('naura-be', 'Accura BE', 'NAURA', '베벨·가장자리', 'naura_be', dict(
-        method='플라즈마 베벨 식각', status=ON_SALE, config='300 mm · 공정 압력 1~5 Torr',
-        figures='윗면 식각 거리 0~3 mm · 뒷면 0~5 mm 조절', adoption=NO_FIG,
+        method='플라즈마 베벨 식각', status=ON_SALE, config='300 mm · 공정 압력 1~5 Torr', launched=('2023-07-01', 'naura_r_be'),
+        figures='윗면 식각 거리 0~3 mm · 뒷면 0~5 mm 조절', adoption=('중국 첫 12인치 베벨 건식 식각기 (2023-07 발표)', 'naura_r_be'),
         apps='로직·3D NAND·DRAM 웨이퍼 가장자리 폴리머·막 제거 (결함 감소)', tech='가시화 동축 조정 · 실시간 갭 감지 · 고정밀 이송')),
     ('naura-508', 'NMC 508 (ICP·CCP)', 'NAURA', '전력·특수 소자 (200 mm 이하 포함)', 'naura_508i', dict(
-        method='ICP·CCP 식각', status=ON_SALE, config='150·200 mm · 다챔버 클러스터', figures=NO_FIG, adoption=NO_FIG,
+        method='ICP·CCP 식각', status=ON_SALE, config='150·200 mm · 다챔버 클러스터', figures=NO_FIG,
+        adoption=('NMC508 RIE(8인치 CCP 유전체) 2022-08 발표, 고객 5곳 검증·양산 (2022-07 기준)', 'naura_r_508rie'),
         apps='IC·패키징·화합물 반도체 금속·실리콘·딥실리콘·유전체', lineup=('NMC 508 ICP · NMC 508 CCP · GDE C200(화합물 반도체)', 'naura_gde'),
         tech='고유 플라즈마 소스 · 직하 배기 챔버 · 낮은 CoO (수치 미기재)')),
+    ('naura-612h', 'NMC612H', 'NAURA', '도체 식각', 'naura_r_612h', dict(
+        method='ICP 식각 (펄스 DC 바이어스·다중 상태 RF 펄스)', status=ON_SALE, launched='2026-03-25',
+        config='300 mm · 100구역 이상 독립 온도 제어 ESC · 같은 챔버 ALD 모듈',
+        figures='소구경 수백:1 고종횡비 · 패터닝 CD 균일도 실리콘 원자 1개 지름 이내 · ESC 온도 균일도 0.3°C 이내 · RF 매칭 초→밀리초',
+        adoption='2026-03 발표 (차세대 고급 ICP, 수치 미기재)', apps='첨단 로직·메모리 고종횡비·패터닝 식각',
+        tech='펄스 DC 바이어스(PDV) · 다중 상태 RF 펄스(MLP) · 식각·ALD 증착 같은 챔버 교대 · AI 레시피 최적화')),
+    ('naura-helix', 'Acme Helix430', 'NAURA', '도체 식각', 'naura_r_helix', dict(
+        method='마이크로파 ECR 플라즈마 식각 (고밀도·초저 이온 에너지)', status=ON_SALE, launched='2026-10-29',
+        config='300 mm · mTorr 수준 압력 제어 · 대용량 분자 펌프',
+        figures='20:1 이상 고종횡비 식각 · 순환 식각으로 Si/SiGe 선택비 이론 한계 근접',
+        adoption='NAURA 첫 12인치 마이크로파 ECR 식각기 (ICP·CCP와 보완)', apps='GAA 노드 STI·게이트 식각 · 저손상 고선택비 식각',
+        tech='자체 개발 마이크로파 ECR · ALE 모드 · 고유량 배기로 부산물 제거 · 자기장 토폴로지 최적화')),
+    ('naura-glaion', 'Acme Glaion130', 'NAURA', '패턴 형상', 'naura_r_glaion', dict(
+        method='가스 클러스터 이온빔(GCIB) 식각', status=ON_SALE, launched='2026-06-02', config='300 mm', figures='나노미터 정밀도 · 근접 제로 손상 (수치 미기재)',
+        adoption='2026-06 발표 (수치 미기재)',
+        apps='첨단 로직·메모리 방향성 식각(마스크 층 절감·측벽 거칠기 감소·브리지 결함 제거) · 첨단 패키징 표면 활성화 · 실리콘 포토닉스 · AR/VR 격자',
+        tech='가스 클러스터 이온원 · 고속 이동 하부 전극 · 인시투 막 두께 측정으로 웨이퍼 국소 정밀 수정')),
     # ---------------- 한국 ----------------
     ('semes-etch', '세메스 식각 장비 (Oxide·Poly)', '세메스', '유전체 식각', 'semes_p', dict(
         method='산화막·폴리 건식 식각', status=ON_SALE, figures='공식 사이트에 장비명·사양 미공개', adoption=NO_FIG,

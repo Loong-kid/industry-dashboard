@@ -60,6 +60,15 @@ class ProcessEtchSpecsTests(unittest.TestCase):
         self.assertIn('250', self.rows['amat-sym3z']['adoption'])
         self.assertEqual(self.rows['vm-leo-wh']['launched'], '2021-01')
         self.assertIn('200', self.rows['tes-cumax']['figures'])
+        # 2026-11-29 additions: launch dates from NAURA news / AMEC milestones and new tools.
+        self.assertEqual(self.rows['naura-lx']['launched'], '2024-03-15')
+        self.assertEqual(self.rows['naura-be']['launched'], '2023-07-01')
+        self.assertEqual(self.rows['naura-612g']['launched'], '2020-06-29')
+        self.assertEqual(self.rows['amec-tsv']['launched'], '2010-06')
+        self.assertEqual(self.rows['tel-acrevia']['launched'], '2024-07-08')
+        self.assertEqual(self.rows['hht-9060']['launched'], '2024-11-27')
+        self.assertEqual(self.rows['naura-helix']['launched'], '2026-10-29')
+        self.assertIn('5,000', self.rows['amec-drie']['adoption'])
 
     def test_catalog_builds_process_detail_tabs(self):
         catalog = json.loads((ROOT / 'data/catalog.json').read_text(encoding='utf-8'))

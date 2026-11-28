@@ -3048,7 +3048,7 @@
           "category": "equipment",
           "parent_tab": "process_detail",
           "default_range": "all",
-          "description": "증착 장비입니다. 지금은 Applied Materials 장비표만 있고, Lam·TEL·ASM·Kokusai·원익IPS·주성·유진테크 등과의 업체 비교는 다음 단계에서 추가합니다."
+          "description": "증착 장비를 방식별(PECVD·ALD·금속·PVD·갭필·에피·퍼니스 등)로 나눠 미국·일본·네덜란드·중국·한국 업체를 비교합니다. 위 대결표로 경쟁 구도를, 아래 표로 장비별 방식·출시·채택·공개 수치를 봅니다. 처리량은 제조사가 직접 밝힌 장비만 채웠고 가격은 확인된 자료를 받는 대로 출처와 함께 채웁니다."
         },
         {
           "id": "equipment_packaging",
@@ -3367,6 +3367,15 @@
           ]
         },
         {
+          "title": "증착 · 업체별 대결표",
+          "tab": "process_detail",
+          "type": "table",
+          "table_kind": "process_matrix",
+          "indicators": [
+            "process_dep_specs"
+          ]
+        },
+        {
           "title": "식각 · 업체별 대결표",
           "tab": "process_etch",
           "type": "table",
@@ -3385,12 +3394,21 @@
           ]
         },
         {
-          "title": "Applied Materials · 증착 장비 제품별 사양",
+          "title": "증착 · 업체별 대결표",
+          "tab": "process_deposition",
+          "type": "table",
+          "table_kind": "process_matrix",
+          "indicators": [
+            "process_dep_specs"
+          ]
+        },
+        {
+          "title": "증착 · 장비별 비교",
           "tab": "process_deposition",
           "type": "table",
           "table_kind": "gpu_specs",
           "indicators": [
-            "amat_dep_specs"
+            "process_dep_specs"
           ]
         },
         {
