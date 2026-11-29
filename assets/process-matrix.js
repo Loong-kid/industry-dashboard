@@ -26,9 +26,11 @@ export function renderProcessMatrix(doc) {
   };
   const counts = Object.fromEntries(companies.map(c => [c, doc.rows.filter(r => r.company === c).length]));
   card.innerHTML = `<div class="process-matrix-head"><div class="card-name">${esc(doc.short_name || doc.name)} · 업체별 대결표</div>
-    <p>분야(줄)마다 각 업체가 내놓은 장비와 출시 연도입니다. 최신 장비가 위에 옵니다. 장비 이름에 마우스를 올리면 방식·용도가, 아래 표에서 세부 내용과 근거가 나옵니다.</p></div>
+    <p>분야별 장비와 출시 연도입니다. 표를 좌우로 스크롤해 업체를 비교할 수 있습니다. 장비 이름에 마우스를 올리면 방식과 용도가 표시됩니다.</p></div>
     <div class="process-matrix-scroll" role="region" tabindex="0" aria-label="${esc(doc.short_name || doc.name)} 업체별 대결표 · 가로 스크롤">
-    <table><thead><tr><th scope="col">분야</th>${companies.map(c => `<th scope="col"><span>${esc(c)}</span><small>${esc(countries[c] || '')} · ${counts[c]}개</small></th>`).join('')}</tr></thead>
+    <table style="--process-matrix-makers: ${companies.length}">
+    <colgroup><col class="process-matrix-area">${companies.map(() => '<col class="process-matrix-maker">').join('')}</colgroup>
+    <thead><tr><th scope="col">분야</th>${companies.map(c => `<th scope="col"><span>${esc(c)}</span><small>${esc(countries[c] || '')} · ${counts[c]}개</small></th>`).join('')}</tr></thead>
     <tbody>${groups.map(g => `<tr><th scope="row">${esc(g)}</th>${companies.map(c => `<td>${cell(g, c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   return card;
 }

@@ -9,6 +9,7 @@ function renderGPUSpecs(doc) {
   const link=(url,label)=>/^https:\/\//.test(url)?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>`:esc(label);
   // official_only: every value comes from the maker's own pages (no sheet), so sheet-mode controls are hidden.
   const official=!!doc.official_only;
+  const equipment=doc.table_family==='process'||doc.table_family==='litho';
   const ai=doc.id==='nvidia_ai_specs',memory=doc.table_family==='memory',asic=doc.table_family==='asic',prefix=memory||asic||official?doc.short_name:ai?'AI 가속기':'GPU';
   card.innerHTML=`<div class="cpu-specs-head"><div><div class="card-name">${esc(doc.name)}</div><p>${esc(doc.evidence_summary)}</p></div><div>${link(doc.source_url,doc.source_label||(official?'공식 제품 페이지 ↗':'시트 원본 ↗'))}<small>${official?'공식 자료 확인 '+esc(doc.updated):`가져온 날 ${esc(doc.fetched)} · 공개 자료 확인 ${esc(doc.updated)}`}</small></div></div>
     <div class="cpu-specs-controls">
@@ -19,7 +20,7 @@ function renderGPUSpecs(doc) {
       <label${official?' style="display:none"':''}>값 표시<select aria-label="${prefix} 값 표시"><option value="reviewed">보완·검토 포함</option><option value="original">시트 원본</option></select></label>
       <button type="button" class="cpu-specs-reset">초기화</button>
     </div><div class="cpu-specs-status"><span role="status" aria-live="polite"></span><span>${esc(doc.scroll_hint)}</span></div>
-    <div class="order-table-wrap cpu-specs-scroll" role="region" tabindex="0" aria-label="${prefix} 비교표 · 가로·세로 스크롤"><table><caption>${esc(doc.caption||(ai?'Dense / Sparse 순서 · 제조사 이론 성능 · GPU·시스템·랙 단위 확인':'Geekbench 7 · API별 비교 · Time Spy는 원본 대표값'))} · 빈칸은 —</caption><colgroup></colgroup><thead></thead><tbody></tbody></table></div>
+    <div class="order-table-wrap cpu-specs-scroll${equipment?' equipment-specs-scroll':''}" role="region" tabindex="0" aria-label="${prefix} 비교표 · 가로·세로 스크롤"><table><caption>${esc(doc.caption||(ai?'Dense / Sparse 순서 · 제조사 이론 성능 · GPU·시스템·랙 단위 확인':'Geekbench 7 · API별 비교 · Time Spy는 원본 대표값'))} · 빈칸은 —</caption><colgroup></colgroup><thead></thead><tbody></tbody></table></div>
     <p class="ir-scope-note">${esc(doc.note)}${doc.date_definition?'<br>'+esc(doc.date_definition)+' ‘안내’는 제조사 출시 예정 시기, 연도만 표기한 값은 최초 판매 월·일 미확인입니다.':''}</p>
     <details class="cpu-specs-evidence"><summary>${official?'출처':'출처와 보완·검토 기준'}</summary><p>${official?doc.evidence_text?esc(doc.evidence_text):'모든 값은 아래 공식 제품 페이지에서 확인했습니다. 셀에 마우스를 올리면 그 값이 적힌 페이지가 나옵니다. 페이지에 없는 항목은 —로 둡니다.':'원본 기재값은 보존합니다. 색이 있는 셀의 ↗는 해당 보완·검토값의 근거입니다. 출처 표시가 없는 원본 값은 이번에 개별 검증한 값이 아닙니다. ‘시트 원본’을 선택하면 추가 프로파일을 제외한 원본 기재값을 확인할 수 있습니다.'}</p>${Object.values(doc.sources).map(s=>`<p>${link(s.url,s.title+' ↗')}<small>${esc(s.note)} 확인 ${esc(s.checked)}</small></p>`).join('')}<p>${esc(doc.update_note)}</p></details>
     <div class="cpu-specs-memo" role="tooltip" hidden></div>

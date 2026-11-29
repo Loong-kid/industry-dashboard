@@ -90,7 +90,7 @@ html:has(.cpu-specs-fullscreen[open]) { overflow:hidden; }
 @media (max-width:600px) {
   .cpu-specs-fullscreen { padding:12px; }
   .cpu-specs-filter-field { flex:1 1 110px; min-width:0; }
-  .cpu-specs-scroll col.cpu-specs-col-name { width:clamp(100px,30vw,135px) !important; }
+  .cpu-specs-scroll:not(.equipment-specs-scroll) col.cpu-specs-col-name { width:clamp(100px,30vw,135px) !important; }
   .cpu-specs-controls label:not(.cpu-specs-only) { flex:1 1 110px; }
   .cpu-specs-controls .cpu-specs-search { flex-basis:100% !important; }
   .cpu-specs-controls select { width:100%; }
