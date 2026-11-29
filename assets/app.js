@@ -189,6 +189,7 @@ function route() {
   state.copperView = state.industry.id === "commodities" && state.subtab === "copper" && requestedView === "miners" ? "miners" : "indicators";
   state.natgasView = state.industry.id === "natgas" && state.subtab === "midstream" && requestedView === "compression" ? "compression" : "summary";
   state.datacenterView = state.industry.id === "datacenter" && state.subtab === "us" && requestedView === "neocloud" ? "neocloud" : "hyperscalers";
+  state.datacenterKoreaView = state.industry.id === "datacenter" && state.subtab === "korea" && requestedView === "gnc" ? "gnc" : "market";
   state.treasuryView = state.industry.id === "macro" && state.subtab === "us_treasury" && ["auctions", "yields"].includes(requestedView) ? requestedView : "qra";
   document.querySelectorAll("#nav a").forEach((a) => {
     const selected = a.dataset.id === state.industry.id;
@@ -303,7 +304,7 @@ async function renderIndustry(options = {}) {
   const gasView = ind.id === "natgas" && state.subtab === "midstream" ? selectedTab.views?.find(view => view.id === state.natgasView) : null;
   const oilView = ind.id === "oil" && state.subtab === "offshore" ? selectedTab.views?.find(view => view.id === state.oilOffshoreView) : null;
   const copperView = ind.id === "commodities" && state.subtab === "copper" ? selectedTab.views?.find(view => view.id === state.copperView) : null;
-  const datacenterView = ind.id === "datacenter" && state.subtab === "us" ? selectedTab.views?.find(view => view.id === state.datacenterView) : null;
+  const datacenterView = ind.id === "datacenter" && ["us", "korea"].includes(state.subtab) ? selectedTab.views?.find(view => view.id === (state.subtab === "us" ? state.datacenterView : state.datacenterKoreaView)) : null;
   const treasuryView = ind.id === "macro" && state.subtab === "us_treasury" ? selectedTab.views?.find(view => view.id === state.treasuryView) : null;
   const nestedView = gasView || oilView || copperView || datacenterView || treasuryView;
   const photomask = ind.id === "semicon" && state.subtab === "snstech";
@@ -313,7 +314,7 @@ async function renderIndustry(options = {}) {
   // 탭별 수집 워크플로와 갱신 버튼 라벨은 refresh.js에서 정한다.
   // 테이블 전용 탭은 자체 기간 필터를 사용하므로 전역 차트 기간필터를 뺀다.
   const tableTab = (ind.id === "semicon" && state.subtab === "materials_overview") || ind.id === "gifts" || ind.id === "expansion" || (ind.id === "movies" && state.subtab === "slate") || (ind.id === "institution" && (!state.subtab || state.subtab === "domestic"));
-  document.querySelector(".refresh-wrap").style.display = (ind.id === "momentum" || ind.id === "shipbuilding" || ind.id === "institution" || ind.id === "ppi" || ind.id === "oil" || ind.id === "games" || ind.id === "telecom" || ind.id === "quantum" || ind.id === "drone" || ind.id === "solar" || ind.id === "cosmetics" || ind.id === "entertainment" || ind.id === "movies" || ind.id === "vrar" || ind.id === "national_budget" || treasuryView || (ind.id === "datacenter" && state.subtab === "us") || ind.id === "natgas" || (ind.id === "semicon" && (state.subtab === "cpu" || ["cleaning_summary", "cleanroom_summary", "process_chemicals", "specialty_gases", "test_components", "package_substrates", "plasma_components", "pcb_boards"].includes(state.subtab) || state.subtab?.startsWith("osat_") || state.subtab?.startsWith("equipment_"))) || tableTab) ? "" : "none";
+  document.querySelector(".refresh-wrap").style.display = (ind.id === "momentum" || ind.id === "shipbuilding" || ind.id === "institution" || ind.id === "ppi" || ind.id === "oil" || ind.id === "games" || ind.id === "telecom" || ind.id === "quantum" || ind.id === "drone" || ind.id === "solar" || ind.id === "cosmetics" || ind.id === "entertainment" || ind.id === "movies" || ind.id === "vrar" || ind.id === "national_budget" || treasuryView || (ind.id === "datacenter" && (state.subtab === "us" || (state.subtab === "korea" && state.datacenterKoreaView === "gnc"))) || ind.id === "natgas" || (ind.id === "semicon" && (state.subtab === "cpu" || ["cleaning_summary", "cleanroom_summary", "process_chemicals", "specialty_gases", "test_components", "package_substrates", "plasma_components", "pcb_boards"].includes(state.subtab) || state.subtab?.startsWith("osat_") || state.subtab?.startsWith("equipment_"))) || tableTab) ? "" : "none";
   document.getElementById("range-picker").style.display = tableTab || irLibrary || aixtronLibrary || (ind.id === "datacenter" && ["ai_overview", "ai_overview2", "ai_companies"].includes(state.subtab)) || ind.id === "ppi" || ind.id === "games" || ind.id === "globe" || ind.id === "darpa" || ind.id === "national_budget" || treasuryView || (ind.id === "semicon" && ["gpu", "ai_asic"].includes(state.subtab)) || (oilView && ["fleet", "contracts"].includes(oilView.id)) ? "none" : "";
   if (window.setRefreshLabel) window.setRefreshLabel();
   state.charts.forEach((c) => c.destroy());
@@ -322,7 +323,7 @@ async function renderIndustry(options = {}) {
   const content = document.getElementById("content");
   content.classList.toggle("ng-root", ind.id === "natgas");
   content.classList.toggle("sb-root", ind.id === "shipbuilding");
-  content.classList.toggle("tc-root", ind.id === "telecom" || ind.id === "quantum" || ind.id === "drone" || ind.id === "solar" || ind.id === "cosmetics" || ind.id === "entertainment" || ind.id === "vrar" || (ind.id === "datacenter" && state.subtab === "us") || (ind.id === "shipbuilding" && state.subtab !== "market") || (ind.id === "natgas" && (state.subtab === "overview" || state.subtab?.startsWith("containment"))));
+  content.classList.toggle("tc-root", ind.id === "telecom" || ind.id === "quantum" || ind.id === "drone" || ind.id === "solar" || ind.id === "cosmetics" || ind.id === "entertainment" || ind.id === "vrar" || (ind.id === "datacenter" && (state.subtab === "us" || (state.subtab === "korea" && state.datacenterKoreaView === "gnc"))) || (ind.id === "shipbuilding" && state.subtab !== "market") || (ind.id === "natgas" && (state.subtab === "overview" || state.subtab?.startsWith("containment"))));
   if (!options?.preserveScroll) content.style.minHeight = "";
   content.innerHTML = "";
   const pageTabs = document.getElementById("page-tabs");
@@ -483,7 +484,7 @@ async function renderIndustry(options = {}) {
   if (nestedView) {
     const views = document.createElement("nav");
     views.className = "commodity-tabs";
-    views.setAttribute("aria-label", treasuryView ? "미국 국채 분류" : datacenterView ? "미국 클라우드 분류" : copperView ? "구리 보기" : oilView ? "해양 시추 분류" : "미드스트림 분류");
+    views.setAttribute("aria-label", treasuryView ? "미국 국채 분류" : datacenterView ? (state.subtab === "korea" ? "한국 데이터센터 분류" : "미국 클라우드 분류") : copperView ? "구리 보기" : oilView ? "해양 시추 분류" : "미드스트림 분류");
     for (const view of selectedTab.views) {
       const link = document.createElement("a");
       link.href = `#/${ind.id}/${state.subtab}/${view.id}`;
@@ -663,6 +664,7 @@ async function renderIndustry(options = {}) {
       const supplychainRenderer = section.table_kind === "semicon_supplychain" ? (await import("./semicon-supplychain.js")).renderSupplychain : null;
       const materialsOverviewRenderer = section.table_kind === "materials_overview" ? (await import("./materials-overview.js")).renderMaterialsOverview : null;
       const momentumRenderer = section.table_kind === "industry_momentum" ? (await import("./momentum.js")).renderMomentum : null;
+      const gncRenderer = section.table_kind === "gnc_disclosures" ? (await import("./gnc-energy.js")).renderGNCDisclosures : null;
       const processFamily = section.process_family ? (await import("./process-matrix.js")).filterProcessFamily : null;
       const renderer = section.table_kind === "offshore_overview" ? renderOffshoreOverview
         : section.table_kind === "offshore_market" ? renderOffshoreMarket
@@ -676,6 +678,7 @@ async function renderIndustry(options = {}) {
         : section.table_kind === "semicon_supplychain" ? doc => supplychainRenderer(doc, {tab: section.tab})
         : section.table_kind === "materials_overview" ? doc => materialsOverviewRenderer(doc, {industry: ind})
         : section.table_kind === "industry_momentum" ? doc => momentumRenderer(doc, {market: state.subtab, state, colors: SERIES_COLORS[isDark() ? "dark" : "light"], rangeBounds: {from: rangeCutoff(), to: state.range === "custom" ? state.rangeTo : null}})
+        : section.table_kind === "gnc_disclosures" ? gncRenderer
         : section.table_kind === "cpu_specs" ? renderCPUSpecs
         : section.table_kind === "gpu_specs" ? renderGPUSpecs
         : section.table_kind === "process_matrix" ? (await import("./process-matrix.js")).renderProcessMatrix
@@ -876,7 +879,7 @@ function renderFootStatus(latestUpdate, collected, ind) {
   // (예: 관세청은 월 1회 확정) — 이걸 모르면 정상 동작을 수집 실패로 오해하게 된다.
   // 탭별 문구는 catalog.json의 industry.cadence에 둔다(데이터·설명을 한곳에서 관리).
   const cadenceTab = ind?.tabs?.find(tab => tab.id === state.subtab) || ind?.groups?.find(group => group.id === state.subtab);
-  const cadenceView = ind?.id === "datacenter" && state.subtab === "us" ? cadenceTab?.views?.find(view => view.id === state.datacenterView) : null;
+  const cadenceView = ind?.id === "datacenter" && ["us", "korea"].includes(state.subtab) ? cadenceTab?.views?.find(view => view.id === (state.subtab === "us" ? state.datacenterView : state.datacenterKoreaView)) : null;
   const cadence = cadenceView?.cadence || cadenceTab?.cadence || ind?.cadence;
   const collectionSchedule = cadenceTab?.auto_collect_schedule ||
     `매일 ${cadenceView?.auto_collect_time || cadenceTab?.auto_collect_time || ind?.auto_collect_time || "07:30"}`;

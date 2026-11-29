@@ -563,7 +563,8 @@
           ],
           "type": "table",
           "table_kind": "dc_summary",
-          "tab": "korea"
+          "tab": "korea",
+          "view": "market"
         },
         {
           "title": "허가·착공 추이",
@@ -571,7 +572,8 @@
             "dc_permits",
             "dc_starts"
           ],
-          "tab": "korea"
+          "tab": "korea",
+          "view": "market"
         },
         {
           "title": "착공 규모",
@@ -579,7 +581,8 @@
             "dc_started_area",
             "dc_started_capacity"
           ],
-          "tab": "korea"
+          "tab": "korea",
+          "view": "market"
         },
         {
           "title": "센터별 현황",
@@ -588,7 +591,8 @@
           ],
           "type": "table",
           "table_kind": "dc_facilities",
-          "tab": "korea"
+          "tab": "korea",
+          "view": "market"
         },
         {
           "title": "갱신 내역",
@@ -597,7 +601,39 @@
           ],
           "type": "table",
           "table_kind": "dc_changes",
-          "tab": "korea"
+          "tab": "korea",
+          "view": "market"
+        },
+        {
+          "tab": "korea",
+          "view": "gnc",
+          "title": "지엔씨에너지 · 119850",
+          "layout": "financial",
+          "supply_note": "비상·상용 발전기 및 발전사업 등의 전사 재무입니다. 연결 우선이며 연결 미공시 기간의 별도 기준은 각 시점의 원문·표에 표시합니다. 데이터센터 단독 매출이 아닙니다.",
+          "indicators": [
+            "company_gnc_revenue",
+            "company_gnc_profit",
+            "company_gnc_capex"
+          ]
+        },
+        {
+          "tab": "korea",
+          "view": "gnc",
+          "title": "발전기 수주잔고",
+          "supply_note": "정기보고서에 공시된 분기말 잔액입니다. 최신 보고서는 별도 기준이며 전사 연결 재무 및 아래 공급계약 공시 총액과 구분합니다.",
+          "indicators": [
+            "gnc_backlog"
+          ]
+        },
+        {
+          "tab": "korea",
+          "view": "gnc",
+          "title": "공급계약 · DART 공시",
+          "type": "table",
+          "table_kind": "gnc_disclosures",
+          "indicators": [
+            "gnc_disclosures"
+          ]
         },
         {
           "tab": "us",
@@ -779,7 +815,21 @@
         {
           "id": "korea",
           "name": "한국",
-          "description": "국내 데이터센터의 허가·착공 추이와 센터별 현황입니다. 기준 정리자료와 국토교통부 공개 자료를 함께 확인합니다."
+          "description": "국내 데이터센터의 허가·착공 추이와 센터별 현황입니다. 기준 정리자료와 국토교통부 공개 자료를 함께 확인합니다.",
+          "views": [
+            {
+              "id": "market",
+              "name": "시장 현황",
+              "description": "국내 데이터센터의 허가·착공 추이와 센터별 현황입니다. 기준 정리자료와 국토교통부 공개 자료를 함께 확인합니다."
+            },
+            {
+              "id": "gnc",
+              "name": "지엔씨에너지",
+              "description": "데이터센터 비상전원 공급망 · 지엔씨에너지의 전사 재무, 발전기 수주잔고, 공급계약과 DART 공시를 확인합니다. 연결 재무·별도 수주잔고·계약 총액은 서로 다른 범위입니다.",
+              "auto_collect_time": "09:35 / 18:35",
+              "cadence": "매일 09:35·18:35(KST)에 DART 공시를 확인합니다. 재무·수주잔고는 정기보고서 발표 후 갱신하며 공시 계약을 잔고로 합산하지 않습니다."
+            }
+          ]
         },
         {
           "id": "us",

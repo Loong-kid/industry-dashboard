@@ -98,7 +98,7 @@ class NeocloudTests(unittest.TestCase):
         groups={view:[s for s in dc['sections'] if s.get('view')==view] for view in ('hyperscalers','neocloud')}
         self.assertEqual(sum(len(s['indicators']) for s in groups['hyperscalers']),31)
         self.assertEqual([len(s['indicators']) for s in groups['neocloud']],[5,5,5,5])
-        self.assertEqual(len([s for s in dc['sections'] if s['tab']=='korea']),5)
+        self.assertEqual(len([s for s in dc['sections'] if s['tab']=='korea' and s.get('view')=='market']),5)
 
     def test_refresh_failure_retains_verified_arrays_and_reports_stale(self):
         with tempfile.TemporaryDirectory() as folder:

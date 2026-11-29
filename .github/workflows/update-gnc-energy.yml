@@ -1,0 +1,54 @@
+name: update-gnc-energy
+on:
+  schedule:
+    - cron: '35 0 * * *' # KST 09:35
+    - cron: '35 9 * * *' # KST 18:35
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  gnc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests beautifulsoup4 openpyxl
+      - name: Validate GNC source definitions and publication
+        id: precheck
+        continue-on-error: true
+        run: |
+          python -m unittest discover -s scripts -p test_gnc_energy.py -v
+          node scripts/test_gnc_energy.cjs
+      - name: Collect GNC accounts, backlog and disclosures
+        if: steps.precheck.outcome == 'success'
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python -u scripts/fetch_gnc_energy.py --refresh
+      - name: Validate refreshed GNC facts
+        id: postcheck
+        if: steps.precheck.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python -m unittest discover -s scripts -p test_gnc_energy.py -v
+          node scripts/test_gnc_energy.cjs
+      - name: Commit GNC data only
+        if: steps.precheck.outcome == 'success' && steps.postcheck.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/datacenter/gnc_*.json data/datacenter/company_gnc_*.json
+          git diff --cached --quiet || git commit -m "chore: refresh GNC Energy accounts backlog and disclosures"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            if git push origin HEAD:"$GITHUB_REF_NAME"; then exit 0; fi
+          done
+          exit 1
+      - name: Report validation failure
+        if: steps.precheck.outcome == 'failure' || steps.postcheck.outcome == 'failure'
+        run: exit 1

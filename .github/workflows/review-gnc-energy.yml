@@ -1,8 +1,5 @@
 name: review-gnc-energy-sources
 on:
-  push:
-    branches: ['codex/gnc-energy']
-    paths: ['scripts/collect_gnc_energy_sources.py', '.github/workflows/review-gnc-energy.yml']
   workflow_dispatch:
 permissions:
   contents: read
