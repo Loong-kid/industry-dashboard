@@ -1,0 +1,32 @@
+name: review-gnc-energy-sources
+on:
+  push:
+    branches: ['codex/gnc-energy']
+    paths: ['scripts/collect_gnc_energy_sources.py', '.github/workflows/review-gnc-energy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  originals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests beautifulsoup4 openpyxl
+      - name: Collect credential-free GNC original sources
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python -u scripts/collect_gnc_energy_sources.py --full-history
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gnc-energy-original-sources
+          path: .cache/gnc-energy/
+          include-hidden-files: true
+          retention-days: 7
