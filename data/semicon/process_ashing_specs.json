@@ -1,0 +1,328 @@
+{
+ "id": "process_ashing_specs",
+ "name": "Ashing 장비 · 업체별 비교",
+ "short_name": "Ashing 장비",
+ "table_family": "process",
+ "official_only": true,
+ "manual": true,
+ "frequency": "irregular",
+ "source": "각 제조사 제품 페이지·발표·IR",
+ "source_url": "",
+ "source_label": "출처는 아래 목록",
+ "updated": "2026-11-29",
+ "fetched": "2026-11-29",
+ "basis_label": "제조사 공식 자료 기준",
+ "columns": [
+  {
+   "id": "name",
+   "label": "장비",
+   "width": 190
+  },
+  {
+   "id": "country",
+   "label": "본사 국가",
+   "width": 86
+  },
+  {
+   "id": "method",
+   "label": "공정 방식",
+   "width": 180
+  },
+  {
+   "id": "launched",
+   "label": "출시·발표",
+   "width": 105,
+   "date": true
+  },
+  {
+   "id": "config",
+   "label": "웨이퍼·챔버",
+   "width": 200
+  },
+  {
+   "id": "throughput",
+   "label": "공개 처리량 (WPH)",
+   "width": 190
+  },
+  {
+   "id": "apps",
+   "label": "적용 공정",
+   "width": 300
+  },
+  {
+   "id": "page",
+   "label": "공식 자료",
+   "width": 90,
+   "url": true
+  }
+ ],
+ "rows": [
+  {
+   "id": "lam-gamma-g400",
+   "name": "GAMMA G400",
+   "company": "Lam Research",
+   "group": "포토레지스트 건식 제거",
+   "sheet_row": null,
+   "original": {},
+   "reviews": {
+    "launched": {
+     "value": "2008-05-19",
+     "source": "lam_g_release",
+     "note": "공식 보도자료 기재"
+    },
+    "method": {
+     "value": "고속 플라즈마 애싱",
+     "source": "lam_g_release",
+     "note": "공식 보도자료 기재"
+    },
+    "throughput": {
+     "value": "벌크 스트립 400 초과 · 이온주입 후 스트립 300",
+     "source": "lam_g_release",
+     "note": "공식 보도자료 기재"
+    },
+    "apps": {
+     "value": "DRAM·플래시의 벌크 포토레지스트 제거 및 고용량 이온주입 후 스트립",
+     "source": "lam_g_release",
+     "note": "공식 보도자료 기재"
+    },
+    "name": {
+     "value": "GAMMA G400",
+     "source": "lam_g_release",
+     "note": "공식 보도자료 기재"
+    },
+    "country": {
+     "value": "미국",
+     "source": "lam_g_release",
+     "note": "공식 보도자료 기재"
+    },
+    "page": {
+     "value": "https://newsroom.lamresearch.com/2008-05-19-Novellus-Launches-New-Suite-of-Dry-Strip-and-Clean-Systems",
+     "source": "lam_g_release",
+     "note": "공식 보도자료 기재"
+    }
+   }
+  },
+  {
+   "id": "lam-gamma-gxt",
+   "name": "GAMMA GxT",
+   "company": "Lam Research",
+   "group": "포토레지스트 건식 제거",
+   "sheet_row": null,
+   "original": {},
+   "reviews": {
+    "launched": {
+     "value": "2008-05-19",
+     "source": "lam_g_release",
+     "note": "공식 보도자료 기재"
+    },
+    "method": {
+     "value": "다중 스테이션 순차 플라즈마 처리",
+     "source": "lam_g_release",
+     "note": "공식 보도자료 기재"
+    },
+    "apps": {
+     "value": "저실리콘 손실 로직용 고용량 이온주입 후 스트립과 BEOL 세정",
+     "source": "lam_g_release",
+     "note": "공식 보도자료 기재"
+    },
+    "name": {
+     "value": "GAMMA GxT",
+     "source": "lam_gamma",
+     "note": "공식 제품 페이지 기재"
+    },
+    "country": {
+     "value": "미국",
+     "source": "lam_gamma",
+     "note": "공식 제품 페이지 기재"
+    },
+    "page": {
+     "value": "https://www.lamresearch.com/product/gamma-product-family/",
+     "source": "lam_gamma",
+     "note": "공식 제품 페이지 기재"
+    }
+   }
+  },
+  {
+   "id": "psk-supra",
+   "name": "SUPRA 시리즈",
+   "company": "PSK",
+   "group": "포토레지스트 건식 제거",
+   "sheet_row": null,
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "건식 스트립 (ICP·CCP·마이크로파 플라즈마)",
+     "source": "psk_ir",
+     "note": "공식 제품 페이지 기재"
+    },
+    "apps": {
+     "value": "벌크 스트립, 고용량 이온주입 후 스트립, 금속·low-k 공정",
+     "source": "psk_ir",
+     "note": "공식 제품 페이지 기재"
+    },
+    "name": {
+     "value": "SUPRA 시리즈",
+     "source": "psk_ir",
+     "note": "공식 제품 페이지 기재"
+    },
+    "country": {
+     "value": "한국",
+     "source": "psk_ir",
+     "note": "공식 제품 페이지 기재"
+    },
+    "page": {
+     "value": "https://kind.krx.co.kr/external/dst/irReference/18081/%E2%98%85PSKG_IR_BOOK_ENG_25Y.pdf",
+     "source": "psk_ir",
+     "note": "공식 제품 페이지 기재"
+    }
+   }
+  },
+  {
+   "id": "mattson-aspen-iii",
+   "name": "Aspen III",
+   "company": "Mattson Technology",
+   "group": "포토레지스트 건식 제거",
+   "sheet_row": null,
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "유도결합 플라즈마(ICP) 스트립·식각",
+     "source": "mattson_aspen",
+     "note": "공식 제품 페이지 기재"
+    },
+    "config": {
+     "value": "200·300 mm",
+     "source": "mattson_aspen",
+     "note": "공식 제품 페이지 기재"
+    },
+    "apps": {
+     "value": "노광 재작업 및 이온주입 후 포토레지스트 제거",
+     "source": "mattson_aspen",
+     "note": "공식 제품 페이지 기재"
+    },
+    "name": {
+     "value": "Aspen III",
+     "source": "mattson_aspen",
+     "note": "공식 제품 페이지 기재"
+    },
+    "country": {
+     "value": "미국",
+     "source": "mattson_aspen",
+     "note": "공식 제품 페이지 기재"
+    },
+    "page": {
+     "value": "https://mattson.com/technology/aspen/",
+     "source": "mattson_aspen",
+     "note": "공식 제품 페이지 기재"
+    }
+   }
+  },
+  {
+   "id": "mattson-alpine",
+   "name": "Alpine",
+   "company": "Mattson Technology",
+   "group": "애싱·디스컴",
+   "sheet_row": null,
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "바이어스 제어 ICP 스트립",
+     "source": "mattson_aspen",
+     "note": "공식 제품 페이지 기재"
+    },
+    "apps": {
+     "value": "플라즈마 스트립 및 일부 식각 응용",
+     "source": "mattson_aspen",
+     "note": "공식 제품 페이지 기재"
+    },
+    "name": {
+     "value": "Alpine",
+     "source": "mattson_aspen",
+     "note": "공식 제품 페이지 기재"
+    },
+    "country": {
+     "value": "미국",
+     "source": "mattson_aspen",
+     "note": "공식 제품 페이지 기재"
+    },
+    "page": {
+     "value": "https://mattson.com/technology/aspen/",
+     "source": "mattson_aspen",
+     "note": "공식 제품 페이지 기재"
+    }
+   }
+  }
+ ],
+ "groups": [
+  "포토레지스트 건식 제거",
+  "애싱·디스컴"
+ ],
+ "name_key": "name",
+ "default_group": "all",
+ "default_view": "overview",
+ "views": [
+  {
+   "id": "overview",
+   "label": "장비 비교",
+   "keys": [
+    "name",
+    "country",
+    "method",
+    "launched",
+    "config",
+    "throughput",
+    "apps",
+    "page"
+   ]
+  }
+ ],
+ "company_order": [
+  "Lam Research",
+  "PSK",
+  "Mattson Technology"
+ ],
+ "countries": {
+  "Lam Research": "미국",
+  "PSK": "한국",
+  "Mattson Technology": "미국"
+ },
+ "sources": {
+  "lam_gamma": {
+   "title": "Lam Research GAMMA 제품군",
+   "url": "https://www.lamresearch.com/product/gamma-product-family/",
+   "kind": "page",
+   "checked": "2026-11-29",
+   "note": "제품 페이지 본문."
+  },
+  "lam_g_release": {
+   "title": "Novellus GAMMA G400·GxT 발표",
+   "url": "https://newsroom.lamresearch.com/2008-05-19-Novellus-Launches-New-Suite-of-Dry-Strip-and-Clean-Systems",
+   "kind": "release",
+   "checked": "2026-11-29",
+   "note": "보도자료·뉴스 원문."
+  },
+  "psk_ir": {
+   "title": "PSK Group 2025 회사 IR 자료 (KRX 게재)",
+   "url": "https://kind.krx.co.kr/external/dst/irReference/18081/%E2%98%85PSKG_IR_BOOK_ENG_25Y.pdf",
+   "kind": "page",
+   "checked": "2026-11-29",
+   "note": "제품 페이지 본문."
+  },
+  "mattson_aspen": {
+   "title": "Mattson Technology Aspen·Alpine 제품",
+   "url": "https://mattson.com/technology/aspen/",
+   "kind": "page",
+   "checked": "2026-11-29",
+   "note": "제품 페이지 본문."
+  }
+ },
+ "evidence_summary": "3개 업체 · 5개 장비 또는 제품군 · 제조사 공식 자료",
+ "group_label": "공정 분야",
+ "item_label": "장비",
+ "search_placeholder": "장비명·방식·적용 공정 검색",
+ "caption": "제조사 공식 자료 기준 · 날짜는 제조사가 공개한 출시 또는 발표 시점",
+ "scroll_hint": "표 안에서 좌우로 스크롤 · 셀에 마우스를 올리면 근거",
+ "note": "포토레지스트와 잔여물을 플라즈마로 제거하는 업체별 대표 장비입니다. 처리량은 제조사가 밝힌 특정 스트립 조건의 값입니다.",
+ "evidence_text": "장비별 제조사 원문을 셀과 상세 창에서 확인할 수 있습니다.",
+ "update_note": "제조사 자료를 확인한 날짜 기준입니다. 새 제품이나 사양은 출처와 함께 추가합니다."
+}

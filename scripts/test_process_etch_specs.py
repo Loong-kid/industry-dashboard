@@ -81,8 +81,14 @@ class ProcessEtchSpecsTests(unittest.TestCase):
         tabs = {t['id']: t for t in semicon['tabs']}
         self.assertEqual(tabs['process_detail']['category'], 'equipment')
         self.assertNotIn('parent_tab', tabs['process_detail'])
-        children = [t['id'] for t in semicon['tabs'] if t.get('parent_tab') == 'process_detail']
-        self.assertEqual(children, ['process_photo', 'process_etch', 'process_deposition'])
+        children = [(t['id'], t['name'], t['route']) for t in semicon['tabs'] if t.get('parent_tab') == 'process_detail']
+        self.assertEqual(children, [
+            ('process_photo', 'Photo', 'photo'), ('process_etch', 'Etch', 'etch'),
+            ('process_deposition', 'Deposition', 'deposition'), ('process_cvd', 'CVD', 'cvd'),
+            ('process_pvd', 'PVD', 'pvd'), ('process_ald', 'ALD', 'ald'),
+            ('process_ashing', 'Ashing', 'ashing'), ('process_cleaning', 'Cleaning', 'cleaning'),
+        ])
+        self.assertEqual(tabs['process_detail']['child_nav_label'], 'Overview')
         routes = [t.get('route') or t['id'] for t in semicon['tabs'] if t.get('category') == 'equipment']
         self.assertEqual(len(routes), len(set(routes)))
         kinds = {(s['tab'], s['table_kind']) for s in semicon['sections'] if s['indicators'] == ['process_etch_specs']}

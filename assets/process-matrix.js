@@ -2,6 +2,32 @@
    Reads the same official-spec doc as the detail table below it (rows[].reviews, groups, company_order, countries). */
 const value = (row, key) => row.reviews?.[key]?.value || '';
 
+const depositionGroups = {
+  'ALD·PEALD 유전막': '유전막',
+  '금속 CVD·ALD (W·Mo·Ti/TiN)': '금속 박막',
+  'LPCVD·배치 퍼니스': '퍼니스·배치 증착',
+};
+
+export function filterProcessFamily(doc, family) {
+  const rows = doc.rows.filter(row => row.process_families?.includes(family))
+    .map(row => ({...row, group: depositionGroups[row.group] || row.group}));
+  const groupsInView = new Set(rows.map(row => row.group));
+  const companiesInView = new Set(rows.map(row => row.company));
+  const sourceIDs = new Set(rows.flatMap(row => Object.values(row.reviews).map(review => review.source)));
+  return {
+    ...doc,
+    rows,
+    groups: doc.groups.map(group => depositionGroups[group] || group).filter(group => groupsInView.has(group)),
+    company_order: doc.company_order.filter(company => companiesInView.has(company)),
+    sources: Object.fromEntries(Object.entries(doc.sources).filter(([id]) => sourceIDs.has(id))),
+    name: `${family} 장비 · 업체별 비교`,
+    short_name: `${family} 장비`,
+    evidence_summary: `${companiesInView.size}개 업체 · ${rows.length}개 장비 · 제조사 공식 자료`,
+    evidence_text: '장비별 공정 방식과 사양은 셀과 상세 창에 연결한 제조사 원문에서 확인할 수 있습니다.',
+    note: `제조사 자료에 ${family} 공정이 명시된 장비입니다. 여러 증착 공정을 지원하는 장비는 해당 탭에 각각 표시됩니다. 처리량과 출시일은 장비별 출처에서 확인할 수 있습니다.`,
+  };
+}
+
 export function renderProcessMatrix(doc) {
   const card = document.createElement('div');
   card.className = 'card process-matrix';

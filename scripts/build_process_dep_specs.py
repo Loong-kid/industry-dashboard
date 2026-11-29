@@ -10,6 +10,7 @@ blank until the user supplies figures - add them to USER_VALUES with a source of
     python scripts/build_process_dep_specs.py
 """
 import json
+import re
 from pathlib import Path
 
 import build_amat_dep_specs as amat
@@ -633,6 +634,13 @@ PRODUCTS = [
 ]
 
 FIELD_KEYS = [c['id'] for c in COLUMNS if c['id'] not in ('name', 'country')]
+METHOD_FAMILY = re.compile(r'(?<![A-Za-z])[A-Za-z]*(CVD|PVD|ALD)(?![A-Za-z])', re.IGNORECASE)
+
+
+def process_families(method):
+    """Use the sourced method for the tool. Application groups can mix methods."""
+    found = {family.upper() for family in METHOD_FAMILY.findall(method)}
+    return [family for family in ('CVD', 'PVD', 'ALD') if family in found]
 
 
 def amat_rows():
@@ -669,7 +677,9 @@ def build():
             reviews[key] = dict(value=value, source=source, note=KIND_NOTE[sources[source]['kind']])
         reviews['name'] = dict(value=name, source=page, note='제조사 공식 제품명')
         reviews['country'] = dict(value=COMPANIES[company], source=page, note='제조사 본사 국가')
+        families = process_families(reviews.get('method', {}).get('value', ''))
         rows.append(dict(id=pid, sheet_row=None, name=name, company=company, group=group, original={}, reviews=reviews,
+                         process_families=families,
                          review_note='제조사 공식 자료 기준. 처리량은 제조사가 직접 공개한 경우만 넣고, 가격은 확인된 자료가 생기면 출처와 함께 채웁니다.'))
     companies = [c for c in COMPANIES if any(r['company'] == c for r in rows)]
     return dict(

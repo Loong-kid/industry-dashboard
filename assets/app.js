@@ -663,6 +663,7 @@ async function renderIndustry(options = {}) {
       const supplychainRenderer = section.table_kind === "semicon_supplychain" ? (await import("./semicon-supplychain.js")).renderSupplychain : null;
       const materialsOverviewRenderer = section.table_kind === "materials_overview" ? (await import("./materials-overview.js")).renderMaterialsOverview : null;
       const momentumRenderer = section.table_kind === "industry_momentum" ? (await import("./momentum.js")).renderMomentum : null;
+      const processFamily = section.process_family ? (await import("./process-matrix.js")).filterProcessFamily : null;
       const renderer = section.table_kind === "offshore_overview" ? renderOffshoreOverview
         : section.table_kind === "offshore_market" ? renderOffshoreMarket
         : section.table_kind === "offshore_fleet" ? renderOffshoreFleet
@@ -709,8 +710,9 @@ async function renderIndustry(options = {}) {
         : section.table_kind === "mining_companies" ? renderMiningCompanies
         : renderOrderTable;
       for (const indicatorId of section.indicators) {
-        const doc = await loadDoc(dataIndustry, indicatorId);
+        const sourceDoc = await loadDoc(dataIndustry, indicatorId);
         if (mySeq !== renderSeq) return; // 새 탭 렌더가 시작됨 → stale 렌더 중단
+        const doc = processFamily && sourceDoc ? processFamily(sourceDoc, section.process_family) : sourceDoc;
         const err = state.docErrors.get(indicatorId);
         content.appendChild(err ? errorCard(dataIndustry, indicatorId, err) : renderer(doc));
         if (doc && doc.updated > latestUpdate) latestUpdate = doc.updated;

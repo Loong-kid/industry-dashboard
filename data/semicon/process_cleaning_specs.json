@@ -1,0 +1,620 @@
+{
+ "id": "process_cleaning_specs",
+ "name": "Cleaning 장비 · 업체별 비교",
+ "short_name": "Cleaning 장비",
+ "table_family": "process",
+ "official_only": true,
+ "manual": true,
+ "frequency": "irregular",
+ "source": "각 제조사 제품 페이지·발표·IR",
+ "source_url": "",
+ "source_label": "출처는 아래 목록",
+ "updated": "2026-11-29",
+ "fetched": "2026-11-29",
+ "basis_label": "제조사 공식 자료 기준",
+ "columns": [
+  {
+   "id": "name",
+   "label": "장비",
+   "width": 190
+  },
+  {
+   "id": "country",
+   "label": "본사 국가",
+   "width": 86
+  },
+  {
+   "id": "method",
+   "label": "공정 방식",
+   "width": 180
+  },
+  {
+   "id": "launched",
+   "label": "출시·발표",
+   "width": 105,
+   "date": true
+  },
+  {
+   "id": "config",
+   "label": "웨이퍼·챔버",
+   "width": 200
+  },
+  {
+   "id": "throughput",
+   "label": "공개 처리량 (WPH)",
+   "width": 190
+  },
+  {
+   "id": "apps",
+   "label": "적용 공정",
+   "width": 300
+  },
+  {
+   "id": "page",
+   "label": "공식 자료",
+   "width": 90,
+   "url": true
+  }
+ ],
+ "rows": [
+  {
+   "id": "screen-su3400",
+   "name": "SU-3400",
+   "company": "SCREEN",
+   "group": "매엽식 습식 세정",
+   "sheet_row": null,
+   "original": {},
+   "reviews": {
+    "launched": {
+     "value": "2022-12-07",
+     "source": "screen_su3400_release",
+     "note": "공식 보도자료 기재"
+    },
+    "method": {
+     "value": "매엽식 습식 세정",
+     "source": "screen_su3400",
+     "note": "공식 제품 페이지 기재"
+    },
+    "config": {
+     "value": "6단 타워 · 24개 세정 챔버",
+     "source": "screen_su3400",
+     "note": "공식 제품 페이지 기재"
+    },
+    "apps": {
+     "value": "300 mm 웨이퍼 세정",
+     "source": "screen_su3400",
+     "note": "공식 제품 페이지 기재"
+    },
+    "name": {
+     "value": "SU-3400",
+     "source": "screen_su3400",
+     "note": "공식 제품 페이지 기재"
+    },
+    "country": {
+     "value": "일본",
+     "source": "screen_su3400",
+     "note": "공식 제품 페이지 기재"
+    },
+    "page": {
+     "value": "https://www.screen.co.jp/spe/en/products/su-3400",
+     "source": "screen_su3400",
+     "note": "공식 제품 페이지 기재"
+    }
+   }
+  },
+  {
+   "id": "screen-su3300",
+   "name": "SU-3300",
+   "company": "SCREEN",
+   "group": "매엽식 습식 세정",
+   "sheet_row": null,
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "매엽식 습식 세정",
+     "source": "screen_su3300",
+     "note": "공식 제품 페이지 기재"
+    },
+    "apps": {
+     "value": "300 mm 웨이퍼 세정",
+     "source": "screen_su3300",
+     "note": "공식 제품 페이지 기재"
+    },
+    "name": {
+     "value": "SU-3300",
+     "source": "screen_su3300",
+     "note": "공식 제품 페이지 기재"
+    },
+    "country": {
+     "value": "일본",
+     "source": "screen_su3300",
+     "note": "공식 제품 페이지 기재"
+    },
+    "page": {
+     "value": "https://www.screen.co.jp/spe/en/products/300/su-3300",
+     "source": "screen_su3300",
+     "note": "공식 제품 페이지 기재"
+    }
+   }
+  },
+  {
+   "id": "screen-fc3100",
+   "name": "FC-3100",
+   "company": "SCREEN",
+   "group": "배치식 습식 세정",
+   "sheet_row": null,
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "배치식 웨트 스테이션",
+     "source": "screen_fc3100",
+     "note": "공식 제품 페이지 기재"
+    },
+    "apps": {
+     "value": "웨이퍼 배치 세정",
+     "source": "screen_fc3100",
+     "note": "공식 제품 페이지 기재"
+    },
+    "name": {
+     "value": "FC-3100",
+     "source": "screen_fc3100",
+     "note": "공식 제품 페이지 기재"
+    },
+    "country": {
+     "value": "일본",
+     "source": "screen_fc3100",
+     "note": "공식 제품 페이지 기재"
+    },
+    "page": {
+     "value": "https://www.screen.co.jp/spe/products/fc-3100",
+     "source": "screen_fc3100",
+     "note": "공식 제품 페이지 기재"
+    }
+   }
+  },
+  {
+   "id": "screen-sb3300",
+   "name": "SB-3300",
+   "company": "SCREEN",
+   "group": "양면·뒷면·베벨 세정",
+   "sheet_row": null,
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "웨이퍼 뒷면 세정",
+     "source": "screen_sb3300",
+     "note": "공식 제품 페이지 기재"
+    },
+    "config": {
+     "value": "4단 타워 · 16개 처리 챔버",
+     "source": "screen_sb3300",
+     "note": "공식 제품 페이지 기재"
+    },
+    "throughput": {
+     "value": "최대 700 (웨이퍼 반전 포함)",
+     "source": "screen_sb3300",
+     "note": "공식 제품 페이지 기재"
+    },
+    "apps": {
+     "value": "뒷면 오염 제어",
+     "source": "screen_sb3300",
+     "note": "공식 제품 페이지 기재"
+    },
+    "name": {
+     "value": "SB-3300",
+     "source": "screen_sb3300",
+     "note": "공식 제품 페이지 기재"
+    },
+    "country": {
+     "value": "일본",
+     "source": "screen_sb3300",
+     "note": "공식 제품 페이지 기재"
+    },
+    "page": {
+     "value": "https://www.screen.co.jp/spe/en/products/300/sb-3300",
+     "source": "screen_sb3300",
+     "note": "공식 제품 페이지 기재"
+    }
+   }
+  },
+  {
+   "id": "tel-cellesta-scd",
+   "name": "CELLESTA SCD",
+   "company": "TEL",
+   "group": "매엽식 습식 세정",
+   "sheet_row": null,
+   "original": {},
+   "reviews": {
+    "launched": {
+     "value": "2020-12-08",
+     "source": "tel_scd",
+     "note": "공식 보도자료 기재"
+    },
+    "method": {
+     "value": "매엽 세정과 초임계 유체 건조",
+     "source": "tel_scd",
+     "note": "공식 보도자료 기재"
+    },
+    "apps": {
+     "value": "세정 후 미세 패턴 붕괴 억제",
+     "source": "tel_scd",
+     "note": "공식 보도자료 기재"
+    },
+    "name": {
+     "value": "CELLESTA SCD",
+     "source": "tel_scd",
+     "note": "공식 보도자료 기재"
+    },
+    "country": {
+     "value": "일본",
+     "source": "tel_scd",
+     "note": "공식 보도자료 기재"
+    },
+    "page": {
+     "value": "https://www.tel.com/news/product/2020/20201208_001.html",
+     "source": "tel_scd",
+     "note": "공식 보도자료 기재"
+    }
+   }
+  },
+  {
+   "id": "tel-cellesta-ms2",
+   "name": "CELLESTA MS2",
+   "company": "TEL",
+   "group": "양면·뒷면·베벨 세정",
+   "sheet_row": null,
+   "original": {},
+   "reviews": {
+    "launched": {
+     "value": "2022-12-12",
+     "source": "tel_ms2",
+     "note": "공식 보도자료 기재"
+    },
+    "method": {
+     "value": "양면 동시 물리 세정",
+     "source": "tel_ms2",
+     "note": "공식 보도자료 기재"
+    },
+    "apps": {
+     "value": "양면 파티클 제거 및 웨이퍼 최외곽·베벨 세정",
+     "source": "tel_ms2",
+     "note": "공식 보도자료 기재"
+    },
+    "name": {
+     "value": "CELLESTA MS2",
+     "source": "tel_ms2",
+     "note": "공식 보도자료 기재"
+    },
+    "country": {
+     "value": "일본",
+     "source": "tel_ms2",
+     "note": "공식 보도자료 기재"
+    },
+    "page": {
+     "value": "https://www.tel.com/news/product/2022/20221212_001.html",
+     "source": "tel_ms2",
+     "note": "공식 보도자료 기재"
+    }
+   }
+  },
+  {
+   "id": "tel-ns300z",
+   "name": "NS300Z",
+   "company": "TEL",
+   "group": "양면·뒷면·베벨 세정",
+   "sheet_row": null,
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "브러시·분무 스핀 스크러버",
+     "source": "tel_ns",
+     "note": "공식 제품 페이지 기재"
+    },
+    "config": {
+     "value": "300 mm · 8개 스핀 챔버",
+     "source": "tel_ns",
+     "note": "공식 제품 페이지 기재"
+    },
+    "throughput": {
+     "value": "최대 1,000 (기계 처리량)",
+     "source": "tel_ns",
+     "note": "공식 제품 페이지 기재"
+    },
+    "apps": {
+     "value": "웨이퍼 표면 파티클 제거",
+     "source": "tel_ns",
+     "note": "공식 제품 페이지 기재"
+    },
+    "name": {
+     "value": "NS300Z",
+     "source": "tel_ns",
+     "note": "공식 제품 페이지 기재"
+    },
+    "country": {
+     "value": "일본",
+     "source": "tel_ns",
+     "note": "공식 제품 페이지 기재"
+    },
+    "page": {
+     "value": "https://www.tel.com/product/ns.html",
+     "source": "tel_ns",
+     "note": "공식 제품 페이지 기재"
+    }
+   }
+  },
+  {
+   "id": "lam-dv-prime",
+   "name": "DV-Prime",
+   "company": "Lam Research",
+   "group": "매엽식 습식 세정",
+   "sheet_row": null,
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "매엽식 습식 세정",
+     "source": "lam_dv",
+     "note": "공식 제품 페이지 기재"
+    },
+    "apps": {
+     "value": "웨이퍼 표면 잔류물·파티클 제거",
+     "source": "lam_dv",
+     "note": "공식 제품 페이지 기재"
+    },
+    "name": {
+     "value": "DV-Prime",
+     "source": "lam_dv",
+     "note": "공식 제품 페이지 기재"
+    },
+    "country": {
+     "value": "미국",
+     "source": "lam_dv",
+     "note": "공식 제품 페이지 기재"
+    },
+    "page": {
+     "value": "https://www.lamresearch.com/product/dv-prime-da-vinci/",
+     "source": "lam_dv",
+     "note": "공식 제품 페이지 기재"
+    }
+   }
+  },
+  {
+   "id": "acm-ultra-c-saps",
+   "name": "Ultra C SAPS",
+   "company": "ACM Research",
+   "group": "매엽식 습식 세정",
+   "sheet_row": null,
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "위상 교번 메가소닉 습식 세정",
+     "source": "acm_saps",
+     "note": "공식 제품 페이지 기재"
+    },
+    "apps": {
+     "value": "표면 및 고종횡비 구조의 잔류물·파티클 제거",
+     "source": "acm_saps",
+     "note": "공식 제품 페이지 기재"
+    },
+    "name": {
+     "value": "Ultra C SAPS",
+     "source": "acm_saps",
+     "note": "공식 제품 페이지 기재"
+    },
+    "country": {
+     "value": "미국",
+     "source": "acm_saps",
+     "note": "공식 제품 페이지 기재"
+    },
+    "page": {
+     "value": "https://www.acmr.com/tools-and-processes/wet-processing/ultra-c-saps-cleaning/",
+     "source": "acm_saps",
+     "note": "공식 제품 페이지 기재"
+    }
+   }
+  },
+  {
+   "id": "acm-ultra-c-tebo",
+   "name": "Ultra C TEBO",
+   "company": "ACM Research",
+   "group": "매엽식 습식 세정",
+   "sheet_row": null,
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "기포 거동을 제어하는 메가소닉 습식 세정",
+     "source": "acm_tebo",
+     "note": "공식 제품 페이지 기재"
+    },
+    "apps": {
+     "value": "미세 패턴·고종횡비 구조 세정",
+     "source": "acm_tebo",
+     "note": "공식 제품 페이지 기재"
+    },
+    "name": {
+     "value": "Ultra C TEBO",
+     "source": "acm_tebo",
+     "note": "공식 제품 페이지 기재"
+    },
+    "country": {
+     "value": "미국",
+     "source": "acm_tebo",
+     "note": "공식 제품 페이지 기재"
+    },
+    "page": {
+     "value": "https://www.acmr.com/tools-and-processes/wet-processing/tebo-technology-systems/",
+     "source": "acm_tebo",
+     "note": "공식 제품 페이지 기재"
+    }
+   }
+  },
+  {
+   "id": "psk-integer",
+   "name": "INTEGER",
+   "company": "PSK",
+   "group": "건식 표면 세정",
+   "sheet_row": null,
+   "original": {},
+   "reviews": {
+    "method": {
+     "value": "플라즈마 표면·산화막 세정",
+     "source": "psk_ir",
+     "note": "공식 제품 페이지 기재"
+    },
+    "apps": {
+     "value": "웨이퍼 표면의 자연산화막과 불순물 제거",
+     "source": "psk_ir",
+     "note": "공식 제품 페이지 기재"
+    },
+    "name": {
+     "value": "INTEGER",
+     "source": "psk_ir",
+     "note": "공식 제품 페이지 기재"
+    },
+    "country": {
+     "value": "한국",
+     "source": "psk_ir",
+     "note": "공식 제품 페이지 기재"
+    },
+    "page": {
+     "value": "https://kind.krx.co.kr/external/dst/irReference/18081/%E2%98%85PSKG_IR_BOOK_ENG_25Y.pdf",
+     "source": "psk_ir",
+     "note": "공식 제품 페이지 기재"
+    }
+   }
+  }
+ ],
+ "groups": [
+  "매엽식 습식 세정",
+  "배치식 습식 세정",
+  "양면·뒷면·베벨 세정",
+  "건식 표면 세정"
+ ],
+ "name_key": "name",
+ "default_group": "all",
+ "default_view": "overview",
+ "views": [
+  {
+   "id": "overview",
+   "label": "장비 비교",
+   "keys": [
+    "name",
+    "country",
+    "method",
+    "launched",
+    "config",
+    "throughput",
+    "apps",
+    "page"
+   ]
+  }
+ ],
+ "company_order": [
+  "SCREEN",
+  "TEL",
+  "Lam Research",
+  "ACM Research",
+  "PSK"
+ ],
+ "countries": {
+  "SCREEN": "일본",
+  "TEL": "일본",
+  "Lam Research": "미국",
+  "ACM Research": "미국",
+  "PSK": "한국"
+ },
+ "sources": {
+  "psk_ir": {
+   "title": "PSK Group 2025 회사 IR 자료 (KRX 게재)",
+   "url": "https://kind.krx.co.kr/external/dst/irReference/18081/%E2%98%85PSKG_IR_BOOK_ENG_25Y.pdf",
+   "kind": "page",
+   "checked": "2026-11-29",
+   "note": "제품 페이지 본문."
+  },
+  "screen_su3400": {
+   "title": "SCREEN SU-3400 제품 사양",
+   "url": "https://www.screen.co.jp/spe/en/products/su-3400",
+   "kind": "page",
+   "checked": "2026-11-29",
+   "note": "제품 페이지 본문."
+  },
+  "screen_su3400_release": {
+   "title": "SCREEN SU-3400 발표",
+   "url": "https://www.screen.co.jp/en/news/NR221207E",
+   "kind": "release",
+   "checked": "2026-11-29",
+   "note": "보도자료·뉴스 원문."
+  },
+  "screen_su3300": {
+   "title": "SCREEN SU-3300 제품 사양",
+   "url": "https://www.screen.co.jp/spe/en/products/300/su-3300",
+   "kind": "page",
+   "checked": "2026-11-29",
+   "note": "제품 페이지 본문."
+  },
+  "screen_fc3100": {
+   "title": "SCREEN FC-3100 제품 사양",
+   "url": "https://www.screen.co.jp/spe/products/fc-3100",
+   "kind": "page",
+   "checked": "2026-11-29",
+   "note": "제품 페이지 본문."
+  },
+  "screen_sb3300": {
+   "title": "SCREEN SB-3300 제품 사양",
+   "url": "https://www.screen.co.jp/spe/en/products/300/sb-3300",
+   "kind": "page",
+   "checked": "2026-11-29",
+   "note": "제품 페이지 본문."
+  },
+  "tel_scd": {
+   "title": "TEL CELLESTA SCD 발표",
+   "url": "https://www.tel.com/news/product/2020/20201208_001.html",
+   "kind": "release",
+   "checked": "2026-11-29",
+   "note": "보도자료·뉴스 원문."
+  },
+  "tel_ms2": {
+   "title": "TEL CELLESTA MS2 발표",
+   "url": "https://www.tel.com/news/product/2022/20221212_001.html",
+   "kind": "release",
+   "checked": "2026-11-29",
+   "note": "보도자료·뉴스 원문."
+  },
+  "tel_ns": {
+   "title": "TEL NS 시리즈 제품 사양",
+   "url": "https://www.tel.com/product/ns.html",
+   "kind": "page",
+   "checked": "2026-11-29",
+   "note": "제품 페이지 본문."
+  },
+  "lam_dv": {
+   "title": "Lam Research DV-Prime·Da Vinci 제품군",
+   "url": "https://www.lamresearch.com/product/dv-prime-da-vinci/",
+   "kind": "page",
+   "checked": "2026-11-29",
+   "note": "제품 페이지 본문."
+  },
+  "acm_saps": {
+   "title": "ACM Research Ultra C SAPS 제품",
+   "url": "https://www.acmr.com/tools-and-processes/wet-processing/ultra-c-saps-cleaning/",
+   "kind": "page",
+   "checked": "2026-11-29",
+   "note": "제품 페이지 본문."
+  },
+  "acm_tebo": {
+   "title": "ACM Research Ultra C TEBO 제품",
+   "url": "https://www.acmr.com/tools-and-processes/wet-processing/tebo-technology-systems/",
+   "kind": "page",
+   "checked": "2026-11-29",
+   "note": "제품 페이지 본문."
+  }
+ },
+ "evidence_summary": "5개 업체 · 11개 장비 또는 제품군 · 제조사 공식 자료",
+ "group_label": "공정 분야",
+ "item_label": "장비",
+ "search_placeholder": "장비명·방식·적용 공정 검색",
+ "caption": "제조사 공식 자료 기준 · 날짜는 제조사가 공개한 출시 또는 발표 시점",
+ "scroll_hint": "표 안에서 좌우로 스크롤 · 셀에 마우스를 올리면 근거",
+ "note": "웨이퍼의 파티클·잔류물·자연산화막을 제거하는 업체별 대표 장비입니다. 처리량은 측정 조건과 세정 대상에 따라 달라집니다.",
+ "evidence_text": "장비별 제조사 원문을 셀과 상세 창에서 확인할 수 있습니다.",
+ "update_note": "제조사 자료를 확인한 날짜 기준입니다. 새 제품이나 사양은 출처와 함께 추가합니다."
+}

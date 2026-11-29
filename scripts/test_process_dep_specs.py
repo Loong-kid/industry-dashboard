@@ -74,11 +74,24 @@ class ProcessDepSpecsTests(unittest.TestCase):
     def test_catalog_places_matrix_and_table(self):
         catalog = json.loads((ROOT / 'data/catalog.json').read_text(encoding='utf-8'))
         semicon = next(i for i in catalog['industries'] if i['id'] == 'semicon')
-        kinds = {(s['tab'], s['table_kind']) for s in semicon['sections'] if s['indicators'] == ['process_dep_specs']}
+        sections = [s for s in semicon['sections'] if s['indicators'] == ['process_dep_specs']]
+        kinds = {(s['tab'], s['table_kind']) for s in sections if 'process_family' not in s}
         self.assertEqual(kinds, {('process_detail', 'process_matrix'), ('process_deposition', 'process_matrix'),
                                  ('process_deposition', 'gpu_specs')})
+        self.assertEqual({(s['tab'], s['process_family'], s['table_kind']) for s in sections if 'process_family' in s},
+                         {(f'process_{f.lower()}', f, kind) for f in ('CVD', 'PVD', 'ALD')
+                          for kind in ('process_matrix', 'gpu_specs')})
         tab = next(t for t in semicon['tabs'] if t['id'] == 'process_deposition')
         self.assertEqual(tab['parent_tab'], 'process_detail')
+
+    def test_process_family_uses_each_tool_method(self):
+        families = {row['id']: row['process_families'] for row in self.doc['rows']}
+        for indicator, expected in {
+            'lam-altus-halo': ['ALD'], 'lam-altus-extremefill': ['CVD'], 'tel-lexia': ['PVD'],
+            'pio-saf': ['CVD'], 'naura-sn302p': ['ALD'], 'amat-cubs-ims': ['CVD', 'PVD', 'ALD'],
+            'naura-ascella': ['CVD', 'ALD'], 'lam-sola': [], 'lam-sabre': [], 'asm-intrepid': [], 'tel-episode2': [],
+        }.items():
+            self.assertEqual(families[indicator], expected, indicator)
 
 
 if __name__ == '__main__':
