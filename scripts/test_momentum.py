@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 import requests
 
 from fetch_momentum import ROOT, OUT, REGISTRY, fetch_snapshot, naver_price_rows, validate_universe
-from momentum_model import WINDOWS, build_market, equal_weight_history, metrics
+from momentum_model import WINDOWS, build_market, equal_weight_history, metrics, weekly_advancers
 
 
 def calendar(count=300):
@@ -26,13 +26,21 @@ class MomentumTests(unittest.TestCase):
     def test_registry_is_explicit_and_unleveraged_with_versioned_baskets(self):
         config=json.loads(REGISTRY.read_text(encoding='utf-8'))
         validate_universe(config)
-        self.assertEqual([len(m['industries']) for m in config['markets']],[25,24])
+        self.assertEqual([len(m['industries']) for m in config['markets']],[25,29])
         industries=[r for m in config['markets'] for r in m['industries']]
-        self.assertEqual(sum(r['kind']=='etf' for r in industries),43)
-        self.assertEqual(sum(r['kind']=='basket' for r in industries),6)
+        self.assertEqual(sum(r['kind']=='etf' for r in industries),45)
+        self.assertEqual(sum(r['kind']=='basket' for r in industries),9)
+        new={
+            'kr_telecom_services':'통신서비스',
+            'kr_software':'소프트웨어',
+            'kr_retail':'소매(유통)',
+            'kr_utilities':'유틸리티',
+            'kr_travel_leisure':'여행·레저',
+        }
+        self.assertEqual({r['id']:r['name'] for r in industries if r['id'] in new},new)
         for row in industries:
             if row['kind']=='basket':
-                self.assertEqual(row['membership_asof'],'2026-11-26')
+                self.assertEqual(row['membership_asof'],config['version'] if row['id'] in new else '2026-11-26')
                 self.assertGreaterEqual(len(row['instruments']),3)
             self.assertTrue(row['scope'])
         duplicate=copy.deepcopy(config)
@@ -54,6 +62,15 @@ class MomentumTests(unittest.TestCase):
         no_end=prices[:-1]
         self.assertTrue(all(metrics(dates,no_end,benchmark)[key] is None for key in WINDOWS))
 
+    def test_previous_week_uses_non_overlapping_close_to_close_period(self):
+        dates=calendar(11)
+        prices=rows(dates)
+        self.assertAlmostEqual(metrics(dates,prices,prices)['ret_prev_1w'],5,places=6)
+        for anchor in (dates[0],dates[5]):
+            missing=[r for r in prices if r[0]!=anchor]
+            self.assertIsNone(metrics(dates,missing,prices)['ret_prev_1w'])
+        self.assertIsNone(metrics(dates[1:],prices,prices)['ret_prev_1w'])
+
     def test_excess_return_is_percentage_points_and_ma_requires_every_session(self):
         dates=calendar()
         prices=rows(dates)
@@ -61,6 +78,8 @@ class MomentumTests(unittest.TestCase):
         result=metrics(dates,prices,benchmark)
         expected=((prices[-1][1]/prices[-64][1]-1)-(benchmark[-1][1]/benchmark[-64][1]-1))*100
         self.assertAlmostEqual(result['relative_3m'],expected,places=6)
+        self.assertAlmostEqual(result['sma20_gap'],(prices[-1][1]/(sum(p[1] for p in prices[-20:])/20)-1)*100,places=6)
+        self.assertIsNone(metrics(dates,prices[:-2]+prices[-1:],benchmark)['sma20_gap'])
         self.assertAlmostEqual(result['sma200_gap'],(prices[-1][1]/(sum(p[1] for p in prices[-200:])/200)-1)*100,places=6)
         self.assertEqual(result['trend'],'up')
         decreasing=rows(dates,base=500,step=-1)
@@ -80,6 +99,14 @@ class MomentumTests(unittest.TestCase):
         self.assertEqual(len(result),2)
         self.assertEqual(equal_weight_history(dates,[a,[]]),[])
 
+    def test_weekly_advancers_counts_only_positive_moves_and_requires_all_anchors(self):
+        dates=calendar(6)
+        rising, flat, falling = rows(dates), rows(dates,step=0), rows(dates,step=-1)
+        self.assertEqual(weekly_advancers(dates,[rising,flat,falling]),1)
+        self.assertEqual(weekly_advancers(dates,[flat,falling]),0)
+        self.assertIsNone(weekly_advancers(dates,[rising,falling[1:]]))
+        self.assertIsNone(weekly_advancers(dates,[rising,falling[:-1]]))
+
     def test_delayed_member_or_benchmark_failure_is_not_ranked_as_current(self):
         dates=calendar()
         instrument=lambda key:{'symbol':key,'name':key,'source_url':'https://example.com'}
@@ -92,6 +119,7 @@ class MomentumTests(unittest.TestCase):
         self.assertFalse(doc['rows'][0]['eligible'])
         self.assertEqual(doc['rows'][0]['member_coverage'],1)
         self.assertIsNone(doc['rows'][0]['metrics']['ret_3m'])
+        self.assertIsNone(doc['rows'][0]['metrics']['breadth_1w'])
         snapshots['SPY']['ok']=False
         self.assertEqual(build_market(spec,snapshots,'2024-10-27T08:40:00+09:00','test')['rows'][0]['status'],'benchmark_error')
 
@@ -148,6 +176,15 @@ class MomentumTests(unittest.TestCase):
                     self.assertEqual(row['price_date'],doc['updated'])
                     self.assertEqual(row['status'],'ok')
                     self.assertIsNotNone(row['metrics']['ret_3m'])
+                if row['kind']=='etf':
+                    self.assertIsNone(row['metrics']['breadth_1w'])
+                elif row['status']=='ok':
+                    start,end = doc['anchors']['ret_1w'],doc['updated']
+                    members = [dict(snapshots[i['symbol']]['prices']) for i in row['instruments']]
+                    if start and all(start in m and end in m for m in members):
+                        expected = sum(m[end]>m[start] for m in members)
+                        self.assertEqual(row['weekly_advancers'],expected)
+                        self.assertEqual(row['metrics']['breadth_1w'],round(100*expected/len(members),6))
                 for instrument in row['instruments']:
                     expected='naver' if market['id']=='kr' else 'yahoo'
                     self.assertEqual(instrument['provider'],expected)

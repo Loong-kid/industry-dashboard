@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-26",
+  "version": "2026-12-01",
   "history_since": "2019-01-01",
   "markets": [
     {
@@ -905,6 +905,137 @@
               "name": "효성중공업",
               "source_url": "https://www.hyosungheavyindustries.com/",
               "quote_type": "EQUITY"
+            }
+          ]
+        },
+        {
+          "id": "kr_telecom_services",
+          "name": "통신서비스",
+          "group": "industry",
+          "kind": "basket",
+          "scope": "한국",
+          "membership_asof": "2026-12-01",
+          "note": "국내 이동통신 3사의 주가를 동일가중으로 추적합니다.",
+          "instruments": [
+            {
+              "symbol": "017670.KS",
+              "name": "SK텔레콤",
+              "source_url": "https://www.sktelecom.com/",
+              "quote_type": "EQUITY"
+            },
+            {
+              "symbol": "030200.KS",
+              "name": "KT",
+              "source_url": "https://corp.kt.com/",
+              "quote_type": "EQUITY"
+            },
+            {
+              "symbol": "032640.KS",
+              "name": "LG유플러스",
+              "source_url": "https://www.lguplus.com/",
+              "quote_type": "EQUITY"
+            }
+          ]
+        },
+        {
+          "id": "kr_software",
+          "name": "소프트웨어",
+          "group": "industry",
+          "kind": "etf",
+          "scope": "한국",
+          "note": "국내 상장 소프트웨어 ETF의 거래가격을 추적합니다. 인터넷·게임 관련 기업도 포함합니다.",
+          "instruments": [
+            {
+              "symbol": "157490.KS",
+              "name": "TIGER 소프트웨어",
+              "source_url": "https://investments.miraeasset.com/tigeretf/upload/etf/20250708095822001674.pdf",
+              "quote_type": "ETF"
+            }
+          ]
+        },
+        {
+          "id": "kr_retail",
+          "name": "소매(유통)",
+          "group": "industry",
+          "kind": "basket",
+          "scope": "한국",
+          "membership_asof": "2026-12-01",
+          "note": "백화점·대형마트·편의점 사업을 하는 국내 상장 5사의 고정 명단입니다.",
+          "instruments": [
+            {
+              "symbol": "139480.KS",
+              "name": "이마트",
+              "source_url": "https://company.emart.com/",
+              "quote_type": "EQUITY"
+            },
+            {
+              "symbol": "023530.KS",
+              "name": "롯데쇼핑",
+              "source_url": "https://www.lotteshoppingir.com/",
+              "quote_type": "EQUITY"
+            },
+            {
+              "symbol": "004170.KS",
+              "name": "신세계",
+              "source_url": "https://www.shinsegae.com/ir/main.do",
+              "quote_type": "EQUITY"
+            },
+            {
+              "symbol": "069960.KS",
+              "name": "현대백화점",
+              "source_url": "https://www.ehyundai.com/",
+              "quote_type": "EQUITY"
+            },
+            {
+              "symbol": "282330.KS",
+              "name": "BGF리테일",
+              "source_url": "https://www.bgfretail.com/",
+              "quote_type": "EQUITY"
+            }
+          ]
+        },
+        {
+          "id": "kr_utilities",
+          "name": "유틸리티",
+          "group": "sector",
+          "kind": "basket",
+          "scope": "한국",
+          "membership_asof": "2026-12-01",
+          "note": "전력 공급·천연가스 도매·도시가스 사업을 하는 국내 상장 3사의 고정 명단입니다.",
+          "instruments": [
+            {
+              "symbol": "015760.KS",
+              "name": "한국전력",
+              "source_url": "https://www.kepco.co.kr/home/about/introduce/overview.do",
+              "quote_type": "EQUITY"
+            },
+            {
+              "symbol": "036460.KS",
+              "name": "한국가스공사",
+              "source_url": "https://www.kogas.or.kr/",
+              "quote_type": "EQUITY"
+            },
+            {
+              "symbol": "004690.KS",
+              "name": "삼천리",
+              "source_url": "https://www.samchully.co.kr/",
+              "quote_type": "EQUITY"
+            }
+          ]
+        },
+        {
+          "id": "kr_travel_leisure",
+          "name": "여행·레저",
+          "group": "industry",
+          "kind": "etf",
+          "scope": "한국",
+          "note": "국내 여행·레저 ETF로 호텔·카지노 외에 항공·여행 관련 종목도 포함합니다.",
+          "instruments": [
+            {
+              "symbol": "228800.KS",
+              "name": "TIGER 여행레저",
+              "source_url": "https://investments.miraeasset.com/tigeretf/upload/etf/20250611092530005608.pdf",
+              "quote_type": "ETF"
             }
           ]
         }

@@ -50,7 +50,7 @@ def verify(base):
                     root.get_by_role('button',name='필터 초기화',exact=True).click()
                     root.get_by_label('분류',exact=True).select_option('sector')
                     root.get_by_label('구성 방식',exact=True).select_option('basket')
-                    expect(rows).to_have_count(0)
+                    expect(rows).to_have_count(sum(r['group']=='sector' and r['kind']=='basket' for r in doc['rows']))
                     root.get_by_role('button',name='필터 초기화',exact=True).click()
                     root.get_by_label('구성 방식',exact=True).select_option('basket')
                     expect(rows).to_have_count(sum(r['kind']=='basket' for r in doc['rows']))
@@ -73,6 +73,30 @@ def verify(base):
                     root.get_by_role('button',name='1개월 기준 정렬',exact=True).click()
                     actual=rows.evaluate_all('(rows)=>rows.map(r=>r.dataset.industryId)')
                     assert [lookup[id]['metrics']['ret_1m'] for id in actual[:len(fresh)]]==list(reversed(expected))
+                    if market=='kr':
+                        assert {'kr_telecom_services','kr_software','kr_retail','kr_utilities','kr_travel_leisure'} <= lookup.keys()
+                        for key,label in [('ret_prev_1w','직전 1주'),('sma20_gap','20일선 대비'),('breadth_1w','상승 종목 비율')]:
+                            expect(root.get_by_role('button',name=label+' 기준 정렬',exact=True)).to_have_count(1)
+                            root.get_by_label('정렬 기준',exact=True).select_option(key)
+                            ranked=[r['metrics'][key] for r in doc['rows'] if r['status']=='ok' and r['metrics'][key] is not None]
+                            actual=rows.evaluate_all('(rows)=>rows.map(r=>r.dataset.industryId)')
+                            assert [lookup[id]['metrics'][key] for id in actual[:len(ranked)]]==sorted(ranked,reverse=True)
+                        breadth_index=root.locator('th').all_text_contents().index('상승 종목 비율')
+                        telecom=lookup['kr_telecom_services']
+                        cell=root.locator('[data-industry-id="kr_telecom_services"] td').nth(breadth_index)
+                        expect(cell).to_have_text(f"{telecom['metrics']['breadth_1w']:.1f}% ({telecom['weekly_advancers']}/{telecom['member_count']})")
+                        expect(root.locator('[data-industry-id="kr_software"] td').nth(breadth_index)).to_have_text('—')
+                        expect(rows.filter(has_text='TIGER 소프트웨어')).to_have_count(1)
+                        scroll=root.locator('.mm-table-scroll')
+                        scroll.evaluate('(node)=>{node.scrollLeft=node.scrollWidth}')
+                        assert scroll.evaluate('(node)=>node.scrollLeft')>0
+                        assert abs(rows.first.locator('.mm-industry').bounding_box()['x']-scroll.bounding_box()['x'])<2
+                        if width==390:
+                            assert rows.first.locator('.mm-industry').bounding_box()['width']<scroll.bounding_box()['width']/2
+                        page.screenshot(path=str(out/f'{market}-weekly-metrics-{width}-{theme}.png'))
+                        scroll.evaluate('(node)=>{node.scrollLeft=0}')
+                    else:
+                        expect(root.get_by_role('button',name='상승 종목 비율 기준 정렬',exact=True)).to_have_count(0)
                     root.get_by_role('button',name='필터 초기화',exact=True).click()
                     while rows.locator('input:checked').count():
                         rows.locator('input:checked').first.uncheck()

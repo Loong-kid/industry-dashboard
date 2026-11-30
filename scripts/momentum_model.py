@@ -2,6 +2,7 @@
 import math
 
 WINDOWS = {'ret_1d':1,'ret_1w':5,'ret_1m':21,'ret_3m':63,'ret_6m':126,'ret_12m':252}
+WEEK = WINDOWS['ret_1w']
 
 
 def valid(value):
@@ -44,6 +45,9 @@ def metrics(calendar, history, benchmark):
             base = values.get(calendar[-1-lag])
             if base is not None:
                 result[key] = round((current/base-1)*100,6)
+    prior_start = values.get(calendar[-1-2*WEEK]) if len(calendar)>2*WEEK else None
+    prior_end = values.get(calendar[-1-WEEK]) if prior_start is not None else None
+    result['ret_prev_1w'] = round((prior_end/prior_start-1)*100,6) if prior_end is not None else None
     for label, lag in [('relative_1m',21),('relative_3m',63)]:
         if current is not None and len(calendar) > lag:
             date = calendar[-1-lag]
@@ -52,7 +56,7 @@ def metrics(calendar, history, benchmark):
         else:
             result[label] = None
     means = {}
-    for count in (50,200):
+    for count in (20,50,200):
         window = [values.get(d) for d in calendar[-count:]]
         mean = sum(window)/count if len(window)==count and all(valid(v) for v in window) else None
         means[count] = mean
@@ -60,6 +64,16 @@ def metrics(calendar, history, benchmark):
     short, long = means[50], means[200]
     result['trend'] = 'unavailable' if not all(valid(v) for v in (current,short,long)) else 'up' if current>short>long else 'down' if current<short<long else 'mixed'
     return result
+
+
+def weekly_advancers(calendar, histories):
+    if len(calendar)<=WEEK or not histories:
+        return None
+    start, end = calendar[-1-WEEK], calendar[-1]
+    prices = [clean_prices(history) for history in histories]
+    if any(start not in member or end not in member for member in prices):
+        return None
+    return sum(member[end]>member[start] for member in prices)
 
 
 def build_market(spec, snapshots, collected_at, version):
@@ -92,12 +106,15 @@ def build_market(spec, snapshots, collected_at, version):
         else:
             status = 'ok'
         calculated = metrics(calendar,history,benchmark_history)
+        advancers = weekly_advancers(calendar,histories) if status=='ok' and industry['kind']=='basket' else None
+        calculated['breadth_1w'] = round(100*advancers/len(members),6) if advancers is not None else None
         rows.append({**industry,'history':history,'metrics':calculated,'status':status,
                      'eligible':status=='ok' and calculated['ret_3m'] is not None,
                      'first_date':history[0][0] if history else None,'price_date':last[0] if last else None,'price':last[1] if last else None,
                      'fetched':min((m.get('fetched') or '' for m in members),default='') or None,'errors':errors,
                      'member_coverage':sum(asof in clean_prices(h) for h in histories) if asof else 0,
                      'member_count':len(members),
+                     'weekly_advancers':advancers,
                      'instruments':[{**i,'quote_name':member.get('quote_name'),'price_date':member.get('prices',[['',None]])[-1][0] if member.get('prices') else None,
                                      'fetched':member.get('fetched'),'ok':member.get('ok',False),
                                      'provider':member.get('provider'),
@@ -110,7 +127,7 @@ def build_market(spec, snapshots, collected_at, version):
     return {'id':'momentum_'+spec['id'],'market':spec['id'],'name':spec['name'],'currency':spec['currency'],
             'timezone':spec['timezone'],'updated':asof,'fetched':fetched,'collected_at':collected_at,'frequency':'daily','stale_days':4,
             'universe_version':version,'benchmark':benchmark,'calendar':calendar,'rows':rows,
-            'anchors':{key:calendar[-1-lag] if len(calendar)>lag else None for key,lag in WINDOWS.items()},
+            'anchors':{key:calendar[-1-lag] if len(calendar)>lag else None for key,lag in {**WINDOWS,'ret_prev_1w':2*WEEK}.items()},
             'collection_status':{'ok':benchmark_ok and all(r['status']=='ok' for r in rows),'checked':collected_at,
                                  'excluded':sum(not r['eligible'] for r in rows),'count':len(rows)},
             'auto_collect_time':'08:40 / 18:40 KST'}

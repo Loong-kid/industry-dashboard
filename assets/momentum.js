@@ -1,5 +1,4 @@
 const PERIODS=[['ret_1d','1일'],['ret_1w','1주'],['ret_1m','1개월'],['ret_3m','3개월'],['ret_6m','6개월'],['ret_12m','1년']];
-const SORTS=[...PERIODS,['relative_3m','시장 대비 3개월'],['sma200_gap','200일선 대비']];
 const QUADRANTS={leading:'지속 우위',improving:'단기 개선',weakening:'단기 둔화',lagging:'지속 열위'};
 const STATUS={ok:'정상',stale:'기준일 지연',fetch_error:'수집 확인 필요',benchmark_error:'기준시장 확인 필요'};
 const TREND={up:'상승 정렬',down:'하락 정렬',mixed:'혼조',unavailable:'이력 부족'};
@@ -57,12 +56,20 @@ function sourceLink(url,text){
 
 export function renderMomentum(doc,{market,state,colors,rangeBounds={}}={}){
   const root=el('section','momentum');root.setAttribute('aria-label',doc.name+' 산업 가격 모멘텀');
+  const isKorea=market==='kr';
+  const sorts=PERIODS.slice();
+  if(isKorea)sorts.splice(2,0,['ret_prev_1w','직전 1주']);
+  sorts.push(['relative_3m','시장 대비 3개월']);
+  if(isKorea)sorts.push(['sma20_gap','20일선 대비']);
+  sorts.push(['sma200_gap','200일선 대비']);
+  if(isKorea)sorts.push(['breadth_1w','상승 종목 비율']);
+  const columns=[[null,'비교'],[null,'순서'],[null,'산업 · 추적 수단'],...sorts,[null,'추세 · 자료']];
   const storageKey='industry-momentum-v1:'+market;
   let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{}
   const defaults=filterRows(doc.rows).filter(r=>r.eligible).slice(0,3).map(r=>r.id);
   let selected=Array.isArray(saved.selected)?[...new Set(saved.selected)].filter(id=>doc.rows.some(r=>r.id===id)).slice(0,5):defaults;
   if(!selected.length)selected=defaults;
-  const prefs={query:'',group:['sector','industry'].includes(saved.group)?saved.group:'all',kind:['etf','basket'].includes(saved.kind)?saved.kind:'all',status:'all',quad:'all',sort:SORTS.some(([key])=>key===saved.sort)?saved.sort:'ret_3m',ascending:!!saved.ascending};
+  const prefs={query:'',group:['sector','industry'].includes(saved.group)?saved.group:'all',kind:['etf','basket'].includes(saved.kind)?saved.kind:'all',status:'all',quad:'all',sort:sorts.some(([key])=>key===saved.sort)?saved.sort:'ret_3m',ascending:!!saved.ascending};
   let mode=saved.mode==='relative'?'relative':'price',comparison=null,scatter=null,openDetail=null;
   const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify({selected,mode,group:prefs.group,kind:prefs.kind,sort:prefs.sort,ascending:prefs.ascending}));}catch{}};
   const destroy=chart=>{if(!chart)return;if(chart.canvas)chart.destroy();if(state)state.charts=state.charts.filter(c=>c!==chart);};
@@ -89,14 +96,16 @@ export function renderMomentum(doc,{market,state,colors,rangeBounds={}}={}){
   const groupSelect=select('분류',[['all','전체 산업'],['sector','기본 섹터'],['industry','세부 산업·테마']],prefs.group,v=>{prefs.group=v;refresh();});
   const kindSelect=select('구성 방식',[['all','전체 방식'],['etf','ETF'],['basket','대표 종목 묶음']],prefs.kind,v=>{prefs.kind=v;refresh();});
   const statusSelect=select('자료 상태',[['all','전체 상태'],['ok','정상'],['warning','확인 필요']],prefs.status,v=>{prefs.status=v;refresh();});
-  const sortSelect=select('정렬 기준',SORTS,prefs.sort,v=>{prefs.sort=v;prefs.ascending=false;refresh();});
+  const sortSelect=select('정렬 기준',sorts,prefs.sort,v=>{prefs.sort=v;prefs.ascending=false;refresh();});
   input.oninput=()=>{prefs.query=input.value;refresh();};
   ranking.append(tools);
   const toolbar=el('div','mm-resultbar'),result=el('p','mm-caption'),reset=button('필터 초기화',()=>{Object.assign(prefs,{query:'',group:'all',kind:'all',status:'all',quad:'all',sort:'ret_3m',ascending:false});input.value='';groupSelect.value=kindSelect.value=statusSelect.value='all';sortSelect.value='ret_3m';refresh();});
   toolbar.append(result,reset);ranking.append(toolbar);
   const scroll=el('div','mm-table-scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','산업별 기간 수익률');
-  const table=el('table','mm-table'),thead=el('thead'),tbody=el('tbody');table.append(thead,tbody);scroll.append(table);ranking.append(scroll);
-  const foot=el('p','mm-caption','수익률은 1·5·21·63·126·252거래일 기준입니다. 시장 대비는 산업 수익률 − 기준시장 수익률(%p)입니다. 순위는 현재 필터와 정렬 기준 안에서 표시합니다.');ranking.append(foot);root.append(ranking);
+  const table=el('table',isKorea?'mm-table mm-table-kr':'mm-table'),thead=el('thead'),tbody=el('tbody');table.append(thead,tbody);scroll.append(table);ranking.append(scroll);
+  const foot=el('p','mm-caption','수익률은 1·5·21·63·126·252거래일 기준입니다. 시장 대비는 산업 수익률 − 기준시장 수익률(%p)입니다. 순위는 현재 필터와 정렬 기준 안에서 표시합니다.');ranking.append(foot);
+  if(isKorea)ranking.append(el('p','mm-caption','상승 종목 비율은 고정 구성 종목 중 최근 5거래일 수익률이 양수인 종목의 비율입니다.'));
+  root.append(ranking);
 
   const chartGrid=el('div','mm-chart-grid'),comparePanel=el('section','mm-panel'),scatterPanel=el('section','mm-panel');
   comparePanel.append(el('h3','','선택 산업 가격 흐름'));
@@ -116,8 +125,13 @@ export function renderMomentum(doc,{market,state,colors,rangeBounds={}}={}){
   }
   function syncCheckboxes(){for(const node of tbody.querySelectorAll('input[type="checkbox"]')){node.checked=selected.includes(node.dataset.id);node.closest('tr').classList.toggle('mm-selected-row',node.checked);}}
   function metricCell(value,key){const td=el('td','mm-number',percent(value,key.startsWith('relative')?'%p':'%'));if(Number.isFinite(value))td.classList.add(value>0?'mm-up':value<0?'mm-down':'mm-flat');return td;}
+  function breadthCell(row){
+    const value=row.metrics.breadth_1w;
+    const text=Number.isFinite(value)?`${number(value,1)}% (${row.weekly_advancers}/${row.member_count})`:'—';
+    return el('td','mm-number',text);
+  }
   function renderDetail(row){
-    const cell=el('td');cell.colSpan=12;
+    const cell=el('td');cell.colSpan=columns.length;
     cell.append(el('p','',row.note||''),el('p','mm-caption',`범위: ${row.scope} · 최초 확보 ${row.first_date||'—'} · 최근 가격 ${row.price_date||'—'} · 성공 수집 ${row.fetched||'—'}`));
     cell.append(el('p','mm-caption',row.kind==='basket'?`고정 ${row.member_count}사 · 공통 관측일마다 동일가중 재조정 · 현재 기준일 ${row.member_coverage}/${row.member_count}사 가격 확보. ${row.membership_asof} 선정 명단을 과거에 소급한 참고 지수로 생존편향이 있습니다.`:'ETF의 일별 거래가격을 사용합니다. 아래 상품은 추적 수단이며 ETF 내부 편입 종목 목록이 아닙니다.'));
     const list=el('ul','mm-sources');for(const i of row.instruments){const item=el('li');item.append(el('span','',`${i.name} · ${i.symbol} `),sourceLink(i.source_url,'기업·상품 원문'),el('span','',' · '),sourceLink(i.price_source,'가격 자료'));list.append(item);}cell.append(list);
@@ -127,21 +141,23 @@ export function renderMomentum(doc,{market,state,colors,rangeBounds={}}={}){
   function renderTable(){
     const y=scroll.scrollTop,x=scroll.scrollLeft;thead.replaceChildren();tbody.replaceChildren();
     const header=el('tr');
-    for(const [label,key] of [['비교',null],['순서',null],['산업 · 추적 수단',null],...PERIODS.map(([key,label])=>[label,key]),['시장 대비 3개월','relative_3m'],['200일선 대비','sma200_gap'],['추세 · 자료',null]]){
-      const th=el('th');th.scope='col';if(key){const b=button(label,()=>{prefs.ascending=prefs.sort===key?!prefs.ascending:false;prefs.sort=key;sortSelect.value=key;refresh();[...thead.querySelectorAll('button')].find(node=>node.getAttribute('aria-label')===label+' 기준 정렬')?.focus({preventScroll:true});});b.setAttribute('aria-label',label+' 기준 정렬');th.append(b);th.setAttribute('aria-sort',prefs.sort===key?(prefs.ascending?'ascending':'descending'):'none');if(doc.anchors[key])th.title=`${doc.anchors[key]} → ${doc.updated}`;}else th.textContent=label;header.append(th);
+    for(const [key,label] of columns){
+      const th=el('th');th.scope='col';if(key){const b=button(label,()=>{prefs.ascending=prefs.sort===key?!prefs.ascending:false;prefs.sort=key;sortSelect.value=key;refresh();[...thead.querySelectorAll('button')].find(node=>node.getAttribute('aria-label')===label+' 기준 정렬')?.focus({preventScroll:true});});b.setAttribute('aria-label',label+' 기준 정렬');th.append(b);th.setAttribute('aria-sort',prefs.sort===key?(prefs.ascending?'ascending':'descending'):'none');
+        const start=doc.anchors[key==='breadth_1w'?'ret_1w':key];
+        if(start)th.title=`${start} → ${key==='ret_prev_1w'?doc.anchors.ret_1w:doc.updated}`;
+      }else th.textContent=label;header.append(th);
     }thead.append(header);
     const rows=filterRows(doc.rows,prefs);renderResult(rows);
     rows.forEach((row,index)=>{
       const tr=el('tr',row.status==='ok'?'':'mm-row-warning');tr.dataset.industryId=row.id;tr.classList.toggle('mm-selected-row',selected.includes(row.id));
       const check=el('input');check.type='checkbox';check.checked=selected.includes(row.id);check.dataset.id=row.id;check.setAttribute('aria-label',row.name+' 비교 선택');check.onchange=()=>changeSelection(row.id,check.checked);const checkTd=el('td');checkTd.append(check);tr.append(checkTd,el('td','mm-number',row.status==='ok'&&Number.isFinite(row.metrics[prefs.sort])?String(index+1):'—'));
       const name=el('td','mm-industry'),toggle=button(row.name,()=>{openDetail=openDetail===row.id?null:row.id;renderTable();[...tbody.querySelectorAll('[data-industry-id]')].find(node=>node.dataset.industryId===row.id)?.querySelector('.mm-industry-button')?.focus({preventScroll:true});},'mm-industry-button');toggle.setAttribute('aria-expanded',String(openDetail===row.id));const instrument=row.instruments[0];const proxy=instrument.name.includes(instrument.symbol)?instrument.name:instrument.name+' · '+instrument.symbol;name.append(toggle,el('small','mm-caption',row.kind==='basket'?`대표 ${row.member_count}사 · 고정 구성`:proxy+(!['미국','한국'].includes(row.scope)?' · '+row.scope:'')));tr.append(name);
-      for(const [key] of PERIODS)tr.append(metricCell(row.metrics[key],key));
-      tr.append(metricCell(row.metrics.relative_3m,'relative_3m'),metricCell(row.metrics.sma200_gap,'sma200_gap'));
+      for(const [key] of sorts)tr.append(key==='breadth_1w'?breadthCell(row):metricCell(row.metrics[key],key));
       const info=el('td','mm-row-info');info.append(el('span','mm-trend mm-trend-'+row.metrics.trend,TREND[row.metrics.trend]),el('small','mm-caption',STATUS[row.status]),el('small','mm-caption',row.price_date||'가격 미확보'));tr.append(info);tbody.append(tr);if(openDetail===row.id)tbody.append(renderDetail(row));
     });
-    if(!rows.length){const tr=el('tr'),td=el('td','mm-empty','조건에 맞는 산업이 없습니다. 필터를 초기화해 주세요.');td.colSpan=12;tr.append(td);tbody.append(tr);}scroll.scrollTop=y;scroll.scrollLeft=x;
+    if(!rows.length){const tr=el('tr'),td=el('td','mm-empty','조건에 맞는 산업이 없습니다. 필터를 초기화해 주세요.');td.colSpan=columns.length;tr.append(td);tbody.append(tr);}scroll.scrollTop=y;scroll.scrollLeft=x;
   }
-  function renderResult(rows=filterRows(doc.rows,prefs)){result.textContent=`${rows.length} / ${doc.rows.length}개 산업 · ${SORTS.find(([key])=>key===prefs.sort)?.[1]} ${prefs.ascending?'오름차순':'내림차순'} · 비교 ${selected.length}/5`;}
+  function renderResult(rows=filterRows(doc.rows,prefs)){result.textContent=`${rows.length} / ${doc.rows.length}개 산업 · ${sorts.find(([key])=>key===prefs.sort)?.[1]} ${prefs.ascending?'오름차순':'내림차순'} · 비교 ${selected.length}/5`;}
   function commonOptions(){return {responsive:true,maintainAspectRatio:false,animation:false,normalized:true,plugins:{legend:{labels:{color:css('--ink-2'),boxWidth:12,font:{size:11}}},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+number(ctx.parsed.y)}}},scales:{x:{grid:{display:false},ticks:{color:css('--muted'),maxTicksLimit:window.innerWidth<600?3:6,maxRotation:0}},y:{grid:{color:ctx=>ctx.tick.value===100?css('--baseline'):css('--grid')},ticks:{color:css('--muted'),maxTicksLimit:6}}}};}
   function renderComparison(){
     destroy(comparison);comparison=null;selectedList.replaceChildren();for(const id of selected){const row=doc.rows.find(r=>r.id===id);selectedList.append(button(row.name+' ×',()=>changeSelection(id,false),'mm-selection'));}
@@ -175,6 +191,10 @@ export function renderMomentum(doc,{market,state,colors,rangeBounds={}}={}){
     `기준시장: ${doc.benchmark.name}. 한국 코스닥 기업도 같은 KOSPI 200 ETF와 비교합니다. 미국은 USD, 한국은 KRW 기준이며 원화 환산 수익률이 아닙니다. 미국 상장 ETF 중 글로벌 노출 상품은 산업명을 눌러 확인할 수 있습니다.`,
     '미국은 Yahoo Finance의 분할 반영 종가, 한국은 NAVER 일봉의 수정종가를 사용합니다. 서로 다른 공급자의 종가를 이어 붙이지 않습니다. 현금배당·ETF 분배금을 별도로 더하거나 재투자하지 않아 총수익률과 다릅니다.',
     '1주·1개월·3개월·6개월·1년은 각각 5·21·63·126·252거래일입니다. 수익률=(현재 가격/해당 기준일 가격−1)×100. 자료가 없으면 —이며 다른 날의 가격이나 0으로 대체하지 않습니다.',
+    ...(isKorea?[
+      '직전 1주는 기준일 10거래일 전 종가부터 5거래일 전 종가까지의 수익률입니다. 20일선 대비는 최근 20거래일 평균 종가 대비 이격률입니다.',
+      '상승 종목 비율은 최근 5거래일 동안 오른 종목 수 / 고정 구성 종목 수입니다. 전체 구성 종목의 두 기준일 종가가 필요하며 ETF 행은 —로 표시합니다.',
+    ]:[]),
     '시장 대비 표·산점도는 같은 기간 산업 수익률에서 기준시장 수익률을 뺀 %p입니다. 시장 대비 비교 차트는 산업 가격비율을 기준시장 가격비율로 나눈 값의 100배이므로 단위와 산식이 다릅니다.',
     '상승 정렬: 가격 > 50일 평균 > 200일 평균. 하락 정렬은 반대이며 나머지는 혼조입니다. 평균선 계산에는 해당 기간의 모든 기준시장 거래일 가격이 필요합니다.',
     '대표 종목 묶음은 모든 구성 종목의 가격이 함께 있는 관측일에 동일가중으로 재조정하는 비용 미반영 참고 지수입니다. 구성 종목 하나가 빠져도 나머지 종목만으로 계산하지 않습니다. 공통 이력 이전이나 누락 날짜는 채우지 않습니다.',
