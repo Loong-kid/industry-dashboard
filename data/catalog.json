@@ -7029,6 +7029,169 @@
       ]
     },
     {
+      "id": "bitcoin",
+      "name": "비트코인",
+      "icon": "₿",
+      "default_range": "1y",
+      "auto_collect_time": "09:35",
+      "cadence": "매일 오전 9시 35분에 UTC 기준으로 완료된 코인 일봉과 미국 주식 종가를 확인합니다. 기업 실적은 SEC 공시 후 반영합니다.",
+      "tabs": [
+        {
+          "id": "major",
+          "name": "BTC·ETH",
+          "description": "BTC와 ETH의 달러 가격 및 공통 기준일 대비 흐름을 봅니다. 코인 일봉은 UTC 기준으로 마감합니다."
+        },
+        {
+          "id": "altcoins",
+          "name": "대표 알트코인",
+          "description": "주요 알트코인의 USD 일봉입니다. 각 코인의 가격 이력은 데이터가 있는 날부터 표시합니다."
+        },
+        {
+          "id": "treasury",
+          "name": "코인 보유사",
+          "description": "비트코인·이더리움을 주요 자산으로 운용하는 상장사의 주가와 전사 실적을 봅니다."
+        },
+        {
+          "id": "platforms",
+          "name": "거래소·스테이블코인",
+          "description": "거래소와 스테이블코인 발행사의 주가와 전사 실적을 봅니다."
+        },
+        {
+          "id": "mining",
+          "name": "채굴사",
+          "description": "주요 비트코인 채굴사의 주가와 전사 실적을 봅니다."
+        }
+      ],
+      "sections": [
+        {
+          "tab": "major",
+          "title": "BTC·ETH 가격",
+          "indicators": [
+            "coin_btc",
+            "coin_eth"
+          ]
+        },
+        {
+          "tab": "major",
+          "title": "BTC·ETH 비교",
+          "indicators": [
+            "coin_comparison"
+          ]
+        },
+        {
+          "tab": "altcoins",
+          "title": "알트코인 가격",
+          "indicators": [
+            "coin_sol",
+            "coin_xrp",
+            "coin_bnb",
+            "coin_trx",
+            "coin_hype",
+            "coin_doge",
+            "coin_ada",
+            "coin_link",
+            "coin_avax"
+          ]
+        },
+        {
+          "tab": "treasury",
+          "title": "스트래티지 · MSTR",
+          "layout": "financial",
+          "supply_note": "보고 매출은 주로 기업용 소프트웨어에서 발생하며 손익에는 비트코인 공정가치 변동이 반영될 수 있습니다.",
+          "indicators": [
+            "company_mstr_revenue",
+            "company_mstr_profit",
+            "company_mstr_netincome",
+            "price_mstr"
+          ]
+        },
+        {
+          "tab": "treasury",
+          "title": "비트마인 · BMNR",
+          "layout": "financial",
+          "supply_note": "이더리움 보유·스테이킹 기업입니다. 과거 재무제표에는 비트코인 채굴·호스팅 실적도 포함됩니다.",
+          "indicators": [
+            "company_bmnr_revenue",
+            "company_bmnr_profit",
+            "company_bmnr_netincome",
+            "price_bmnr"
+          ]
+        },
+        {
+          "tab": "treasury",
+          "title": "샤프링크 · SBET",
+          "layout": "financial",
+          "supply_note": "이더리움 보유·스테이킹과 제휴 마케팅 사업의 전사 실적입니다. 초기 실적에는 이더리움 보유 전략 이전 사업이 포함됩니다.",
+          "indicators": [
+            "company_sbet_revenue",
+            "company_sbet_profit",
+            "company_sbet_netincome",
+            "price_sbet"
+          ]
+        },
+        {
+          "tab": "platforms",
+          "title": "코인베이스 · COIN",
+          "layout": "financial",
+          "supply_note": "거래 수수료와 구독·서비스 등을 포함한 전사 총매출입니다.",
+          "indicators": [
+            "company_coin_revenue",
+            "company_coin_profit",
+            "company_coin_netincome",
+            "price_coin"
+          ]
+        },
+        {
+          "tab": "platforms",
+          "title": "서클 · CRCL",
+          "layout": "financial",
+          "supply_note": "USDC 발행사입니다. 표시 매출은 준비금 운용 수익을 포함하는 공시 항목 Total revenue and reserve income입니다.",
+          "indicators": [
+            "company_crcl_revenue",
+            "company_crcl_profit",
+            "company_crcl_netincome",
+            "price_crcl"
+          ]
+        },
+        {
+          "tab": "mining",
+          "title": "MARA 홀딩스 · MARA",
+          "layout": "financial",
+          "supply_note": "비트코인 채굴과 디지털 인프라 사업을 포함한 전사 실적입니다.",
+          "indicators": [
+            "company_mara_revenue",
+            "company_mara_profit",
+            "company_mara_netincome",
+            "price_mara"
+          ]
+        },
+        {
+          "tab": "mining",
+          "title": "라이엇 플랫폼스 · RIOT",
+          "layout": "financial",
+          "supply_note": "비트코인 채굴·엔지니어링 등 전사 실적이며, 공정가치 손익이나 전력 크레딧이 반영될 수 있습니다.",
+          "indicators": [
+            "company_riot_revenue",
+            "company_riot_profit",
+            "company_riot_netincome",
+            "price_riot"
+          ]
+        },
+        {
+          "tab": "mining",
+          "title": "클린스파크 · CLSK",
+          "layout": "financial",
+          "supply_note": "비트코인 채굴 사업의 연결 손익계산서를 사용합니다. 9월 결산이며 공정가치 손익이 영업손익에 반영될 수 있습니다.",
+          "indicators": [
+            "company_clsk_revenue",
+            "company_clsk_profit",
+            "company_clsk_netincome",
+            "price_clsk"
+          ]
+        }
+      ]
+    },
+    {
       "id": "quantum",
       "name": "양자컴퓨터",
       "icon": "⚛️",

@@ -1,0 +1,41 @@
+name: update-bitcoin
+on:
+  schedule:
+    - cron: '35 0 * * *' # KST 09:35, after the UTC daily candle closes
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  bitcoin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests beautifulsoup4 lxml tzdata
+      - name: Check crypto price dates and financial statement mappings
+        id: precheck
+        continue-on-error: true
+        run: python -m unittest discover -s scripts -p test_bitcoin.py -v
+      - name: Collect UTC candles, stock prices and SEC company financials
+        if: steps.precheck.outcome == 'success'
+        run: python -u scripts/fetch_bitcoin.py
+      - name: Commit Bitcoin data only
+        if: steps.precheck.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/bitcoin/
+          git diff --cached --quiet || git commit -m "chore: refresh bitcoin market and crypto company data"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin HEAD:"$GITHUB_REF_NAME" && exit 0
+          done
+          exit 1
+      - name: Report validation failure
+        if: steps.precheck.outcome == 'failure'
+        run: exit 1
