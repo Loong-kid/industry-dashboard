@@ -90,9 +90,12 @@ def verify(base):
                         scroll=root.locator('.mm-table-scroll')
                         scroll.evaluate('(node)=>{node.scrollLeft=node.scrollWidth}')
                         assert scroll.evaluate('(node)=>node.scrollLeft')>0
-                        assert abs(rows.first.locator('.mm-industry').bounding_box()['x']-scroll.bounding_box()['x'])<2
+                        industry=rows.first.locator('.mm-industry').bounding_box()
+                        assert abs(industry['x']-scroll.bounding_box()['x'])<2
                         if width==390:
-                            assert rows.first.locator('.mm-industry').bounding_box()['width']<scroll.bounding_box()['width']/2
+                            assert industry['width']<scroll.bounding_box()['width']/2
+                            header=root.get_by_role('columnheader',name='상승 종목 비율 기준 정렬')
+                            assert header.bounding_box()['x']>=industry['x']+industry['width']-1
                         page.screenshot(path=str(out/f'{market}-weekly-metrics-{width}-{theme}.png'))
                         scroll.evaluate('(node)=>{node.scrollLeft=0}')
                     else:
