@@ -136,18 +136,23 @@ def build_rows(statements, meta):
             row[metric] = f['value']
             row['refs'][metric] = f
         output.append(row)
-        previous = index.get((year,9,9))
-        if duration != 12 or not previous or (year,12,3) in index:
+        if duration != 12:
             continue
-        q4 = period(f'{year}-10-01',ref['end'],meta['currency'])
+        semiannual = bool(meta.get('frequency_note'))
+        prior_month = 6 if semiannual else 9
+        previous = index.get((year,prior_month,prior_month))
+        if not previous or (year,12,12-prior_month) in index:
+            continue
+        remainder = period(f'{year}-{prior_month+1:02d}-01',ref['end'],meta['currency'])
         for metric,f in fields.items():
-            p = previous['fields'][metric]
-            value = f['value']-p['value']
+            prior = previous['fields'][metric]
+            value = f['value']-prior['value']
             if metric == 'revenue' and value < 0:
                 continue
-            q4[metric] = value
-            q4['refs'][metric] = dict(f,calculation='same fiscal-year annual minus nine months',components=[f,p])
-        output.append(q4)
+            remainder[metric] = value
+            remainder['refs'][metric] = dict(f,calculation='same fiscal-year YTD minus prior YTD',components=[f,prior])
+        if remainder['refs']:
+            output.append(remainder)
     return sorted(output,key=lambda r:(r['date'],r['kind']))
 
 

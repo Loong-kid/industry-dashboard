@@ -58,7 +58,7 @@ def document(key, metric, meta, cohort, fx):
     for kind, view_label, frequency in [('quarter', '분기', 'quarterly'), ('half', '반기', 'semiannual'), ('annual', '연간', 'yearly')]:
         rows = [r for r in cohort.get('rows', []) if r['kind'] == kind]
         # A half-year-only issuer still exposes a clearly empty quarter view.
-        if kind == 'half' and not rows:
+        if not rows and (kind == 'half' or kind == 'quarter' and meta.get('frequency_note') and native_currency):
             continue
         actual = {r['date']: r for r in rows}
         axis = set(actual)
