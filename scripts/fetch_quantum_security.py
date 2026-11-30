@@ -45,12 +45,13 @@ def collect(asof, *, offline=False, full_history=False):
                 errors = entry.get('errors',[])
                 checked = entry.get('checked',asof)
                 opts = dict(meta, display_currency=meta['currency'],
-                            comparability_note='각 기업의 공시 통화와 회계 기준을 따릅니다.',
+                            comparability_note='상장사 전체 실적이며 각 기업의 공시 통화와 회계 기준을 따릅니다.',
                             financial_source='DART · 정기 공시' if korean else 'SEC · 공식 연결 공시')
                 cohort = dict(rows=rows, checked=checked, fetched=checked,
                               status='partial' if errors else 'ok', source_errors=errors)
                 for metric in METRICS:
                     doc = document(key,metric,opts,cohort,{})
+                    doc.pop('description',None)
                     docs[doc['id']] = doc
                 print(key,len(rows),'financial periods',len(errors),'source messages',flush=True)
             doc = prices[key].result() if not offline else load(OUT/f'price_quantum_{key}.json',{})

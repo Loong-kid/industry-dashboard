@@ -28,7 +28,8 @@ def collect_price(key, meta, asof, previous):
             rows = [r for r in rows if r[0] >= start.isoformat()]
             if not rows or previous and rows[-1][0] < previous.get('updated',''):
                 raise ValueError('Incomplete price history')
-            doc = price_document(f'price_quantum_{key}', meta['name'], symbol, rows, asof, True, meta['ir_url'], meta['scope'])
+            doc = price_document(f'price_quantum_{key}', meta['name'], symbol, rows, asof, True, meta['ir_url'], '')
+            doc['description'] = doc['description'].strip()
             doc['unit'] = currency+'/주'
             doc['name'] = meta['name']+' · 주가'
             return doc
