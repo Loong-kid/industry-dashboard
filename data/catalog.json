@@ -7034,7 +7034,7 @@
       "icon": "⚛️",
       "default_range": "all",
       "auto_collect_time": "09:10",
-      "cadence": "SEC 연결 공시는 매일 조회. 신규 해외 발행사 6-K·IPO 원문은 검토한 표를 갱신하고 새 재무 공시는 검토 필요로 표시. 기업별 분기·반기·연간 발표 후 반영. ETF 보유 내역은 공시 기준일 표시.",
+      "cadence": "SEC 연결 공시는 매일 조회. 신규 해외 발행사 6-K·IPO 원문은 검토한 표를 갱신하고 새 재무 공시는 검토 필요로 표시. 기업별 분기·반기·연간 발표 후 반영. ETF 보유 내역은 공시 기준일 표시. 양자보안의 국내 실적은 DART, 해외 실적은 SEC 원문, 주가는 거래일 종가를 확인합니다.",
       "tabs": [
         {
           "id": "overview",
@@ -7055,6 +7055,21 @@
           "id": "photonics",
           "name": "광자·소프트웨어",
           "description": "QCi·Xanadu·Horizon Quantum. 광자 부품·파운드리·소프트웨어 매출과 QPU 판매액은 구분해서 봅니다."
+        },
+        {
+          "id": "pqc",
+          "name": "PQC · 양자내성암호",
+          "description": "양자컴퓨터 공격에 대비한 암호 알고리즘과 이를 적용한 보안칩·소프트웨어 기업입니다. 아래 차트는 각 상장사의 전체 실적과 주가입니다."
+        },
+        {
+          "id": "qkd",
+          "name": "QKD · 양자키분배",
+          "description": "광자의 양자 상태로 암호 키를 전달하는 통신망, 전송장비, 광검출 소자를 추적합니다. 아래 차트는 각 상장사의 전체 실적과 주가입니다."
+        },
+        {
+          "id": "qrng",
+          "name": "QRNG · 양자난수생성",
+          "description": "양자 현상으로 난수를 만드는 칩과 이를 적용한 보안장비·부품을 추적합니다. 아래 차트는 각 상장사의 전체 실적과 주가입니다."
         }
       ],
       "sections": [
@@ -7176,6 +7191,150 @@
             "company_horizon_revenue",
             "company_horizon_profit",
             "company_horizon_netincome"
+          ]
+        },
+        {
+          "tab": "pqc",
+          "title": "SEALSQ · LAES",
+          "layout": "financial",
+          "supply_note": "보안 반도체·PKI와 양자내성 보안 칩을 개발합니다. 차트는 회사 전체 기준입니다.",
+          "indicators": [
+            "company_sealsq_revenue",
+            "company_sealsq_profit",
+            "company_sealsq_netincome",
+            "price_quantum_sealsq"
+          ]
+        },
+        {
+          "tab": "pqc",
+          "title": "BTQ Technologies · BTQ",
+          "layout": "financial",
+          "supply_note": "양자내성 전자서명·암호 프로토콜을 개발합니다. 차트는 회사 전체 기준입니다.",
+          "indicators": [
+            "company_btq_revenue",
+            "company_btq_profit",
+            "company_btq_netincome",
+            "price_quantum_btq"
+          ]
+        },
+        {
+          "tab": "pqc",
+          "title": "아이씨티케이 · 456010",
+          "layout": "financial",
+          "supply_note": "PUF 보안칩과 양자내성암호를 결합한 제품을 개발합니다. 차트는 회사 전체 기준입니다.",
+          "indicators": [
+            "company_ictk_revenue",
+            "company_ictk_profit",
+            "company_ictk_netincome",
+            "price_quantum_ictk"
+          ]
+        },
+        {
+          "tab": "pqc",
+          "title": "라온시큐어 · 042510",
+          "layout": "financial",
+          "supply_note": "인증·전자서명과 양자내성암호 적용 보안 솔루션을 개발합니다. 차트는 회사 전체 기준입니다.",
+          "indicators": [
+            "company_raonsecure_revenue",
+            "company_raonsecure_profit",
+            "company_raonsecure_netincome",
+            "price_quantum_raonsecure"
+          ]
+        },
+        {
+          "tab": "qkd",
+          "title": "IonQ (ID Quantique) · IONQ",
+          "layout": "financial",
+          "supply_note": "ID Quantique를 통해 QKD 장비·양자통신과 QRNG를 공급합니다. 실적과 주가는 상장 모회사 IonQ 기준입니다.",
+          "indicators": [
+            "company_ionq_revenue",
+            "company_ionq_profit",
+            "company_ionq_netincome",
+            "price_quantum_ionq"
+          ]
+        },
+        {
+          "tab": "qkd",
+          "title": "KT · 030200",
+          "layout": "financial",
+          "supply_note": "양자키분배망을 구축하고 기업용 양자암호통신 서비스를 제공합니다. 차트는 회사 전체 기준입니다.",
+          "indicators": [
+            "company_kt_revenue",
+            "company_kt_profit",
+            "company_kt_netincome",
+            "price_quantum_kt"
+          ]
+        },
+        {
+          "tab": "qkd",
+          "title": "우리넷 · 115440",
+          "layout": "financial",
+          "supply_note": "광전송망에서 양자암호통신에 쓰이는 전송·암호화 장비를 개발합니다. 차트는 회사 전체 기준입니다.",
+          "indicators": [
+            "company_woorinet_revenue",
+            "company_woorinet_profit",
+            "company_woorinet_netincome",
+            "price_quantum_woorinet"
+          ]
+        },
+        {
+          "tab": "qkd",
+          "title": "우리로 · 046970",
+          "layout": "financial",
+          "supply_note": "QKD 시스템에 쓰이는 단일광자 검출 소자(SPAD)를 개발·공급합니다. 차트는 회사 전체 기준입니다.",
+          "indicators": [
+            "company_wooriro_revenue",
+            "company_wooriro_profit",
+            "company_wooriro_netincome",
+            "price_quantum_wooriro"
+          ]
+        },
+        {
+          "tab": "qrng",
+          "title": "Quantum eMotion · QNC",
+          "layout": "financial",
+          "supply_note": "양자 터널링 기반 난수생성기와 보안 제품을 개발합니다. 차트는 회사 전체 기준입니다.",
+          "indicators": [
+            "company_quantum_emotion_revenue",
+            "company_quantum_emotion_profit",
+            "company_quantum_emotion_netincome",
+            "price_quantum_quantum_emotion"
+          ]
+        },
+        {
+          "tab": "qrng",
+          "title": "케이씨에스 · 115500",
+          "layout": "financial",
+          "supply_note": "SK텔레콤과 QRNG·암호통신 기능을 결합한 양자암호칩을 개발했습니다. 차트는 회사 전체 기준입니다.",
+          "indicators": [
+            "company_kcs_revenue",
+            "company_kcs_profit",
+            "company_kcs_netincome",
+            "price_quantum_kcs"
+          ]
+        },
+        {
+          "tab": "qrng",
+          "title": "엑스게이트 · 356680",
+          "layout": "financial",
+          "supply_note": "QRNG를 적용한 VPN을 공급하며 양자 보안 제품군을 개발합니다. 차트는 회사 전체 기준입니다.",
+          "indicators": [
+            "company_axgate_revenue",
+            "company_axgate_profit",
+            "company_axgate_netincome",
+            "price_quantum_axgate"
+          ]
+        },
+        {
+          "tab": "qrng",
+          "title": "엠에스디아이 (구 알엔티엑스) · 123010",
+          "layout": "financial",
+          "supply_note": "구 알엔티엑스(아이윈플러스)의 QRNG 칩 패키징 이력으로 분류했습니다. 차트는 회사 전체 기준입니다.",
+          "indicators": [
+            "company_msdi_revenue",
+            "company_msdi_profit",
+            "company_msdi_netincome",
+            "price_quantum_msdi"
           ]
         }
       ]

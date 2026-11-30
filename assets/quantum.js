@@ -100,7 +100,7 @@ function renderHoldings(doc) {
   const exclusions = node('section', 'qt-exclusions');
   exclusions.append(node('h2', 'qt-heading', '추적 범위를 나눈 이유'),
     node('p', '', 'IBM·Alphabet·Microsoft·Amazon 등은 양자 매출을 별도로 분리하기 어려워 이 산업의 기업 실적 목록에서 제외했습니다.'),
-    node('p', '', 'Arqit(ARQQ)·BTQ Technologies(BTQ)·Quantum eMotion(QNC)은 양자 내성 보안·난수 등 주변 기술로 구분했습니다. ETF에 포함되어 있어도 양자 컴퓨터 제조·소프트웨어 기업과 같은 매출로 묶지 않습니다.'),
+    node('p', '', '양자보안 기업은 PQC·QKD·QRNG 탭에서 확인할 수 있습니다. BTQ는 PQC, Quantum eMotion은 QRNG에 있습니다.'),
     node('p', 'qt-note', '신규 상장사의 전신 운영기업 이력은 포함하되 SPAC·신설 지주회사의 설립 비용, 가상 IPO 재무제표, 매출 전망과 수주잔고는 실제 매출 시계열에 넣지 않습니다. 미확보 실적은 0으로 채우지 않습니다.'));
   root.append(exclusions);
   return root;

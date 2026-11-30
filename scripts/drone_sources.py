@@ -103,10 +103,10 @@ def accounts(payload,submissions,meta,asof):
     return result
 
 
-def prices(payload,ticker,asof,now):
+def prices(payload,ticker,asof,now,*,currency='USD'):
     if payload['chart'].get('error'):raise ValueError('Price source error')
     data=payload['chart']['result'][0];meta=data['meta']
-    if meta['symbol'].upper()!=ticker.upper() or meta['currency']!='USD':raise ValueError('Price symbol/currency mismatch')
+    if meta['symbol'].upper()!=ticker.upper() or meta['currency']!=currency:raise ValueError('Price symbol/currency mismatch')
     if meta.get('dataGranularity')!='1d':raise ValueError('Daily source silently resampled')
     adjusted=data['indicators']['adjclose'][0]['adjclose'];close=data['indicators']['quote'][0]['close']
     zone=ZoneInfo(meta.get('exchangeTimezoneName','America/New_York'))

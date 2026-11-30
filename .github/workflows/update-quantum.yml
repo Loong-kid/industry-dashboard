@@ -34,6 +34,13 @@ jobs:
       - name: Collect free SEC accounts, reviewed issuer tables, ECB and ETF holdings
         if: steps.precheck.outcome == 'success'
         run: python -u scripts/fetch_quantum.py
+      - name: Collect quantum-security financials and stock prices
+        id: security
+        if: steps.precheck.outcome == 'success'
+        continue-on-error: true
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python -u scripts/fetch_quantum_security.py
       - name: Validate public data and provenance
         id: postcheck
         if: steps.precheck.outcome == 'success'
@@ -59,5 +66,5 @@ jobs:
           done
           exit 1
       - name: Report a quantum validation failure
-        if: steps.precheck.outcome == 'failure' || steps.postcheck.outcome == 'failure'
+        if: steps.precheck.outcome == 'failure' || steps.postcheck.outcome == 'failure' || steps.security.outcome == 'failure'
         run: exit 1
