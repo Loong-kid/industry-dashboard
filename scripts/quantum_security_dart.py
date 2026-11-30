@@ -29,10 +29,9 @@ def registry(session, key, companies):
     return result
 
 
-def collect_issuer(issuer, key, first, previous, asof):
+def collect_issuer(issuer, key, first, previous, asof, full_history):
     available = {(r['year'],r['quarter']):r for r in previous}
     errors = []
-    full_history = not previous
     last_year = int(asof[:4])
     first_year = first if full_history else max(first,last_year-1)
     with requests.Session() as session:
@@ -51,6 +50,8 @@ def collect_issuer(issuer, key, first, previous, asof):
                         item = report(payload['list'],year,quarter,issuer,fs)
                         if any(f['filed']>asof for f in item['fields'].values()):
                             break
+                        if available.get((year,quarter),{}).get('fs_div')=='CFS' and fs=='OFS':
+                            break
                         available[year,quarter] = item
                         break
                     except (ValueError,KeyError) as error:
@@ -59,7 +60,7 @@ def collect_issuer(issuer, key, first, previous, asof):
     return [available[k] for k in sorted(available)], errors
 
 
-def collect_domestic(companies, previous, asof):
+def collect_domestic(companies, previous, asof, *, full_history=False):
     selected = {k:m for k,m in companies.items() if m['currency']=='KRW'}
     key = os.getenv('DART_API_KEY')
     if not key:
@@ -71,6 +72,6 @@ def collect_domestic(companies, previous, asof):
             return {k:(previous.get(k,[]),['OpenDART 종목 코드 조회 실패 · 기존 자료 유지']) for k in selected}
     with ThreadPoolExecutor(max_workers=4) as pool:
         jobs = {k:pool.submit(collect_issuer,ids[m['ticker']],key,m.get('first_year',2018),
-                             previous.get(k,[]),asof) for k,m in selected.items() if m['ticker'] in ids}
+                             previous.get(k,[]),asof,full_history or not previous.get(k)) for k,m in selected.items() if m['ticker'] in ids}
         return {k:jobs[k].result() if k in jobs else (previous.get(k,[]),['OpenDART 종목 확인 필요'])
                 for k in selected}

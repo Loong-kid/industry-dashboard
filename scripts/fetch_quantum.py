@@ -53,6 +53,7 @@ def money(value, row, fx):
 def document(key, metric, meta, cohort, fx):
     label = METRICS[metric]
     native_currency = meta.get('display_currency')
+    native_scale = 1000 if native_currency and meta.get('display_thousands') else 1
     views = {}
     for kind, view_label, frequency in [('quarter', '분기', 'quarterly'), ('half', '반기', 'semiannual'), ('annual', '연간', 'yearly')]:
         rows = [r for r in cohort.get('rows', []) if r['kind'] == kind]
@@ -74,7 +75,8 @@ def document(key, metric, meta, cohort, fx):
             value = row.get(metric)
             native.append([date, value])
             if native_currency:
-                amount, memo = value, [f"{row['period']} · {row['start']} ~ {row['date']}"] if value is not None else []
+                amount = value*native_scale if value is not None else None
+                memo = [f"{row['period']} · {row['start']} ~ {row['date']}"] if value is not None else []
             else:
                 amount, memo = money(value, row, fx) if value is not None else (None, [])
             points.append([date, amount])
@@ -115,7 +117,7 @@ def document(key, metric, meta, cohort, fx):
         basis[3]['value'] = f'공시 통화 {native_currency} 기준입니다. ' + meta.get('frequency_note', '분기·연간 공시를 사용합니다.')
     if errors:
         basis.append(dict(label='조회·검토 상태', value=' / '.join(errors)))
-    return dict(id=f'company_{key}_{metric}', name=meta['name'] + ' · ' + label, unit='백만 ' + (native_currency or 'USD'), company_kpi=True,
+    return dict(id=f'company_{key}_{metric}', name=meta['name'] + ' · ' + label, unit=('천 ' if native_scale == 1000 else '백만 ') + (native_currency or 'USD'), company_kpi=True,
         span_gaps=False, zero_baseline=True, fetched=cohort.get('fetched'), source=meta.get('financial_source', 'SEC·공식 연결 공시'),
         description=meta['scope'], basis_details=basis,
         collection_status=dict(ok=ok, checked=cohort.get('checked', ''), message='공개 원문 조회 완료' if ok else '최신 조회·공시 검토 필요 · 기존 성공 자료 유지'),

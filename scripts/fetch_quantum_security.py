@@ -14,7 +14,7 @@ from quantum_sources import METRICS
 from shipbuilding_equipment_sources import accounts
 
 
-def collect(asof, *, offline=False):
+def collect(asof, *, offline=False, full_history=False):
     companies = load(MANUAL/'security_companies.json',{})
     state = load(OUT/'security_state.json',{'domestic':{},'foreign':{}})
     domestic = state['domestic']
@@ -25,7 +25,7 @@ def collect(asof, *, offline=False):
         if not offline:
             prices = {k:pool.submit(collect_price,k,m,asof,load(OUT/f'price_quantum_{k}.json',{}))
                       for k,m in companies.items()}
-            updates = pool.submit(collect_domestic,companies,{k:v['reports'] for k,v in domestic.items()},asof)
+            updates = pool.submit(collect_domestic,companies,{k:v['reports'] for k,v in domestic.items()},asof,full_history=full_history)
             for key, meta in companies.items():
                 if not meta.get('cik'):
                     continue
@@ -66,6 +66,7 @@ def collect(asof, *, offline=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--offline',action='store_true',help='Rebuild the charts from the committed, verified histories')
+    parser.add_argument('--full-history',action='store_true',help='Recheck all available Korean reporting periods')
     args = parser.parse_args()
     asof = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
-    collect(asof,offline=args.offline)
+    collect(asof,offline=args.offline,full_history=args.full_history)

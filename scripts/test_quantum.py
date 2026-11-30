@@ -5,9 +5,34 @@ import datetime as dt
 from fetch_quantum import document
 from quantum_sources import period, sec_rows, derive_first_quarters, reviewed_table, holdings
 from fetch_quantum_prices import parse
+from quantum_security_sec import statement as security_statement, build_rows as security_rows
 
 
 class QuantumTests(unittest.TestCase):
+    def test_qrng_revenue_and_nonoperating_gain_keep_separate(self):
+        raw = """
+            <table><tr><td>Three months ended March 31</td></tr>
+            <tr><td>Notes</td><td>2026</td><td>2025</td></tr>
+            <tr><td>Revenues</td><td>669</td><td>—</td></tr>
+            <tr><td>Research and development</td><td>818,422</td><td>345,146</td></tr>
+            <tr><td>General and administrative</td><td>1,510,084</td><td>510,614</td></tr>
+            <tr><td>Marketing and selling</td><td>273,592</td><td>363,436</td></tr>
+            <tr><td>Share-based payments</td><td>(2,501,509)</td><td>647,422</td></tr>
+            <tr><td>Amortization and depreciation</td><td>4</td><td>515,360</td><td>6,416</td></tr>
+            <tr><td>Net gain (loss) and comprehensive gain (loss)</td><td>1,081,323</td><td>(1,687,499)</td></tr>
+            </table>
+        """
+        meta = dict(currency='CAD', name='QNC', display_currency='CAD', display_thousands=True, scope='회사 전체',
+                    ir_url='https://www.sec.gov/example', comparability_note='CAD')
+        reports = security_statement(raw,'quantum_emotion',meta,meta['ir_url'],'2026-11-16','2026-11-30')
+        row = security_rows(reports,meta)[-1]
+        self.assertEqual(row['revenue'],0.000669)
+        self.assertEqual(row['profit'],-0.61528)
+        self.assertEqual(row['netincome'],1.081323)
+        doc = document('quantum_emotion','revenue',meta,dict(rows=[row],status='ok'),{})
+        self.assertEqual(doc['unit'],'천 CAD')
+        self.assertAlmostEqual(next(iter(doc['series'].values()))[0][1],0.669)
+
     def test_etf_price_identity_and_unfinished_session(self):
         stamp=lambda day:int(dt.datetime.fromisoformat(day).timestamp())
         raw=dict(chart=dict(result=[dict(meta=dict(symbol='QNTM.L',currency='USD',instrumentType='ETF',exchangeName='LSE',dataGranularity='1d',exchangeTimezoneName='Europe/London',

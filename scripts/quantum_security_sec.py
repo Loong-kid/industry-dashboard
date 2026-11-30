@@ -65,13 +65,14 @@ def metrics(key, rows, n):
 
 
 def statement(raw, key, meta, url, filed, asof, *, annual=False):
+    best = []
     for table in BeautifulSoup(raw,'html.parser').find_all('table'):
         excerpt = clean(table.get_text(' ',strip=True))
-        if key == LAES and ('net sales' not in excerpt or 'operating loss' not in excerpt):
+        if key == LAES and ('net sales' not in excerpt or not any(x in excerpt for x in ('operating loss','operating income'))):
             continue
         if key == QNC and ('revenues' not in excerpt or 'amortization and depreciation' not in excerpt):
             continue
-        if key == 'btq' and ('loss before other income (expense)' not in excerpt or 'net loss and comprehensive loss' not in excerpt):
+        if key == 'btq' and 'before other income (expense)' not in excerpt:
             continue
         rows = labels(table)
         header_rows = []
@@ -112,9 +113,9 @@ def statement(raw, key, meta, url, filed, asof, *, annual=False):
                                   location='연결 손익계산서 · '+source_label)
                       for metric,val,source_label in zip(METRICS,amounts,source_labels)}
             results.append(dict(year=year, month=month, duration=duration, fields=fields))
-        if results:
-            return results
-    return []
+        if len(results) > len(best):
+            best = results
+    return best
 
 
 def build_rows(statements, meta):
@@ -126,7 +127,7 @@ def build_rows(statements, meta):
             index[key] = item
     output = []
     for (year,month,duration), item in sorted(index.items()):
-        if duration == 9:
+        if duration == 9 or duration == 6 and meta.get('frequency_note') is None:
             continue
         fields = item['fields']
         ref = fields['revenue']
@@ -155,7 +156,7 @@ def refresh(session, key, meta, previous, asof):
     older = previous.get('statements', [])
     if not older:
         return older, [], ['검토된 SEC 재무제표 이력 없음']
-    floor = max(s['fields']['revenue']['filed'] for s in older)
+    floor = previous.get('scan_from') or max(s['fields']['revenue']['filed'] for s in older)
     done = set(previous.get('accessions', []))
     additions, warnings = [], []
     try:
