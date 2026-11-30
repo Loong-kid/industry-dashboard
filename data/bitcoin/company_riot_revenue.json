@@ -1,0 +1,1750 @@
+{
+ "id": "company_riot_revenue",
+ "name": "라이엇 플랫폼스 · 매출",
+ "unit": "USD 백만",
+ "company_kpi": true,
+ "span_gaps": false,
+ "compact_ticks": true,
+ "source": "SEC · 연결 재무제표",
+ "fetched": "2026-12-01",
+ "basis_details": [
+  {
+   "label": "사업·연결 범위",
+   "value": "비트코인 채굴·엔지니어링 등 전사 실적이며, 공정가치 손익이나 전력 크레딧이 반영될 수 있습니다."
+  },
+  {
+   "label": "손익·기간 기준",
+   "value": "미국 SEC 연결 손익계산서의 USD 기준입니다. 지배기업 귀속 순손익을 우선하며, 공시가 연결 전체 순손익으로만 제공된 기간은 포인트의 원문 태그로 확인할 수 있습니다. 4분기는 단독 공시 또는 동일 회계연도의 연간 누적에서 9개월 누적을 차감한 값입니다. 코인 공정가치 변동과 일회성 회계손익이 포함될 수 있습니다."
+  },
+  {
+   "label": "수집 확인",
+   "value": "2026-12-01"
+  }
+ ],
+ "collection_status": {
+  "ok": true,
+  "checked": "2026-12-01",
+  "message": "SEC 조회 완료"
+ },
+ "default_view": "quarter",
+ "series_views": {
+  "quarter": {
+   "label": "분기",
+   "frequency": "quarterly",
+   "frequency_label": "분기 · 실제 회사 결산일",
+   "quarter_labels": true,
+   "year_labels": false,
+   "annual_axis": false,
+   "period_labels": {
+    "2020-03-31": "FY2020 Q1",
+    "2020-06-30": "FY2020 Q2",
+    "2020-09-30": "FY2020 Q3",
+    "2020-12-31": "FY2020 Q4",
+    "2021-03-31": "FY2021 Q1",
+    "2021-06-30": "FY2021 Q2",
+    "2021-09-30": "FY2021 Q3",
+    "2021-12-31": "FY2021 Q4",
+    "2022-03-31": "FY2022 Q1",
+    "2022-06-30": "FY2022 Q2",
+    "2022-09-30": "FY2022 Q3",
+    "2022-12-31": "FY2022 Q4",
+    "2023-03-31": "FY2023 Q1",
+    "2023-06-30": "FY2023 Q2",
+    "2023-09-30": "FY2023 Q3",
+    "2023-12-31": "FY2023 Q4",
+    "2024-03-31": "FY2024 Q1",
+    "2024-06-30": "FY2024 Q2",
+    "2024-09-30": "FY2024 Q3",
+    "2024-12-31": "FY2024 Q4",
+    "2025-03-31": "FY2025 Q1",
+    "2025-06-30": "FY2025 Q2",
+    "2025-09-30": "FY2025 Q3",
+    "2025-12-31": "FY2025 Q4",
+    "2026-03-31": "FY2026 Q1",
+    "2026-06-30": "FY2026 Q2",
+    "2026-09-30": "FY2026 Q3"
+   },
+   "series": {
+    "매출": [
+     [
+      "2020-03-31",
+      2.386
+     ],
+     [
+      "2020-06-30",
+      1.942
+     ],
+     [
+      "2020-09-30",
+      2.462
+     ],
+     [
+      "2020-12-31",
+      5.291
+     ],
+     [
+      "2021-03-31",
+      23.197
+     ],
+     [
+      "2021-06-30",
+      34.348
+     ],
+     [
+      "2021-09-30",
+      64.808
+     ],
+     [
+      "2021-12-31",
+      90.89
+     ],
+     [
+      "2022-03-31",
+      79.787
+     ],
+     [
+      "2022-06-30",
+      72.947
+     ],
+     [
+      "2022-09-30",
+      46.29
+     ],
+     [
+      "2022-12-31",
+      60.147
+     ],
+     [
+      "2023-03-31",
+      73.236
+     ],
+     [
+      "2023-06-30",
+      76.739
+     ],
+     [
+      "2023-09-30",
+      51.891
+     ],
+     [
+      "2023-12-31",
+      78.812
+     ],
+     [
+      "2024-03-31",
+      79.296
+     ],
+     [
+      "2024-06-30",
+      70.018
+     ],
+     [
+      "2024-09-30",
+      84.786
+     ],
+     [
+      "2024-12-31",
+      142.558
+     ],
+     [
+      "2025-03-31",
+      161.387
+     ],
+     [
+      "2025-06-30",
+      152.988
+     ],
+     [
+      "2025-09-30",
+      180.229
+     ],
+     [
+      "2025-12-31",
+      152.831
+     ],
+     [
+      "2026-03-31",
+      167.219
+     ],
+     [
+      "2026-06-30",
+      174.235
+     ],
+     [
+      "2026-09-30",
+      181.426
+     ]
+    ]
+   },
+   "point_sources": {
+    "2020-03-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000107997321000383/0001079973-21-000383-index.html",
+     "label": "FY2020 Q1",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000107997321000383/0001079973-21-000383-index.html",
+       "label": "2020-01-01 ~ 2020-03-31"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2020-06-30": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000107997321000828/0001079973-21-000828-index.html",
+     "label": "FY2020 Q2",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000107997321000828/0001079973-21-000828-index.html",
+       "label": "2020-04-01 ~ 2020-06-30"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2020-09-30": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000107997321001156/0001079973-21-001156-index.html",
+     "label": "FY2020 Q3",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000107997321001156/0001079973-21-001156-index.html",
+       "label": "2020-07-01 ~ 2020-09-30"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2020-12-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+     "label": "FY2020 Q4",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+       "label": "2020-01-01 ~ 2020-12-31"
+      },
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000107997321001156/0001079973-21-001156-index.html",
+       "label": "2020-01-01 ~ 2020-09-30"
+      }
+     ],
+     "source_separator": " − "
+    },
+    "2021-03-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+     "label": "FY2021 Q1",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+       "label": "2021-01-01 ~ 2021-03-31"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2021-06-30": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+     "label": "FY2021 Q2",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+       "label": "2021-04-01 ~ 2021-06-30"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2021-09-30": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+     "label": "FY2021 Q3",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+       "label": "2021-07-01 ~ 2021-09-30"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2021-12-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024001550/0001558370-24-001550-index.html",
+     "label": "FY2021 Q4",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024001550/0001558370-24-001550-index.html",
+       "label": "2021-01-01 ~ 2021-12-31"
+      },
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+       "label": "2021-01-01 ~ 2021-09-30"
+      }
+     ],
+     "source_separator": " − "
+    },
+    "2022-03-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023009137/0001558370-23-009137-index.html",
+     "label": "FY2022 Q1",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023009137/0001558370-23-009137-index.html",
+       "label": "2022-01-01 ~ 2022-03-31"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2022-06-30": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023014305/0001558370-23-014305-index.html",
+     "label": "FY2022 Q2",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023014305/0001558370-23-014305-index.html",
+       "label": "2022-04-01 ~ 2022-06-30"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2022-09-30": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023018316/0001558370-23-018316-index.html",
+     "label": "FY2022 Q3",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023018316/0001558370-23-018316-index.html",
+       "label": "2022-07-01 ~ 2022-09-30"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2022-12-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837025001888/0001558370-25-001888-index.html",
+     "label": "FY2022 Q4",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837025001888/0001558370-25-001888-index.html",
+       "label": "2022-01-01 ~ 2022-12-31"
+      },
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023018316/0001558370-23-018316-index.html",
+       "label": "2022-01-01 ~ 2022-09-30"
+      }
+     ],
+     "source_separator": " − "
+    },
+    "2023-03-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024006400/0001558370-24-006400-index.html",
+     "label": "FY2023 Q1",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024006400/0001558370-24-006400-index.html",
+       "label": "2023-01-01 ~ 2023-03-31"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2023-06-30": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024010495/0001558370-24-010495-index.html",
+     "label": "FY2023 Q2",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024010495/0001558370-24-010495-index.html",
+       "label": "2023-04-01 ~ 2023-06-30"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2023-09-30": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024014179/0001558370-24-014179-index.html",
+     "label": "FY2023 Q3",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024014179/0001558370-24-014179-index.html",
+       "label": "2023-07-01 ~ 2023-09-30"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2023-12-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+     "label": "FY2023 Q4",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+       "label": "2023-01-01 ~ 2023-12-31"
+      },
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024014179/0001558370-24-014179-index.html",
+       "label": "2023-01-01 ~ 2023-09-30"
+      }
+     ],
+     "source_separator": " − "
+    },
+    "2024-03-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837025006119/0001558370-25-006119-index.html",
+     "label": "FY2024 Q1",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837025006119/0001558370-25-006119-index.html",
+       "label": "2024-01-01 ~ 2024-03-31"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2024-06-30": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837025009896/0001558370-25-009896-index.html",
+     "label": "FY2024 Q2",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837025009896/0001558370-25-009896-index.html",
+       "label": "2024-04-01 ~ 2024-06-30"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2024-09-30": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465925104466/0001104659-25-104466-index.html",
+     "label": "FY2024 Q3",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465925104466/0001104659-25-104466-index.html",
+       "label": "2024-07-01 ~ 2024-09-30"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2024-12-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+     "label": "FY2024 Q4",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+       "label": "2024-01-01 ~ 2024-12-31"
+      },
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465925104466/0001104659-25-104466-index.html",
+       "label": "2024-01-01 ~ 2024-09-30"
+      }
+     ],
+     "source_separator": " − "
+    },
+    "2025-03-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926053120/0001104659-26-053120-index.html",
+     "label": "FY2025 Q1",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926053120/0001104659-26-053120-index.html",
+       "label": "2025-01-01 ~ 2025-03-31"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2025-06-30": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926093448/0001104659-26-093448-index.html",
+     "label": "FY2025 Q2",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926093448/0001104659-26-093448-index.html",
+       "label": "2025-04-01 ~ 2025-06-30"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2025-09-30": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926122417/0001104659-26-122417-index.html",
+     "label": "FY2025 Q3",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926122417/0001104659-26-122417-index.html",
+       "label": "2025-07-01 ~ 2025-09-30"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2025-12-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+     "label": "FY2025 Q4",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+       "label": "2025-01-01 ~ 2025-12-31"
+      },
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465925104466/0001104659-25-104466-index.html",
+       "label": "2025-01-01 ~ 2025-09-30"
+      }
+     ],
+     "source_separator": " − "
+    },
+    "2026-03-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926053120/0001104659-26-053120-index.html",
+     "label": "FY2026 Q1",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926053120/0001104659-26-053120-index.html",
+       "label": "2026-01-01 ~ 2026-03-31"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2026-06-30": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926093448/0001104659-26-093448-index.html",
+     "label": "FY2026 Q2",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926093448/0001104659-26-093448-index.html",
+       "label": "2026-04-01 ~ 2026-06-30"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2026-09-30": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926122417/0001104659-26-122417-index.html",
+     "label": "FY2026 Q3",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926122417/0001104659-26-122417-index.html",
+       "label": "2026-07-01 ~ 2026-09-30"
+      }
+     ],
+     "source_separator": " / "
+    }
+   },
+   "point_notes": {
+    "2020-03-31": [
+     "FY2020 Q1",
+     "2020-01-01 ~ 2020-03-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2020-06-30": [
+     "FY2020 Q2",
+     "2020-04-01 ~ 2020-06-30",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2020-09-30": [
+     "FY2020 Q3",
+     "2020-07-01 ~ 2020-09-30",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2020-12-31": [
+     "FY2020 Q4",
+     "2020-10-01 ~ 2020-12-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "same fiscal-year YTD minus prior YTD"
+    ],
+    "2021-03-31": [
+     "FY2021 Q1",
+     "2021-01-01 ~ 2021-03-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2021-06-30": [
+     "FY2021 Q2",
+     "2021-04-01 ~ 2021-06-30",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2021-09-30": [
+     "FY2021 Q3",
+     "2021-07-01 ~ 2021-09-30",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2021-12-31": [
+     "FY2021 Q4",
+     "2021-10-01 ~ 2021-12-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "same fiscal-year YTD minus prior YTD"
+    ],
+    "2022-03-31": [
+     "FY2022 Q1",
+     "2022-01-01 ~ 2022-03-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2022-06-30": [
+     "FY2022 Q2",
+     "2022-04-01 ~ 2022-06-30",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2022-09-30": [
+     "FY2022 Q3",
+     "2022-07-01 ~ 2022-09-30",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2022-12-31": [
+     "FY2022 Q4",
+     "2022-10-01 ~ 2022-12-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "same fiscal-year YTD minus prior YTD"
+    ],
+    "2023-03-31": [
+     "FY2023 Q1",
+     "2023-01-01 ~ 2023-03-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2023-06-30": [
+     "FY2023 Q2",
+     "2023-04-01 ~ 2023-06-30",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2023-09-30": [
+     "FY2023 Q3",
+     "2023-07-01 ~ 2023-09-30",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2023-12-31": [
+     "FY2023 Q4",
+     "2023-10-01 ~ 2023-12-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "same fiscal-year YTD minus prior YTD"
+    ],
+    "2024-03-31": [
+     "FY2024 Q1",
+     "2024-01-01 ~ 2024-03-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2024-06-30": [
+     "FY2024 Q2",
+     "2024-04-01 ~ 2024-06-30",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2024-09-30": [
+     "FY2024 Q3",
+     "2024-07-01 ~ 2024-09-30",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2024-12-31": [
+     "FY2024 Q4",
+     "2024-10-01 ~ 2024-12-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "same fiscal-year YTD minus prior YTD"
+    ],
+    "2025-03-31": [
+     "FY2025 Q1",
+     "2025-01-01 ~ 2025-03-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2025-06-30": [
+     "FY2025 Q2",
+     "2025-04-01 ~ 2025-06-30",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2025-09-30": [
+     "FY2025 Q3",
+     "2025-07-01 ~ 2025-09-30",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2025-12-31": [
+     "FY2025 Q4",
+     "2025-10-01 ~ 2025-12-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "same fiscal-year YTD minus prior YTD"
+    ],
+    "2026-03-31": [
+     "FY2026 Q1",
+     "2026-01-01 ~ 2026-03-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2026-06-30": [
+     "FY2026 Q2",
+     "2026-04-01 ~ 2026-06-30",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ],
+    "2026-09-30": [
+     "FY2026 Q3",
+     "2026-07-01 ~ 2026-09-30",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported quarter"
+    ]
+   },
+   "source_url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926122417/0001104659-26-122417-index.html",
+   "updated": "2026-09-30",
+   "quarterly_revenue_summary": true,
+   "quarterly_profit_summary": false,
+   "change_mode": "none",
+   "comparison_dates": {
+    "2020-03-31": {
+     "year_ago": null,
+     "quarter_ago": null
+    },
+    "2020-06-30": {
+     "year_ago": null,
+     "quarter_ago": "2020-03-31"
+    },
+    "2020-09-30": {
+     "year_ago": null,
+     "quarter_ago": "2020-06-30"
+    },
+    "2020-12-31": {
+     "year_ago": null,
+     "quarter_ago": "2020-09-30"
+    },
+    "2021-03-31": {
+     "year_ago": "2020-03-31",
+     "quarter_ago": "2020-12-31"
+    },
+    "2021-06-30": {
+     "year_ago": "2020-06-30",
+     "quarter_ago": "2021-03-31"
+    },
+    "2021-09-30": {
+     "year_ago": "2020-09-30",
+     "quarter_ago": "2021-06-30"
+    },
+    "2021-12-31": {
+     "year_ago": "2020-12-31",
+     "quarter_ago": "2021-09-30"
+    },
+    "2022-03-31": {
+     "year_ago": "2021-03-31",
+     "quarter_ago": "2021-12-31"
+    },
+    "2022-06-30": {
+     "year_ago": "2021-06-30",
+     "quarter_ago": "2022-03-31"
+    },
+    "2022-09-30": {
+     "year_ago": "2021-09-30",
+     "quarter_ago": "2022-06-30"
+    },
+    "2022-12-31": {
+     "year_ago": "2021-12-31",
+     "quarter_ago": "2022-09-30"
+    },
+    "2023-03-31": {
+     "year_ago": "2022-03-31",
+     "quarter_ago": "2022-12-31"
+    },
+    "2023-06-30": {
+     "year_ago": "2022-06-30",
+     "quarter_ago": "2023-03-31"
+    },
+    "2023-09-30": {
+     "year_ago": "2022-09-30",
+     "quarter_ago": "2023-06-30"
+    },
+    "2023-12-31": {
+     "year_ago": "2022-12-31",
+     "quarter_ago": "2023-09-30"
+    },
+    "2024-03-31": {
+     "year_ago": "2023-03-31",
+     "quarter_ago": "2023-12-31"
+    },
+    "2024-06-30": {
+     "year_ago": "2023-06-30",
+     "quarter_ago": "2024-03-31"
+    },
+    "2024-09-30": {
+     "year_ago": "2023-09-30",
+     "quarter_ago": "2024-06-30"
+    },
+    "2024-12-31": {
+     "year_ago": "2023-12-31",
+     "quarter_ago": "2024-09-30"
+    },
+    "2025-03-31": {
+     "year_ago": "2024-03-31",
+     "quarter_ago": "2024-12-31"
+    },
+    "2025-06-30": {
+     "year_ago": "2024-06-30",
+     "quarter_ago": "2025-03-31"
+    },
+    "2025-09-30": {
+     "year_ago": "2024-09-30",
+     "quarter_ago": "2025-06-30"
+    },
+    "2025-12-31": {
+     "year_ago": "2024-12-31",
+     "quarter_ago": "2025-09-30"
+    },
+    "2026-03-31": {
+     "year_ago": "2025-03-31",
+     "quarter_ago": "2025-12-31"
+    },
+    "2026-06-30": {
+     "year_ago": "2025-06-30",
+     "quarter_ago": "2026-03-31"
+    },
+    "2026-09-30": {
+     "year_ago": "2025-09-30",
+     "quarter_ago": "2026-06-30"
+    }
+   },
+   "empty_message": "분기 매출 공시 이력이 아직 확보되지 않았습니다."
+  },
+  "annual": {
+   "label": "연간",
+   "frequency": "yearly",
+   "frequency_label": "연간 · 완결 회계연도",
+   "quarter_labels": false,
+   "year_labels": true,
+   "annual_axis": true,
+   "period_labels": {
+    "2020-12-31": "FY2020",
+    "2021-12-31": "FY2021",
+    "2022-12-31": "FY2022",
+    "2023-12-31": "FY2023",
+    "2024-12-31": "FY2024",
+    "2025-12-31": "FY2025"
+   },
+   "series": {
+    "매출": [
+     [
+      "2020-12-31",
+      12.081
+     ],
+     [
+      "2021-12-31",
+      213.243
+     ],
+     [
+      "2022-12-31",
+      259.171
+     ],
+     [
+      "2023-12-31",
+      280.678
+     ],
+     [
+      "2024-12-31",
+      376.658
+     ],
+     [
+      "2025-12-31",
+      647.435
+     ]
+    ]
+   },
+   "point_sources": {
+    "2020-12-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+     "label": "FY2020",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+       "label": "2020-01-01 ~ 2020-12-31"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2021-12-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024001550/0001558370-24-001550-index.html",
+     "label": "FY2021",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024001550/0001558370-24-001550-index.html",
+       "label": "2021-01-01 ~ 2021-12-31"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2022-12-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837025001888/0001558370-25-001888-index.html",
+     "label": "FY2022",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837025001888/0001558370-25-001888-index.html",
+       "label": "2022-01-01 ~ 2022-12-31"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2023-12-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+     "label": "FY2023",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+       "label": "2023-01-01 ~ 2023-12-31"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2024-12-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+     "label": "FY2024",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+       "label": "2024-01-01 ~ 2024-12-31"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2025-12-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+     "label": "FY2025",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+       "label": "2025-01-01 ~ 2025-12-31"
+      }
+     ],
+     "source_separator": " / "
+    }
+   },
+   "point_notes": {
+    "2020-12-31": [
+     "FY2020",
+     "2020-01-01 ~ 2020-12-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported annual"
+    ],
+    "2021-12-31": [
+     "FY2021",
+     "2021-01-01 ~ 2021-12-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported annual"
+    ],
+    "2022-12-31": [
+     "FY2022",
+     "2022-01-01 ~ 2022-12-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported annual"
+    ],
+    "2023-12-31": [
+     "FY2023",
+     "2023-01-01 ~ 2023-12-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported annual"
+    ],
+    "2024-12-31": [
+     "FY2024",
+     "2024-01-01 ~ 2024-12-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported annual"
+    ],
+    "2025-12-31": [
+     "FY2025",
+     "2025-01-01 ~ 2025-12-31",
+     "공시 원통화: USD 백만",
+     "us-gaap:Revenues",
+     "reported annual"
+    ]
+   },
+   "source_url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+   "updated": "2025-12-31",
+   "quarterly_revenue_summary": false,
+   "quarterly_profit_summary": false,
+   "change_mode": "none",
+   "comparison_dates": {},
+   "empty_message": "연간 매출 공시 이력이 아직 확보되지 않았습니다."
+  }
+ },
+ "frequency": "quarterly",
+ "frequency_label": "분기 · 실제 회사 결산일",
+ "quarter_labels": true,
+ "year_labels": false,
+ "annual_axis": false,
+ "period_labels": {
+  "2020-03-31": "FY2020 Q1",
+  "2020-06-30": "FY2020 Q2",
+  "2020-09-30": "FY2020 Q3",
+  "2020-12-31": "FY2020 Q4",
+  "2021-03-31": "FY2021 Q1",
+  "2021-06-30": "FY2021 Q2",
+  "2021-09-30": "FY2021 Q3",
+  "2021-12-31": "FY2021 Q4",
+  "2022-03-31": "FY2022 Q1",
+  "2022-06-30": "FY2022 Q2",
+  "2022-09-30": "FY2022 Q3",
+  "2022-12-31": "FY2022 Q4",
+  "2023-03-31": "FY2023 Q1",
+  "2023-06-30": "FY2023 Q2",
+  "2023-09-30": "FY2023 Q3",
+  "2023-12-31": "FY2023 Q4",
+  "2024-03-31": "FY2024 Q1",
+  "2024-06-30": "FY2024 Q2",
+  "2024-09-30": "FY2024 Q3",
+  "2024-12-31": "FY2024 Q4",
+  "2025-03-31": "FY2025 Q1",
+  "2025-06-30": "FY2025 Q2",
+  "2025-09-30": "FY2025 Q3",
+  "2025-12-31": "FY2025 Q4",
+  "2026-03-31": "FY2026 Q1",
+  "2026-06-30": "FY2026 Q2",
+  "2026-09-30": "FY2026 Q3"
+ },
+ "series": {
+  "매출": [
+   [
+    "2020-03-31",
+    2.386
+   ],
+   [
+    "2020-06-30",
+    1.942
+   ],
+   [
+    "2020-09-30",
+    2.462
+   ],
+   [
+    "2020-12-31",
+    5.291
+   ],
+   [
+    "2021-03-31",
+    23.197
+   ],
+   [
+    "2021-06-30",
+    34.348
+   ],
+   [
+    "2021-09-30",
+    64.808
+   ],
+   [
+    "2021-12-31",
+    90.89
+   ],
+   [
+    "2022-03-31",
+    79.787
+   ],
+   [
+    "2022-06-30",
+    72.947
+   ],
+   [
+    "2022-09-30",
+    46.29
+   ],
+   [
+    "2022-12-31",
+    60.147
+   ],
+   [
+    "2023-03-31",
+    73.236
+   ],
+   [
+    "2023-06-30",
+    76.739
+   ],
+   [
+    "2023-09-30",
+    51.891
+   ],
+   [
+    "2023-12-31",
+    78.812
+   ],
+   [
+    "2024-03-31",
+    79.296
+   ],
+   [
+    "2024-06-30",
+    70.018
+   ],
+   [
+    "2024-09-30",
+    84.786
+   ],
+   [
+    "2024-12-31",
+    142.558
+   ],
+   [
+    "2025-03-31",
+    161.387
+   ],
+   [
+    "2025-06-30",
+    152.988
+   ],
+   [
+    "2025-09-30",
+    180.229
+   ],
+   [
+    "2025-12-31",
+    152.831
+   ],
+   [
+    "2026-03-31",
+    167.219
+   ],
+   [
+    "2026-06-30",
+    174.235
+   ],
+   [
+    "2026-09-30",
+    181.426
+   ]
+  ]
+ },
+ "point_sources": {
+  "2020-03-31": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000107997321000383/0001079973-21-000383-index.html",
+   "label": "FY2020 Q1",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000107997321000383/0001079973-21-000383-index.html",
+     "label": "2020-01-01 ~ 2020-03-31"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2020-06-30": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000107997321000828/0001079973-21-000828-index.html",
+   "label": "FY2020 Q2",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000107997321000828/0001079973-21-000828-index.html",
+     "label": "2020-04-01 ~ 2020-06-30"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2020-09-30": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000107997321001156/0001079973-21-001156-index.html",
+   "label": "FY2020 Q3",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000107997321001156/0001079973-21-001156-index.html",
+     "label": "2020-07-01 ~ 2020-09-30"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2020-12-31": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+   "label": "FY2020 Q4",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+     "label": "2020-01-01 ~ 2020-12-31"
+    },
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000107997321001156/0001079973-21-001156-index.html",
+     "label": "2020-01-01 ~ 2020-09-30"
+    }
+   ],
+   "source_separator": " − "
+  },
+  "2021-03-31": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+   "label": "FY2021 Q1",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+     "label": "2021-01-01 ~ 2021-03-31"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2021-06-30": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+   "label": "FY2021 Q2",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+     "label": "2021-04-01 ~ 2021-06-30"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2021-09-30": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+   "label": "FY2021 Q3",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+     "label": "2021-07-01 ~ 2021-09-30"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2021-12-31": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024001550/0001558370-24-001550-index.html",
+   "label": "FY2021 Q4",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024001550/0001558370-24-001550-index.html",
+     "label": "2021-01-01 ~ 2021-12-31"
+    },
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023002704/0001558370-23-002704-index.html",
+     "label": "2021-01-01 ~ 2021-09-30"
+    }
+   ],
+   "source_separator": " − "
+  },
+  "2022-03-31": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023009137/0001558370-23-009137-index.html",
+   "label": "FY2022 Q1",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023009137/0001558370-23-009137-index.html",
+     "label": "2022-01-01 ~ 2022-03-31"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2022-06-30": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023014305/0001558370-23-014305-index.html",
+   "label": "FY2022 Q2",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023014305/0001558370-23-014305-index.html",
+     "label": "2022-04-01 ~ 2022-06-30"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2022-09-30": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023018316/0001558370-23-018316-index.html",
+   "label": "FY2022 Q3",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023018316/0001558370-23-018316-index.html",
+     "label": "2022-07-01 ~ 2022-09-30"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2022-12-31": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837025001888/0001558370-25-001888-index.html",
+   "label": "FY2022 Q4",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837025001888/0001558370-25-001888-index.html",
+     "label": "2022-01-01 ~ 2022-12-31"
+    },
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837023018316/0001558370-23-018316-index.html",
+     "label": "2022-01-01 ~ 2022-09-30"
+    }
+   ],
+   "source_separator": " − "
+  },
+  "2023-03-31": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024006400/0001558370-24-006400-index.html",
+   "label": "FY2023 Q1",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024006400/0001558370-24-006400-index.html",
+     "label": "2023-01-01 ~ 2023-03-31"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2023-06-30": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024010495/0001558370-24-010495-index.html",
+   "label": "FY2023 Q2",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024010495/0001558370-24-010495-index.html",
+     "label": "2023-04-01 ~ 2023-06-30"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2023-09-30": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024014179/0001558370-24-014179-index.html",
+   "label": "FY2023 Q3",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024014179/0001558370-24-014179-index.html",
+     "label": "2023-07-01 ~ 2023-09-30"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2023-12-31": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+   "label": "FY2023 Q4",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+     "label": "2023-01-01 ~ 2023-12-31"
+    },
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837024014179/0001558370-24-014179-index.html",
+     "label": "2023-01-01 ~ 2023-09-30"
+    }
+   ],
+   "source_separator": " − "
+  },
+  "2024-03-31": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837025006119/0001558370-25-006119-index.html",
+   "label": "FY2024 Q1",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837025006119/0001558370-25-006119-index.html",
+     "label": "2024-01-01 ~ 2024-03-31"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2024-06-30": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837025009896/0001558370-25-009896-index.html",
+   "label": "FY2024 Q2",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000155837025009896/0001558370-25-009896-index.html",
+     "label": "2024-04-01 ~ 2024-06-30"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2024-09-30": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465925104466/0001104659-25-104466-index.html",
+   "label": "FY2024 Q3",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465925104466/0001104659-25-104466-index.html",
+     "label": "2024-07-01 ~ 2024-09-30"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2024-12-31": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+   "label": "FY2024 Q4",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+     "label": "2024-01-01 ~ 2024-12-31"
+    },
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465925104466/0001104659-25-104466-index.html",
+     "label": "2024-01-01 ~ 2024-09-30"
+    }
+   ],
+   "source_separator": " − "
+  },
+  "2025-03-31": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926053120/0001104659-26-053120-index.html",
+   "label": "FY2025 Q1",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926053120/0001104659-26-053120-index.html",
+     "label": "2025-01-01 ~ 2025-03-31"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2025-06-30": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926093448/0001104659-26-093448-index.html",
+   "label": "FY2025 Q2",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926093448/0001104659-26-093448-index.html",
+     "label": "2025-04-01 ~ 2025-06-30"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2025-09-30": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926122417/0001104659-26-122417-index.html",
+   "label": "FY2025 Q3",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926122417/0001104659-26-122417-index.html",
+     "label": "2025-07-01 ~ 2025-09-30"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2025-12-31": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+   "label": "FY2025 Q4",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926022322/0001104659-26-022322-index.html",
+     "label": "2025-01-01 ~ 2025-12-31"
+    },
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465925104466/0001104659-25-104466-index.html",
+     "label": "2025-01-01 ~ 2025-09-30"
+    }
+   ],
+   "source_separator": " − "
+  },
+  "2026-03-31": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926053120/0001104659-26-053120-index.html",
+   "label": "FY2026 Q1",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926053120/0001104659-26-053120-index.html",
+     "label": "2026-01-01 ~ 2026-03-31"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2026-06-30": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926093448/0001104659-26-093448-index.html",
+   "label": "FY2026 Q2",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926093448/0001104659-26-093448-index.html",
+     "label": "2026-04-01 ~ 2026-06-30"
+    }
+   ],
+   "source_separator": " / "
+  },
+  "2026-09-30": {
+   "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926122417/0001104659-26-122417-index.html",
+   "label": "FY2026 Q3",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926122417/0001104659-26-122417-index.html",
+     "label": "2026-07-01 ~ 2026-09-30"
+    }
+   ],
+   "source_separator": " / "
+  }
+ },
+ "point_notes": {
+  "2020-03-31": [
+   "FY2020 Q1",
+   "2020-01-01 ~ 2020-03-31",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2020-06-30": [
+   "FY2020 Q2",
+   "2020-04-01 ~ 2020-06-30",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2020-09-30": [
+   "FY2020 Q3",
+   "2020-07-01 ~ 2020-09-30",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2020-12-31": [
+   "FY2020 Q4",
+   "2020-10-01 ~ 2020-12-31",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "same fiscal-year YTD minus prior YTD"
+  ],
+  "2021-03-31": [
+   "FY2021 Q1",
+   "2021-01-01 ~ 2021-03-31",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2021-06-30": [
+   "FY2021 Q2",
+   "2021-04-01 ~ 2021-06-30",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2021-09-30": [
+   "FY2021 Q3",
+   "2021-07-01 ~ 2021-09-30",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2021-12-31": [
+   "FY2021 Q4",
+   "2021-10-01 ~ 2021-12-31",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "same fiscal-year YTD minus prior YTD"
+  ],
+  "2022-03-31": [
+   "FY2022 Q1",
+   "2022-01-01 ~ 2022-03-31",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2022-06-30": [
+   "FY2022 Q2",
+   "2022-04-01 ~ 2022-06-30",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2022-09-30": [
+   "FY2022 Q3",
+   "2022-07-01 ~ 2022-09-30",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2022-12-31": [
+   "FY2022 Q4",
+   "2022-10-01 ~ 2022-12-31",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "same fiscal-year YTD minus prior YTD"
+  ],
+  "2023-03-31": [
+   "FY2023 Q1",
+   "2023-01-01 ~ 2023-03-31",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2023-06-30": [
+   "FY2023 Q2",
+   "2023-04-01 ~ 2023-06-30",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2023-09-30": [
+   "FY2023 Q3",
+   "2023-07-01 ~ 2023-09-30",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2023-12-31": [
+   "FY2023 Q4",
+   "2023-10-01 ~ 2023-12-31",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "same fiscal-year YTD minus prior YTD"
+  ],
+  "2024-03-31": [
+   "FY2024 Q1",
+   "2024-01-01 ~ 2024-03-31",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2024-06-30": [
+   "FY2024 Q2",
+   "2024-04-01 ~ 2024-06-30",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2024-09-30": [
+   "FY2024 Q3",
+   "2024-07-01 ~ 2024-09-30",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2024-12-31": [
+   "FY2024 Q4",
+   "2024-10-01 ~ 2024-12-31",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "same fiscal-year YTD minus prior YTD"
+  ],
+  "2025-03-31": [
+   "FY2025 Q1",
+   "2025-01-01 ~ 2025-03-31",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2025-06-30": [
+   "FY2025 Q2",
+   "2025-04-01 ~ 2025-06-30",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2025-09-30": [
+   "FY2025 Q3",
+   "2025-07-01 ~ 2025-09-30",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2025-12-31": [
+   "FY2025 Q4",
+   "2025-10-01 ~ 2025-12-31",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "same fiscal-year YTD minus prior YTD"
+  ],
+  "2026-03-31": [
+   "FY2026 Q1",
+   "2026-01-01 ~ 2026-03-31",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2026-06-30": [
+   "FY2026 Q2",
+   "2026-04-01 ~ 2026-06-30",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ],
+  "2026-09-30": [
+   "FY2026 Q3",
+   "2026-07-01 ~ 2026-09-30",
+   "공시 원통화: USD 백만",
+   "us-gaap:Revenues",
+   "reported quarter"
+  ]
+ },
+ "source_url": "https://www.sec.gov/Archives/edgar/data/1167419/000110465926122417/0001104659-26-122417-index.html",
+ "updated": "2026-09-30",
+ "quarterly_revenue_summary": true,
+ "quarterly_profit_summary": false,
+ "change_mode": "none",
+ "comparison_dates": {
+  "2020-03-31": {
+   "year_ago": null,
+   "quarter_ago": null
+  },
+  "2020-06-30": {
+   "year_ago": null,
+   "quarter_ago": "2020-03-31"
+  },
+  "2020-09-30": {
+   "year_ago": null,
+   "quarter_ago": "2020-06-30"
+  },
+  "2020-12-31": {
+   "year_ago": null,
+   "quarter_ago": "2020-09-30"
+  },
+  "2021-03-31": {
+   "year_ago": "2020-03-31",
+   "quarter_ago": "2020-12-31"
+  },
+  "2021-06-30": {
+   "year_ago": "2020-06-30",
+   "quarter_ago": "2021-03-31"
+  },
+  "2021-09-30": {
+   "year_ago": "2020-09-30",
+   "quarter_ago": "2021-06-30"
+  },
+  "2021-12-31": {
+   "year_ago": "2020-12-31",
+   "quarter_ago": "2021-09-30"
+  },
+  "2022-03-31": {
+   "year_ago": "2021-03-31",
+   "quarter_ago": "2021-12-31"
+  },
+  "2022-06-30": {
+   "year_ago": "2021-06-30",
+   "quarter_ago": "2022-03-31"
+  },
+  "2022-09-30": {
+   "year_ago": "2021-09-30",
+   "quarter_ago": "2022-06-30"
+  },
+  "2022-12-31": {
+   "year_ago": "2021-12-31",
+   "quarter_ago": "2022-09-30"
+  },
+  "2023-03-31": {
+   "year_ago": "2022-03-31",
+   "quarter_ago": "2022-12-31"
+  },
+  "2023-06-30": {
+   "year_ago": "2022-06-30",
+   "quarter_ago": "2023-03-31"
+  },
+  "2023-09-30": {
+   "year_ago": "2022-09-30",
+   "quarter_ago": "2023-06-30"
+  },
+  "2023-12-31": {
+   "year_ago": "2022-12-31",
+   "quarter_ago": "2023-09-30"
+  },
+  "2024-03-31": {
+   "year_ago": "2023-03-31",
+   "quarter_ago": "2023-12-31"
+  },
+  "2024-06-30": {
+   "year_ago": "2023-06-30",
+   "quarter_ago": "2024-03-31"
+  },
+  "2024-09-30": {
+   "year_ago": "2023-09-30",
+   "quarter_ago": "2024-06-30"
+  },
+  "2024-12-31": {
+   "year_ago": "2023-12-31",
+   "quarter_ago": "2024-09-30"
+  },
+  "2025-03-31": {
+   "year_ago": "2024-03-31",
+   "quarter_ago": "2024-12-31"
+  },
+  "2025-06-30": {
+   "year_ago": "2024-06-30",
+   "quarter_ago": "2025-03-31"
+  },
+  "2025-09-30": {
+   "year_ago": "2024-09-30",
+   "quarter_ago": "2025-06-30"
+  },
+  "2025-12-31": {
+   "year_ago": "2024-12-31",
+   "quarter_ago": "2025-09-30"
+  },
+  "2026-03-31": {
+   "year_ago": "2025-03-31",
+   "quarter_ago": "2025-12-31"
+  },
+  "2026-06-30": {
+   "year_ago": "2025-06-30",
+   "quarter_ago": "2026-03-31"
+  },
+  "2026-09-30": {
+   "year_ago": "2025-09-30",
+   "quarter_ago": "2026-06-30"
+  }
+ },
+ "empty_message": "분기 매출 공시 이력이 아직 확보되지 않았습니다."
+}

@@ -53,13 +53,15 @@ def accounts(payload,submissions,meta,asof):
         tags=meta.get('tags',{}).get(metric,tags)
         found=[];chosen={}
         for priority,tag in enumerate(tags):
-            for f in payload['facts'].get('us-gaap',{}).get(tag,{}).get('units',{}).get('USD',[]):
+            namespace, separator, concept = tag.partition(':')
+            if not separator: namespace, concept = 'us-gaap', tag
+            for f in payload['facts'].get(namespace,{}).get(concept,{}).get('units',{}).get('USD',[]):
                 if not f.get('start') or not meta['minimum_start']<=f['start']<=f['end']<=asof or f['filed']>asof:continue
                 if f.get('form') not in ('10-Q','10-Q/A','10-K','10-K/A') or not isinstance(f['val'],(int,float)) or not math.isfinite(f['val']):continue
                 # Red Cat used the contract-revenue tag in a disaggregation
                 # note while its consolidated total was explicitly Revenues.
                 rank=(-priority,f['filed'],f['accn']) if metric=='netincome' or meta['ticker']=='RCAT' and metric=='revenue' else (f['filed'],-priority,f['accn'])
-                item=dict(f,tag='us-gaap:'+tag,rank=rank);found.append(item)
+                item=dict(f,tag=namespace+':'+concept,rank=rank);found.append(item)
                 key=f['start'],f['end']
                 if key not in chosen or item['rank']>chosen[key]['rank']:chosen[key]=item
         all_facts[metric]=found;selected[metric]=chosen

@@ -16,6 +16,7 @@ const REFRESH_TARGETS = {
   entertainment: { file: "data/entertainment/state.json", label: "엔터 실적 갱신", workflow: "update-entertainment.yml" },
   cosmetics: { file: "data/cosmetics/state.json", label: "화장품 실적 갱신", workflow: "update-cosmetics.yml" },
   solar: { file: "data/solar/state.json", label: "태양광 실적 갱신", workflow: "update-solar.yml" },
+  bitcoin: { file: "data/bitcoin/state.json", label: "비트코인 데이터 갱신", workflow: "update-bitcoin.yml" },
   drone: { file: "data/drone/state.json", label: "드론 데이터 갱신", workflow: "update-drone.yml" },
   quantum: { file: "data/quantum/state.json", label: "양자 실적 갱신", workflow: "update-quantum.yml" },
   shipbuilding: { file: "data/shipbuilding/korea_orders.json", label: "수주 갱신" },
