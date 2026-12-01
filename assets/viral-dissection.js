@@ -95,7 +95,7 @@ export function renderViralDissection(root, data, h){
         r.reviews == null ? "—" : `${compact(r.reviews)}<small>긍정 ${r.app.reviews?.positive ?? "—"}%</small>`, pct(r.front), pct(r.fade3),
         r.viewsPerReview == null ? "—" : num(r.viewsPerReview),
         r.y?.first_big ? `${esc(r.y.first_big.channel)}<small>${day(r.y.first_big.day)} · 구독 ${compact(r.y.first_big.subs)}</small>` : "—"])) +
-      note(`해부 항목은 공개 자료·Steam 상점·플레이 영상을 근거로 정리한 판단입니다. 게임 추가는 manual/games/viral_games.json에 한 줄을 넣으면 다음 자동 수집부터 리뷰 이력·유튜브 수치가 붙습니다. 도파민 요소 정의: ${esc(Object.values(schema.hooks || {}).join(" / "))}.`));
+      note(`해부 항목은 공개 자료·Steam 상점·플레이 영상을 근거로 정리한 판단입니다. 게임 추가는 manual/games/viral_games.json에 한 줄을 넣으면 다음 자동 수집(매일 아침)부터 화면과 리뷰 이력·유튜브 수치가 붙습니다. 도파민 요소 정의: ${esc(Object.values(schema.hooks || {}).join(" / "))}.`));
 
   on("#vd-dim", "change", e => { prefs.dim = e.target.value; rerender(); });
   on("#vd-hook", "change", e => { prefs.hook = e.target.value; rerender(); });
