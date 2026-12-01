@@ -16,7 +16,17 @@ def verify(base):
                 page.wait_for_function('([tab,view])=>typeof state!=="undefined" && state.industry?.id==="oil" && state.subtab===tab && (!view||state.oilOffshoreView===view) && !document.querySelector(".page-loading")',arg=[tab,view])
                 assert page.locator('#content .is-error').count()==0
                 assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
-            page.goto(base+'#/oil');wait('majors')
+            page.goto(base+'#/oil');wait('market')
+            page.wait_for_function('state.charts.length===5')
+            assert page.locator('#content .grid canvas').count()==5
+            assert page.locator('#refresh-label').inner_text()=='원유 시장 데이터 갱신'
+            page.screenshot(path=str(output/f'oil-market-{width}.png'))
+            page.goto(base+'#/oil/inventories');wait('inventories')
+            page.wait_for_function('state.charts.length===10')
+            assert page.locator('#content .grid canvas').count()==10
+            assert page.evaluate("state.charts.filter(chart=>chart.config.type==='bar').length") == 1
+            page.screenshot(path=str(output/f'oil-inventories-{width}.png'))
+            page.goto(base+'#/oil/majors');wait('majors')
             page.wait_for_function('state.charts.length===21')
             assert page.locator('#nav [aria-current="page"]').inner_text()=='원유'
             assert page.locator('#nav a[data-id="offshore"]').count()==0
@@ -44,7 +54,7 @@ def verify(base):
                 assert page.url.endswith('#/oil/offshore/'+view)
             page.goto(base+'#/offshore');wait('offshore','market')
             page.goto(base+'#/oil/offshore/invalid');wait('offshore','market')
-            page.goto(base+'#/oil');wait('majors')
+            page.goto(base+'#/oil/majors');wait('majors')
             page.wait_for_function('state.charts.length===21');page.reload();wait('majors')
             assert not errors,errors
             print(width,'oil cards, annuals, sources, sticky range, nested drilling and legacy links passed')

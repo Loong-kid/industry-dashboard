@@ -1,0 +1,43 @@
+name: update-oil-market
+on:
+  schedule:
+    - cron: '10 6 * * *' # KST 15:10
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  market:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests beautifulsoup4 xlrd tzdata
+      - name: Check petroleum sources and market dates
+        id: precheck
+        continue-on-error: true
+        run: python -m unittest discover -s scripts -p test_oil_market.py -v
+      - name: Collect EIA and Yahoo Futures data
+        if: steps.precheck.outcome == 'success'
+        run: python -u scripts/fetch_oil_market.py
+      - name: Validate and commit updated market cards
+        if: steps.precheck.outcome == 'success'
+        run: |
+          python -m unittest discover -s scripts -p test_oil_market.py -v
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/oil-market/
+          git diff --cached --quiet || git commit -m "chore: refresh oil prices and petroleum supply"
+          for attempt in 1 2 3; do
+            if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin HEAD:"$GITHUB_REF_NAME"; then exit 0; fi
+            sleep $((attempt * 5))
+          done
+          exit 1
+      - name: Report failed market checks
+        if: steps.precheck.outcome == 'failure'
+        run: exit 1

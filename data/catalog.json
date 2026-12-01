@@ -6787,6 +6787,22 @@
       "default_range": "all",
       "tabs": [
         {
+          "id": "market",
+          "name": "원유 시장",
+          "default_range": "1y",
+          "description": "WTI·브렌트 현물과 NYMEX 근월물 선물의 일별 가격입니다. 각 카드에 관측일과 출처를 표시합니다.",
+          "auto_collect_time": "15:10",
+          "cadence": "매일 15:10(KST)에 EIA 현물과 Yahoo Finance 선물 일봉을 확인합니다."
+        },
+        {
+          "id": "inventories",
+          "name": "미국 재고·수급",
+          "default_range": "3y",
+          "description": "EIA의 미국 주간 원유·석유제품 재고와 생산·수출입·정제 지표입니다. 차트 날짜는 집계 주의 종료일입니다.",
+          "auto_collect_time": "15:10",
+          "cadence": "EIA 주간 석유현황 보고서는 보통 수요일 오전 10:30(미 동부시간)에 공개합니다. 미국 공휴일에 발표 일정이 바뀔 수 있으며, 대시보드는 매일 15:10(KST)에 확인합니다."
+        },
+        {
           "id": "majors",
           "name": "원유 메이저",
           "default_range": "all",
@@ -6832,6 +6848,63 @@
         }
       ],
       "sections": [
+        {
+          "tab": "market",
+          "title": "현물 가격",
+          "data_industry": "oil-market",
+          "indicators": [
+            "wti_spot",
+            "brent_spot"
+          ]
+        },
+        {
+          "tab": "market",
+          "title": "선물 가격",
+          "data_industry": "oil-market",
+          "indicators": [
+            "wti_futures",
+            "brent_futures"
+          ]
+        },
+        {
+          "tab": "market",
+          "title": "현물 스프레드",
+          "data_industry": "oil-market",
+          "indicators": [
+            "brent_wti_spread"
+          ]
+        },
+        {
+          "tab": "inventories",
+          "title": "미국 원유 재고",
+          "data_industry": "oil-market",
+          "indicators": [
+            "commercial_crude",
+            "commercial_change",
+            "cushing_crude",
+            "spr_crude"
+          ]
+        },
+        {
+          "tab": "inventories",
+          "title": "미국 석유제품 재고",
+          "data_industry": "oil-market",
+          "indicators": [
+            "gasoline_stocks",
+            "distillate_stocks"
+          ]
+        },
+        {
+          "tab": "inventories",
+          "title": "미국 원유 공급·정제",
+          "data_industry": "oil-market",
+          "indicators": [
+            "crude_production",
+            "crude_trade",
+            "refinery_input",
+            "refinery_utilization"
+          ]
+        },
         {
           "tab": "majors",
           "title": "ExxonMobil · XOM · 통합 석유·가스",
@@ -6975,7 +7048,14 @@
           "type": "valuation_summary",
           "data_industry": "offshore/valuation",
           "indicators": [],
-          "valuation_companies": ["transocean", "valaris", "noble", "seadrill", "odfjell", "borr"]
+          "valuation_companies": [
+            "transocean",
+            "valaris",
+            "noble",
+            "seadrill",
+            "odfjell",
+            "borr"
+          ]
         },
         {
           "title": "시추 운영사 · 주가·PER·PBR 밴드",
@@ -6984,7 +7064,14 @@
           "type": "valuation_charts",
           "data_industry": "offshore/valuation",
           "indicators": [],
-          "valuation_companies": ["transocean", "valaris", "noble", "seadrill", "odfjell", "borr"]
+          "valuation_companies": [
+            "transocean",
+            "valaris",
+            "noble",
+            "seadrill",
+            "odfjell",
+            "borr"
+          ]
         },
         {
           "tab": "refining",
