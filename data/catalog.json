@@ -200,9 +200,17 @@
       "name": "해운",
       "icon": "⚓",
       "default_range": "all",
-      "cadence": "KOBC·KCLA·StockQ·HARPEX 운임·용선 지수, TI VLCC 성약 TCE와 운임 선물 ETF는 매일 자동(원자료는 일간~주간, TI 무료 자료는 지연 가능). 클락슨 선형별 운임·ClarkSea는 신영 위클리 PDF 수동 추출(주 1회).",
+      "cadence": "KOBC·KCLA·StockQ·HARPEX 운임·용선 지수, TI VLCC 성약 TCE와 운임 선물 ETF는 매일 자동(원자료는 일간~주간, TI 무료 자료는 지연 가능). 클락슨 선형별 운임·ClarkSea는 신영 위클리 PDF 수동 추출(주 1회). 상장 해운사 주가·실적은 매일 08:30·18:40(KST) 확인합니다.",
+      "tabs": [
+        {"id":"market","name":"운임·시장 지표","description":"선종별 운임·용선 지수, VLCC 성약, 운임 선물 ETF를 봅니다."},
+        {"id":"tanker","name":"탱커","description":"프론트라인·DHT·Scorpio Tankers의 연결 실적과 주가를 비교합니다.","default_range":"3y"},
+        {"id":"container","name":"컨테이너선","description":"컨테이너 정기선을 주력으로 하는 상장사입니다.","default_range":"3y"},
+        {"id":"dry-bulk","name":"건화물선","description":"건화물선이 주력인 상장 해운사입니다.","default_range":"3y"},
+        {"id":"gas","name":"가스선","description":"LNG·LPG 운반선 상장사입니다. 기업별 운송 화물과 계약 구조가 다릅니다.","default_range":"3y"}
+      ],
       "sections": [
         {
+          "tab": "market",
           "title": "컨테이너 운임",
           "indicators": [
             "kcci",
@@ -213,6 +221,7 @@
           ]
         },
         {
+          "tab": "market",
           "title": "건화물(드라이벌크) 운임",
           "indicators": [
             "kdci",
@@ -221,6 +230,7 @@
           ]
         },
         {
+          "tab": "market",
           "title": "탱커 · 가스선 운임",
           "indicators": [
             "bdti",
@@ -230,6 +240,7 @@
           ]
         },
         {
+          "tab": "market",
           "title": "TI VLCC 성약 · 최근 7일",
           "indicators": [
             "ti_vlcc_tce",
@@ -238,12 +249,14 @@
           ]
         },
         {
+          "tab": "market",
           "title": "TI VLCC 성약 내역",
           "type": "table",
           "table_kind": "ti_fixtures",
           "indicators": ["ti_vlcc_fixtures"]
         },
         {
+          "tab": "market",
           "title": "운임 선물 ETF",
           "indicators": [
             "etf_bwet",
@@ -251,9 +264,76 @@
           ]
         },
         {
+          "tab": "market",
           "title": "종합",
           "indicators": [
             "clarksea"
+          ]
+        },
+        {
+          "tab": "tanker",
+          "title": "탱커 · 주가·밸류에이션 비교",
+          "type": "valuation_summary",
+          "valuation_companies": ["frontline","dht","scorpio"]
+        },
+        {
+          "tab": "tanker",
+          "title": "탱커 · 기업별 실적",
+          "indicators": [],
+          "companies": [
+            {"id":"frontline","name":"프론트라인 · FRO","description":"VLCC·수에즈막스·LR2/Aframax를 운항합니다. 뉴욕 거래 주식을 사용합니다.","indicators":["company_frontline_revenue","company_frontline_profit"],"valuation_company":"frontline"},
+            {"id":"dht","name":"DHT Holdings · DHT","description":"초대형 원유운반선(VLCC)이 주력입니다.","indicators":["company_dht_revenue","company_dht_profit"],"valuation_company":"dht"},
+            {"id":"scorpio","name":"Scorpio Tankers · STNG","description":"정유제품을 수송하는 LR2·MR 등을 운항합니다.","indicators":["company_scorpio_revenue","company_scorpio_profit"],"valuation_company":"scorpio"}
+          ]
+        },
+        {
+          "tab": "container",
+          "title": "컨테이너선 · 주가·밸류에이션 비교",
+          "type": "valuation_summary",
+          "valuation_companies": ["hmm","maersk","hapag","matson"]
+        },
+        {
+          "tab": "container",
+          "title": "컨테이너선 · 기업별 실적",
+          "indicators": [],
+          "companies": [
+            {"id":"hmm","name":"HMM · 011200.KS","description":"컨테이너 정기선이 주력이며 벌크·탱커 사업도 영위합니다.","indicators":["company_hmm_revenue","company_hmm_profit"],"valuation_company":"hmm"},
+            {"id":"maersk","name":"A.P. Møller–Mærsk · MAERSK-B.CO","description":"Ocean·물류·터미널을 포함한 그룹 실적입니다. 코펜하겐 B주 종가는 DKK, 실적은 USD입니다.","indicators":["company_maersk_revenue","company_maersk_profit"],"valuation_company":"maersk"},
+            {"id":"hapag","name":"Hapag-Lloyd · HLAG.DE","description":"컨테이너 정기선이 주력이며 터미널·인프라 사업을 포함합니다.","indicators":["company_hapag_revenue","company_hapag_profit"],"valuation_company":"hapag"},
+            {"id":"matson","name":"Matson · MATX","description":"태평양 항로 해상운송과 물류 사업을 포함합니다.","indicators":["company_matson_revenue","company_matson_profit"],"valuation_company":"matson"}
+          ]
+        },
+        {
+          "tab": "dry-bulk",
+          "title": "건화물선 · 주가·밸류에이션 비교",
+          "type": "valuation_summary",
+          "valuation_companies": ["panocean","starbulk","genco"]
+        },
+        {
+          "tab": "dry-bulk",
+          "title": "건화물선 · 기업별 실적",
+          "indicators": [],
+          "companies": [
+            {"id":"panocean","name":"팬오션 · 028670.KS","description":"건화물선이 주력이며 탱커·컨테이너·LNG·곡물 사업을 포함합니다.","indicators":["company_panocean_revenue","company_panocean_profit"],"valuation_company":"panocean"},
+            {"id":"starbulk","name":"Star Bulk Carriers · SBLK","description":"케이프사이즈부터 중소형 벌크선까지 운항합니다. Eagle Bulk 합병에 따른 연결 범위 변화가 포함됩니다.","indicators":["company_starbulk_revenue","company_starbulk_profit"],"valuation_company":"starbulk"},
+            {"id":"genco","name":"Genco Shipping · GNK","description":"케이프사이즈와 울트라막스·수프라막스 중심의 건화물선사입니다.","indicators":["company_genco_revenue","company_genco_profit"],"valuation_company":"genco"}
+          ]
+        },
+        {
+          "tab": "gas",
+          "title": "가스선 · 주가·밸류에이션 비교",
+          "type": "valuation_summary",
+          "valuation_companies": ["flexlng","bwlpg","dorian","kss"]
+        },
+        {
+          "tab": "gas",
+          "title": "가스선 · 기업별 실적",
+          "indicators": [],
+          "companies": [
+            {"id":"flexlng","name":"Flex LNG · FLNG","description":"LNG 운반선과 용선 계약이 주력입니다. 뉴욕 거래 주식을 사용합니다.","indicators":["company_flexlng_revenue","company_flexlng_profit"],"valuation_company":"flexlng"},
+            {"id":"bwlpg","name":"BW LPG · BWLP","description":"VLGC를 운항하고 LPG 트레이딩도 영위합니다. 뉴욕 거래 주식을 사용합니다.","indicators":["company_bwlpg_revenue","company_bwlpg_profit"],"valuation_company":"bwlpg"},
+            {"id":"dorian","name":"Dorian LPG · LPG","description":"VLGC 중심의 LPG 운반선사입니다. 회계연도는 3월에 끝납니다.","indicators":["company_dorian_revenue","company_dorian_profit"],"valuation_company":"dorian"},
+            {"id":"kss","name":"KSS해운 · 044450.KS","description":"가스선과 케미컬선을 운항합니다.","indicators":["company_kss_revenue","company_kss_profit"],"valuation_company":"kss"}
           ]
         }
       ]
