@@ -664,6 +664,7 @@ async function renderIndustry(options = {}) {
       const supplychainRenderer = section.table_kind === "semicon_supplychain" ? (await import("./semicon-supplychain.js")).renderSupplychain : null;
       const materialsOverviewRenderer = section.table_kind === "materials_overview" ? (await import("./materials-overview.js")).renderMaterialsOverview : null;
       const momentumRenderer = section.table_kind === "industry_momentum" ? (await import("./momentum.js")).renderMomentum : null;
+      const renderBreadth = section.table_kind === "momentum_breadth" ? (await import("./momentum-breadth.js")).renderMomentumBreadth : null;
       const gncRenderer = section.table_kind === "gnc_disclosures" ? (await import("./gnc-energy.js")).renderGNCDisclosures : null;
       const processFamily = section.process_family ? (await import("./process-matrix.js")).filterProcessFamily : null;
       const renderer = section.table_kind === "offshore_overview" ? renderOffshoreOverview
@@ -678,6 +679,7 @@ async function renderIndustry(options = {}) {
         : section.table_kind === "semicon_supplychain" ? doc => supplychainRenderer(doc, {tab: section.tab})
         : section.table_kind === "materials_overview" ? doc => materialsOverviewRenderer(doc, {industry: ind})
         : section.table_kind === "industry_momentum" ? doc => momentumRenderer(doc, {market: state.subtab, state, colors: SERIES_COLORS[isDark() ? "dark" : "light"], rangeBounds: {from: rangeCutoff(), to: state.range === "custom" ? state.rangeTo : null}})
+        : section.table_kind === "momentum_breadth" ? doc => renderBreadth(doc, {state, colors: SERIES_COLORS[isDark() ? "dark" : "light"], rangeBounds: {from: rangeCutoff(), to: state.range === "custom" ? state.rangeTo : null}})
         : section.table_kind === "gnc_disclosures" ? gncRenderer
         : section.table_kind === "cpu_specs" ? renderCPUSpecs
         : section.table_kind === "gpu_specs" ? renderGPUSpecs
