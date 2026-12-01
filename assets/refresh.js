@@ -35,6 +35,7 @@ const DEFAULT_TARGET = { file: "data/shipbuilding/korea_orders.json", label: "�
 function currentTarget() {
   const id = window.dashboard && window.dashboard.state && window.dashboard.state.industry && window.dashboard.state.industry.id;
   const subtab = window.dashboard?.state?.subtab;
+  if (id === "shipbuilding" && ["builders", "japan"].includes(subtab)) return {file: "data/shipbuilding/shipbuilding_price_index.json", label: "조선 주가 갱신", workflow: "update-shipbuilding-prices.yml"};
   if (id === "datacenter" && subtab === "korea" && window.dashboard.state.datacenterKoreaView === "gnc") return {file: "data/datacenter/gnc_disclosures.json", label: "지엔씨에너지 갱신", workflow: "update-gnc-energy.yml"};
   if (id === "momentum") return {file: subtab === "kr" ? "data/momentum/momentum_kr.json" : "data/momentum/momentum_us.json", label: "모멘텀 갱신", workflow: "update-momentum.yml"};
   if (id === "solar" && subtab === "market") return {file: "data/energy-market/eia_solar_small_scale_capacity.json", label: "태양광 시장 갱신", workflow: "update-energy-market.yml"};
@@ -44,6 +45,7 @@ function currentTarget() {
     ? {file: "data/datacenter/us_neocloud_state.json", label: "네오클라우드 갱신", workflow: "update-neocloud.yml"}
     : {file: "data/datacenter/us_hyperscalers_state.json", label: "하이퍼스케일러 갱신", workflow: "update-us-datacenter.yml"};
   if (id === "natgas" && subtab?.startsWith("containment")) return {file: "data/natgas/containment_state.json", label: "보냉재 갱신", workflow: "update-lng-containment.yml"};
+  if (id === "shipping" && subtab !== "market") return {file: "data/shipping/valuation/shipping_valuation_index.json", label: "해운사 실적·주가 갱신", workflow: "update-shipping-companies.yml"};
   if (id === "shipbuilding" && ["engines", "engine_parts", "aftermarket"].includes(subtab)) return {file: "data/shipbuilding/equipment_state.json", label: "기자재 실적 갱신", workflow: "update-shipbuilding-equipment.yml"};
   if (id === "oil" && subtab === "offshore" && window.dashboard?.state?.oilOffshoreView === "valuations") return {file: "data/offshore/valuation/offshore_valuation_index.json", label: "시추 주가·밴드 갱신", workflow: "update-offshore-valuation.yml"};
   if (id === "oil" && subtab === "offshore") return REFRESH_TARGETS.offshore;

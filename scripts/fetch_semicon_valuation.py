@@ -37,7 +37,8 @@ def fx_price_rows(payload,source,target,asof,now):
 
 def collect(offline=False, *, registry_path=None, out=None, cache=None, reviews_path=None,
             fundamentals_parser=yahoo_fundamentals, kind='semicon_valuation', methodology=None,
-            collect_time='08:10', index_id='semicon_valuation_index', index_filename='valuation_index.json'):
+            collect_time='08:10', index_id='semicon_valuation_index', index_filename='valuation_index.json',
+            fundamental_types=TYPES):
     out=out or OUT;cache=cache or CACHE
     now=dt.datetime.now(dt.timezone.utc);asof=now.astimezone(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
     registry=load(registry_path or ROOT/'manual/semicon-valuation/companies.json',[]);summaries=[];session=requests.Session();session.headers['User-Agent']='Mozilla/5.0'
@@ -64,7 +65,7 @@ def collect(offline=False, *, registry_path=None, out=None, cache=None, reviews_
                 fund=naver_fundamentals(*payloads,code,asof);source='https://finance.naver.com/item/main.naver?code='+code
             else:
                 payload=get(symbol+'_fund','https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/'+symbol,
-                    dict(type=TYPES,period1=1388534400,period2=int(now.timestamp())))
+                    dict(type=fundamental_types,period1=1388534400,period2=int(now.timestamp())))
                 fund=fundamentals_parser(payload,symbol,asof,c.get('splits',[]),reviews.get(symbol));source='https://finance.yahoo.com/quote/'+symbol+'/financials/'
             if not fund['eps'] and not fund['bps']:raise ValueError('No reported EPS or BPS')
             if old.get('fundamentals'):

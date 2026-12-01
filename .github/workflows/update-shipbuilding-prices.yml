@@ -1,0 +1,37 @@
+name: update-shipbuilding-prices
+on:
+  schedule:
+    - cron: '40 9 * * *' # KST 18:40, after both market closes
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests tzdata
+      - name: Validate stock identity, calendars and source failure preservation
+        run: python -m unittest discover -s scripts -p test_shipbuilding_prices.py -v
+      - name: Collect shipbuilding issuer prices
+        run: python -u scripts/fetch_shipbuilding_prices.py
+      - name: Validate published prices
+        run: python -m unittest discover -s scripts -p test_shipbuilding_prices.py -v
+      - name: Commit shipbuilding price data only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/shipbuilding/stock_price_*.json data/shipbuilding/shipbuilding_price_index.json
+          git diff --cached --quiet || git commit -m "chore: refresh shipbuilding issuer stock prices"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
