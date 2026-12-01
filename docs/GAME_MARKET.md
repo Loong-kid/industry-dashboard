@@ -1,6 +1,6 @@
 # 게임 시장 관측
 
-경로: `#/games` — 시장 규모 / Steam 장르 / Steam 신작 흥행 / Google Play / App Store 차트 / 게임별 매출 / 게임사 실적 / 게임 플랫폼 / 출처·범위. 기존 `#/games/mobile` 주소는 Google Play 화면으로 유지한다.
+경로: `#/games` — 시장 규모 / Steam 장르 / Steam 신작 흥행 / 바이럴 해부 / Google Play / App Store 차트 / 게임별 매출 / 게임사 실적 / 게임 플랫폼 / 출처·범위. 기존 `#/games/mobile` 주소는 Google Play 화면으로 유지한다.
 
 메뉴 이름은 **게임**이다. 게임사 실적 안에 **전체 / 한국 / 미국 / 일본 / 중국 / 싱가포르 / 폴란드 / 이스라엘** 국가 탭을 제공한다. `#/games/companies`는 전체 목록이며 `#/games/companies/kr`처럼 국가별 주소로 직접 열 수 있다(`all`, `kr`, `us`, `jp`, `cn`, `sg`, `pl`, `il`). 기존 기업 메타데이터의 `country` 기준으로 카드·업체 목록·실적 비교표·CSV를 함께 필터링하고 사업·검색·분기/연간 선택을 유지한다. 넥슨은 일본, 그라비티는 한국이라는 기존 분류를 보존한다. 미등록 국가 주소는 전체 목록으로 표시한다.
 
@@ -86,4 +86,21 @@ node scripts/test_games.cjs
 - **출시 전 대리 지표:** 찜 많은 출시 예정작 50개(`search/results?filter=popularwishlist&json=1`, 앱 번호는 캡슐 이미지 주소에서 읽음, 순서만 공개), 팔로워 = 커뮤니티 허브 회원 수(`steamcommunity.com/games/<appid>/memberslistxml/?xml=1`의 memberCount, SteamDB 팔로워와 같은 출처, 출시 180일 이내 게임도 함께), 데모 = 본편 appdetails `demos`의 앱 번호로 현재 접속자. 추정 찜 = 팔로워 × 7~12(경험칙).
 - **쓰지 않는 자료:** SteamSpy(2025년 이후 출시작의 보유자 수·태그가 비어 있음), SteamDB(자동 수집 금지), `store/appreviews/<appid>?json=1`(이 환경에서 상점 첫 화면으로 넘어감 — 리뷰 총수는 GetItems로 대체).
 - **해석 범위:** 동시접속은 판매량·매출·고유 이용자 수가 아니다. 선정 시드는 화제작 위주라 생존 편향이 있다. 상위 100 밖은 0이 아닌 미관측이다.
+
+### 유튜브 바이럴 (2026-12-01)
+
+`scripts/fetch_youtube_viral.py` → `data/games/youtube_viral.json`, 화면은 Steam 신작 흥행 탭의 "유튜브 바이럴" 패널. 키는 `YOUTUBE_API_KEY`(CI Secret·로컬 사용자 환경변수). 키·키가 든 URL·오류 본문은 저장·출력하지 않고 상태 코드만 남긴다(`validate`가 출력에 `AIza`·`key=`가 있으면 실패).
+
+- 게임 목록은 스크립트 `GAMES`(Steam 앱 번호, 검색어, 제목 일치어). 출시일 = Steam 리뷰 이력의 첫 묶음 날(앞서 해보기 포함 실제 출시).
+- search.list(100단위)로 출시 30일 전~120일 뒤, 게임 분류(categoryId 20) 영상을 조회수순 50개. 제목에 일치어가 든 영상만 센다. videos/channels.list(50개당 1단위)로 조회수·길이·구독자.
+- 검색은 게임당 한 번(출시 150일 이내면 7일마다 다시). 통계는 YouTube API 정책(저장 통계 30일 내 갱신)에 맞춰 25일마다 다시 받는다. 하루 8,000단위에서 스스로 멈춘다. 23개 게임 첫 수집 2,346단위.
+- 쇼츠 = 3분 이하(API에 쇼츠 구분 값이 없어 추정). 조회수는 누적값이라 출시 당시 반응이 아니다. 판매 최고 시점은 리뷰 이력 최고 묶음이며 출시 2년 넘은 게임은 월 단위라 거칠다.
+
+## 바이럴 해부 (`#/games/viral`, 2026-12-01)
+
+바이럴 게임 등록부 `manual/games/viral_games.json`이 단일 출처다. 게임 한 줄(앱 번호·유튜브 검색어·제목 일치어·해부 항목)을 추가하면 `fetch_steam_trends.py`(시드로 편입, 출시 연도 제한 없이 리뷰 이력·SteamCharts), `fetch_youtube_viral.py`(검색 대상), 화면(`assets/viral-dissection.js`)에 모두 붙는다. 화면은 games.js 로더가 `manual/games/viral_games.json`을 직접 읽는다(이름에 `/`가 있으면 그 경로).
+
+- 해부 항목(schema): 도파민 요소 17종(`hooks`), 인원, 한 판 길이, 성장 구조, 혼자 할 때 재미, 콘텐츠 깊이, 출시 후 업데이트, 영상 유형, 개발 규모, 출시 전 데모. 값은 schema 목록 안에서만 고른다(`test_viral_dissection.cjs`가 형식 검사).
+- 해부는 공개 자료·상점·플레이 영상 기준 판단이며 sources에 근거를 남긴다. 판매·조회 수치는 등록부에 쓰지 않고 수집 자료에서 계산한다.
+- 요소별 비교 = 묶음 안 게임의 중앙값(첫 3개월 판매 비중, 최고 달 3개월 뒤 판매, 조회수÷리뷰, 리뷰 수, 쇼츠 비중, 큰 채널 첫 등장). 여러 요소를 가진 게임은 여러 묶음에 들어가고, 3개 미만 묶음은 "표본 적음"으로 표시한다.
 

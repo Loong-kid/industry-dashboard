@@ -32,6 +32,8 @@ const fs = require('node:fs');
   const wd={apps:{7:{name:'Soon',followers_daily:[['2026-11-20',1000,3],['2026-11-27',1700,2]],demo:8,demo_daily:[['2026-11-27',55]]}},wishlist:{date:'2026-11-27',ranks:[[7,2]]}};
   assert.deepEqual(m.wishlistRows(wd).map(r=>[r.id,r.rank,r.followers,r.growth,r.demo]),[[7,2,1700,100,55]]);
   assert.equal(m.median([]),null);
+  const yr=m.youtubeRows({games:{1:{name:'New',views_total:1000,views_short:900},2:{name:'B',views_total:5000,views_short:0}}},{1:{reviews:{count:10},review_lifecycle:[[0,'a',8],[1,'b',1],[2,'c',1],[3,'d',0]]}});
+  assert.deepEqual(yr.map(r=>[r.id,r.shortShare,r.viewsPerReview,r.front]),[[2,0,null,null],[1,90,100,100]]);
   assert.equal(m.shareOf([],()=>true),null);
   const catalog = JSON.parse(fs.readFileSync('data/catalog.json'));
   assert(catalog.industries.find(i=>i.id==='games').tabs.some(t=>t.id==='steamhits'));

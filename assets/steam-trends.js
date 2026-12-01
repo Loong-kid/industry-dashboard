@@ -89,6 +89,17 @@ export function frontShare(rows, n = 3){
   return total > 0 ? rows.filter(r => r[0] < n).reduce((s, r) => s + r[2], 0) / total * 100 : null;
 }
 
+// 유튜브 바이럴 요약 + Steam 리뷰(판매 대리)를 게임별로 묶는다. viewsPerReview = 조회수 ÷ 리뷰 수(낮을수록 조회가 판매로 잘 이어짐).
+export function youtubeRows(youtube, apps = {}){
+  return Object.entries(youtube?.games || {}).map(([id, g]) => {
+    const app = apps[id] || {};
+    const reviews = app.reviews?.count ?? null;
+    const lc = app.review_lifecycle;
+    return {id: Number(id), g, app, reviews, shortShare: g.views_total > 0 ? g.views_short / g.views_total * 100 : null,
+      viewsPerReview: reviews ? g.views_total / reviews : null, front: frontShare(lc)};
+  }).sort((a,b) => b.g.views_total - a.g.views_total);
+}
+
 export function shareOf(rows, test){
   return rows.length ? rows.filter(test).length / rows.length * 100 : null;
 }
@@ -101,7 +112,9 @@ const METRICS = {
 };
 
 export function renderSteamTrends(root, data, h){
-  const {header, panel, table, stats, note, link, esc, num, compact, options, chart, on, palette, rerender} = h;
+  const {header, panel, table, stats, note, link, esc, num, compact, options, chart, on, palette, rerender, youtube} = h;
+  const yRows = youtubeRows(youtube, data.apps);
+  const day = d => d == null ? "—" : d < 0 ? `출시 ${-d}일 전` : d === 0 ? "출시일" : `출시 ${d}일 뒤`;
   const pct = v => v == null ? "—" : `${num(v, 0)}%`;
   const reviewCell = app => app.reviews ? `${compact(app.reviews.count)}<small>긍정 ${app.reviews.positive ?? "—"}%</small>` : "—";
   const salesCell = app => { if(app.free) return "<small>무료 · 판매 아님</small>"; const r = salesRange(app.reviews?.count); return r ? `${compact(r[0])}~${compact(r[1])}장` : "—"; };
@@ -160,6 +173,17 @@ export function renderSteamTrends(root, data, h){
         ? `월별 신규 리뷰(Steam 상점 리뷰 이력, 전 언어, 이번 달 제외)를 판매의 대리 지표로 씁니다. 리뷰 이력은 출시 2년 이내는 주 단위, 그보다 오래되면 월 단위로 제공되어 주 시작일이 속한 달에 합산합니다. 첫 3개월 비중 = 지금까지 리뷰 중 출시 후 0~2개월에 달린 비율로, 높을수록 판매가 출시 직후에 몰렸다는 뜻입니다. 중앙값: +1개월 ${pct(fadeMedian(1))} · +3개월 ${pct(fadeMedian(3))} · +6개월 ${pct(fadeMedian(6))}.`
         : `SteamCharts의 완료된 달 월평균 동접. 출시 달(0개월)은 한 달을 다 채우지 않습니다. 중앙값: +1개월 ${pct(fadeMedian(1))} · +3개월 ${pct(fadeMedian(3))} · +6개월 ${pct(fadeMedian(6))}.${untracked.length ? ` SteamCharts 미수록: ${esc(untracked.join(", "))} — 일별 관측만 있습니다.` : ""}`) +
       note("앞서 해보기로 먼저 나온 게임은 첫 기록 달을 출시로 보고 정식 출시일을 따로 표시합니다. +N개월은 최고 달 대비 비율이며 아직 지나지 않은 달은 비워 둡니다.")) +
+    (yRows.length ? panel("유튜브 바이럴 · 출시 전후 영상과 판매",
+      `<div class="gm-chart gm-chart-tall"><canvas id="st-youtube" role="img" aria-label="게임별 유튜브 조회수 쇼츠와 긴 영상 구성"></canvas></div>` +
+      table(["게임","정가","조회수","쇼츠 비중","처음 다룬 큰 채널","판매 최고 시점","조회수 ÷ 리뷰","첫 3개월 판매 비중","가장 많이 본 영상"], yRows.map(r => {
+        const fb = r.g.first_big, top = r.g.top?.[0], peak = r.g.review_peak;
+        return [link(store(r.id), r.g.name), price(r.app), `${compact(r.g.views_total)}<small>영상 ${num(r.g.videos_matched)}개</small>`, pct(r.shortShare),
+          fb ? `${link(`https://www.youtube.com/watch?v=${fb.id}`, fb.channel)}<small>${day(fb.day)} · 구독 ${compact(fb.subs)}</small>` : "—",
+          peak ? `${day(peak.day)}<small>${peak.weekly ? "주 단위" : "월 단위"} 리뷰 기준</small>` : "—",
+          r.viewsPerReview == null ? "—" : num(r.viewsPerReview), pct(r.front),
+          top ? `${link(`https://www.youtube.com/watch?v=${top.id}`, top.title.length > 40 ? top.title.slice(0, 40) + "…" : top.title)}<small>${esc(top.channel)} · ${compact(top.views)} · ${day(top.day)}</small>` : "—"];
+      })) +
+      note(`게임마다 유튜브 게임 분류에서 출시 30일 전~120일 뒤 영상을 조회수순으로 50개 검색하고, 제목에 게임 이름이 든 영상만 셉니다. 조회수는 지금까지 누적이라 출시 당시 반응과 다를 수 있고 검색 상위 표본일 뿐 전체 영상 수가 아닙니다. 쇼츠는 3분 이하 영상으로 추정합니다. 큰 채널 = 구독자 100만 이상. 판매 최고 시점은 Steam 리뷰 이력의 최고 묶음이며, 출시 2년 넘은 게임은 월 단위라 날짜가 거칩니다. 조회수 ÷ 리뷰가 낮을수록 조회가 구매로 잘 이어졌다는 뜻입니다. 수집 ${esc((youtube.fetched || "").slice(0, 10))}.`)) : "") +
     panel("출시 전 · 찜 많은 출시 예정작",
       table(["게임","찜 순위","출시 예정","팔로워","하루 팔로워 증가","추정 찜","데모 동접"], wishes.map(r => [
         link(store(r.id), r.app.name || r.id), r.rank, esc(releaseText(r.app.release_text)), compact(r.followers), growthCell(r.growth, r.app.followers_daily),
@@ -186,6 +210,10 @@ export function renderSteamTrends(root, data, h){
     const map = new Map(a.rows.map(r => [r[0], r[metric.ratio]]));
     return {label: a.app.name, data: labels.map((_, k) => map.get(k) ?? null), borderColor: palette[i % palette.length], backgroundColor: palette[i % palette.length], pointRadius: 2, borderWidth: 1.5, spanGaps: false};
   }), {percentAxis: true});
+  if(yRows.length) chart("st-youtube", "bar", yRows.map(r => r.g.name), [
+    {label: "쇼츠(3분 이하)", data: yRows.map(r => r.g.views_short), backgroundColor: palette[0]},
+    {label: "긴 영상", data: yRows.map(r => r.g.views_total - r.g.views_short), backgroundColor: palette[1]},
+  ], {stacked: true, horizontal: true});
   chart("st-daily", "line", days, daily.map((a, i) => {
     const map = new Map(a.app.daily.map(r => [r[0], r[1]]));
     return {label: a.app.name, data: days.map(d => map.get(d) ?? null), borderColor: palette[i % palette.length], backgroundColor: palette[i % palette.length], pointRadius: days.length < 20 ? 3 : 0, borderWidth: 1.5, spanGaps: false};
