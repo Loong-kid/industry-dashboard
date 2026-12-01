@@ -42,11 +42,19 @@ jobs:
         run: |
           python -m unittest discover -s scripts -p test_steam_trends.py
           node scripts/test_steam_trends.cjs
+          python -m unittest discover -s scripts -p test_youtube_viral.py
       - name: Collect Steam new-release rankings and lifecycle
         id: steam_trends
         if: steps.steam_trends_tests.outcome == 'success'
         continue-on-error: true
         run: python -u scripts/fetch_steam_trends.py
+      - name: Collect YouTube coverage of viral Steam games
+        id: youtube_viral
+        if: steps.steam_trends_tests.outcome == 'success'
+        continue-on-error: true
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python -u scripts/fetch_youtube_viral.py
       - name: Commit public snapshots
         run: |
           git config user.name "github-actions[bot]"
@@ -59,7 +67,7 @@ jobs:
             sleep $((attempt * 15))
           done
       - name: Report Steam new-release failures
-        if: steps.steam_trends_tests.outcome == 'failure' || steps.steam_trends.outcome == 'failure'
+        if: steps.steam_trends_tests.outcome == 'failure' || steps.steam_trends.outcome == 'failure' || steps.youtube_viral.outcome == 'failure'
         run: |
           echo "Steam 신작 흥행 시험 또는 수집 실패 — 다른 게임 자료는 커밋됨, 기존 steam_trends.json 유지"
           exit 1
