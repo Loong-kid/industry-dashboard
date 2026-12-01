@@ -24,12 +24,31 @@ jobs:
         run: python -u scripts/fetch_shipbuilding_prices.py
       - name: Validate published prices
         run: python -m unittest discover -s scripts -p test_shipbuilding_prices.py -v
-      - name: Commit shipbuilding price data only
+      - name: Validate published PBR bands before collection
+        id: pbr_precheck
+        continue-on-error: true
+        run: python -m unittest discover -s scripts -p test_shipbuilding_pbr.py -v
+      - name: Refresh shipbuilding PBR bands
+        id: pbr_collect
+        if: steps.pbr_precheck.outcome == 'success'
+        continue-on-error: true
+        run: python -u scripts/fetch_shipbuilding_pbr.py
+      - name: Validate refreshed PBR bands
+        id: pbr_postcheck
+        if: steps.pbr_collect.outcome == 'success'
+        continue-on-error: true
+        run: python -m unittest discover -s scripts -p test_shipbuilding_pbr.py -v
+      - name: Commit shipbuilding price and validated PBR data
+        env:
+          PBR_OUTCOME: ${{ steps.pbr_postcheck.outcome }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/shipbuilding/stock_price_*.json data/shipbuilding/shipbuilding_price_index.json
-          git diff --cached --quiet || git commit -m "chore: refresh shipbuilding issuer stock prices"
+          if [ "$PBR_OUTCOME" = success ]; then
+            git add data/shipbuilding/pbr_band_*.json
+          fi
+          git diff --cached --quiet || git commit -m "chore: refresh shipbuilding issuer stock prices and PBR bands"
           for attempt in 1 2 3; do
             git pull --rebase origin main
             if git push origin HEAD:main; then exit 0; fi

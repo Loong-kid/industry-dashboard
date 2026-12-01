@@ -6,6 +6,8 @@
 - Steam 상점 리뷰 이력 (store appreviewhistogram, 키 없음): 출시일(첫 리뷰 날)과 주별 신규 리뷰 = 판매 대리
   - 출시 2년 이내 게임만 주 단위로 오고, 그보다 오래된 게임은 월 단위다(rollup 표시).
 
+대상: 바이럴 게임 등록부 전부(youtube_viral.json) + 남은 할당량으로 최근 1년 신작 리뷰 상위 120개(youtube_recent.json,
+영상 목록은 번호만 저장하고 통계는 매번 다시 받는다 — 50개당 1단위라 싸다).
 검색 창은 출시 기준으로 고정이라 한 번만 검색한다. 창이 아직 열려 있는(출시 150일 이내) 게임만 7일마다 다시 검색한다.
 YouTube API 정책상 저장한 통계는 30일 안에 새로 받아야 하므로 25일마다 videos/channels만 다시 조회한다(검색 없음).
 조회수는 '지금까지 누적' 값이다. 출시 직후 그 주의 조회수가 아니다.
@@ -35,6 +37,8 @@ SHORT_SECONDS = 180        # 3분 이하 = 쇼츠 추정(API에 쇼츠 구분 �
 QUOTA_LIMIT = 8_000        # 하루 무료 10,000단위 중 여유를 남긴다
 
 REGISTRY = ROOT / "manual" / "games" / "viral_games.json"
+RECENT_OUT = ROOT / "data" / "games" / "youtube_recent.json"
+RECENT_TOP = 120          # 최근 1년 신작 중 리뷰 많은 순 상위 몇 개까지 유튜브를 붙일지
 
 
 def load_games(path=None):
@@ -176,7 +180,88 @@ def channel_subs(key, quota, ids):
     return subs
 
 
-def collect(today=None, key=None, quota=None, pause=0.3):
+def recent_targets(today, skip, path=None, top=None):
+    """최근 1년 신작(steam_recent.json) 중 리뷰 많은 순 상위 RECENT_TOP개. 등록부 게임은 빼고,
+    제목 일치어가 너무 짧은(영문 이름이 4글자 미만·비라틴 이름) 게임은 엉뚱한 영상이 잡혀 뺀다."""
+    path = path or ROOT / "data" / "games" / "steam_recent.json"
+    if not path.exists():
+        return []
+    games = json.loads(path.read_text(encoding="utf-8")).get("games") or {}
+    out = []
+    for k, g in sorted(games.items(), key=lambda kv: -(kv[1].get("reviews") or 0)):
+        appid, name = int(k), g.get("name") or ""
+        main = re.split(r"\s[-–:]\s|:\s", name)[0]
+        terms = sorted({t for t in (norm(name), norm(main)) if len(t) >= 4})
+        if appid in skip or not terms or not g.get("weeks") or not g.get("week0"):
+            continue
+        start = date.fromisoformat(g["week0"])
+        rows = [[(start + timedelta(days=7 * i)).isoformat(), n] for i, n in enumerate(g["weeks"])]
+        reviews = {"launch": g.get("first_review") or g["week0"], "rollup": "week", "rows": rows}
+        out.append((appid, f"{main} game", terms, reviews, name))
+        if len(out) >= (top or RECENT_TOP):
+            break
+    return out
+
+
+def run_games(targets, games, today, key, quota, pause, errors, slim):
+    """targets: [(앱 번호, 검색어, 일치어, 리뷰 이력 또는 None, 이름)]. slim이면 영상 목록을 저장하지 않고(번호만) 매번 통계를 다시 받는다."""
+    for appid, query, terms, reviews, name in targets:
+        g = games.get(appid) or {}
+        if reviews is None:
+            try:
+                reviews = parse_histogram(requests.get(HISTOGRAM_URL.format(appid), timeout=35,
+                                                       headers={"User-Agent": "IndustryDashboard/1.0 (public game statistics)"}).json())
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"histogram {appid}: {type(e).__name__}")
+                continue
+        launch = reviews["launch"]
+        age = (date.fromisoformat(today) - date.fromisoformat(launch)).days
+        searched = g.get("searched")
+        need_search = not searched or (age <= OPEN_DAYS and (date.fromisoformat(today) - date.fromisoformat(searched)).days >= RESEARCH_DAYS)
+        need_stats = slim or need_search or not g.get("stats_checked") or (date.fromisoformat(today) - date.fromisoformat(g["stats_checked"])).days >= REFRESH_STATS_DAYS
+        if slim and not need_search and searched and g.get("stats_checked") == today:
+            need_stats = False
+        vids = None if slim else g.get("videos")
+        try:
+            ids = g.get("video_ids") or []
+            if need_search:
+                ids = search_videos(key, quota, query, launch)
+                g["searched"] = today
+            if need_stats:
+                vids = [v for v in video_details(key, quota, ids) if matches(v["title"], terms)]
+                subs = channel_subs(key, quota, [v["channel_id"] for v in vids])
+                for v in vids:
+                    v["subs"] = subs.get(v["channel_id"])
+                g["stats_checked"] = today
+                if not slim:
+                    g["videos"] = vids
+            g["video_ids"] = ids
+        except ApiError as e:
+            errors.append(f"youtube {appid}: {e}")
+            if "quota" in str(e):
+                return False
+            continue
+        if vids is not None:
+            summary = summarize(g, [dict(v) for v in vids], reviews)
+            if slim:
+                summary.pop("review_rows", None)
+                summary["top"] = summary["top"][:5]
+            g.update({"name": name or g.get("name") or query, "query": query, **summary})
+            games[appid] = g
+        time.sleep(pause)
+    return True
+
+
+def write(path, result):
+    validate(result)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def collect(today=None, key=None, quota=None, pause=0.3, recent=True):
+    """등록부 게임(youtube_viral.json) 먼저, 남은 할당량으로 최근 신작 상위(youtube_recent.json)."""
     today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     key = key or os.environ.get("YOUTUBE_API_KEY", "").strip()
     if not key:
@@ -190,49 +275,25 @@ def collect(today=None, key=None, quota=None, pause=0.3):
     trends = ROOT / "data" / "games" / "steam_trends.json"
     if trends.exists():
         names = {int(k): v.get("name") for k, v in json.loads(trends.read_text(encoding="utf-8")).get("apps", {}).items()}
-    for appid, query, terms in load_games():
-        g = games.get(appid) or {}
-        try:
-            reviews = parse_histogram(requests.get(HISTOGRAM_URL.format(appid), timeout=35,
-                                                   headers={"User-Agent": "IndustryDashboard/1.0 (public game statistics)"}).json())
-        except Exception as e:  # noqa: BLE001
-            errors.append(f"histogram {appid}: {type(e).__name__}")
-            continue
-        launch = reviews["launch"]
-        age = (date.fromisoformat(today) - date.fromisoformat(launch)).days
-        searched = g.get("searched")
-        need_search = not searched or (age <= OPEN_DAYS and (date.fromisoformat(today) - date.fromisoformat(searched)).days >= RESEARCH_DAYS)
-        need_stats = need_search or not g.get("stats_checked") or (date.fromisoformat(today) - date.fromisoformat(g["stats_checked"])).days >= REFRESH_STATS_DAYS
-        try:
-            ids = g.get("video_ids") or []
-            if need_search:
-                ids = search_videos(key, quota, query, launch)
-                g["searched"] = today
-            if need_stats:
-                vids = [v for v in video_details(key, quota, ids) if matches(v["title"], terms)]
-                subs = channel_subs(key, quota, [v["channel_id"] for v in vids])
-                for v in vids:
-                    v["subs"] = subs.get(v["channel_id"])
-                g["videos"] = vids
-                g["stats_checked"] = today
-            g["video_ids"] = ids
-        except ApiError as e:
-            errors.append(f"youtube {appid}: {e}")
-            if "quota" in str(e):
-                games[appid] = g if g.get("videos") else games.get(appid, {})
-                break
-        if g.get("videos") is not None:
-            g.update({"name": names.get(appid) or g.get("name") or query, "query": query, **summarize(g, [dict(v) for v in g["videos"]], reviews)})
-            games[appid] = g
-        time.sleep(pause)
+    registry = load_games()
+    ok = run_games([(a, q, t, None, names.get(a)) for a, q, t in registry], games, today, key, quota, pause, errors, slim=False)
+    rules = {"window_days": [-BEFORE_DAYS, AFTER_DAYS], "big_channel": BIG_CHANNEL, "max_videos": 50}
     result = {"fetched": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "quota_used": quota.used, "errors": errors,
-              "rules": {"window_days": [-BEFORE_DAYS, AFTER_DAYS], "big_channel": BIG_CHANNEL, "max_videos": 50},
-              "games": {str(k): games[k] for k in sorted(games)}}
-    validate(result)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    tmp = OUT.with_suffix(".tmp")
-    tmp.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    tmp.replace(OUT)
+              "rules": rules, "games": {str(k): games[k] for k in sorted(games)}}
+    write(OUT, result)
+    if recent and ok:
+        old_r = json.loads(RECENT_OUT.read_text(encoding="utf-8")) if RECENT_OUT.exists() else {}
+        rgames = {int(k): v for k, v in (old_r.get("games") or {}).items()}
+        targets = recent_targets(today, {a for a, _, _ in registry})
+        keep = {t[0] for t in targets}
+        rerrors = []
+        run_games(targets, rgames, today, key, quota, pause, rerrors, slim=True)
+        rgames = {a: g for a, g in rgames.items() if a in keep}
+        write(RECENT_OUT, {"fetched": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "quota_used": quota.used,
+                           "errors": rerrors, "rules": {**rules, "top": RECENT_TOP}, "games": {str(k): rgames[k] for k in sorted(rgames)}})
+        result["recent"] = len(rgames)
+        result["errors"] = errors + rerrors
+    result["quota_used"] = quota.used
     return result
 
 
@@ -248,7 +309,7 @@ def validate(result):
 if __name__ == "__main__":
     out = collect()
     if out:
-        print(f"games {len(out['games'])}, quota used {out['quota_used']}, errors {len(out['errors'])}")
+        print(f"games {len(out['games'])}, recent {out.get('recent', 0)}, quota used {out['quota_used']}, errors {len(out['errors'])}")
         for e in out["errors"][:20]:
             print("  ", e)
     sys.exit(0)

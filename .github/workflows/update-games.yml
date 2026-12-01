@@ -11,7 +11,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -44,6 +44,8 @@ jobs:
           node scripts/test_steam_trends.cjs
           python -m unittest discover -s scripts -p test_youtube_viral.py
           node scripts/test_viral_dissection.cjs
+          python -m unittest discover -s scripts -p test_steam_recent.py
+          node scripts/test_steam_recent.cjs
       - name: Publish the viral game registry for the site
         run: python scripts/publish_viral_registry.py
       - name: Collect Steam new-release rankings and lifecycle
@@ -51,6 +53,11 @@ jobs:
         if: steps.steam_trends_tests.outcome == 'success'
         continue-on-error: true
         run: python -u scripts/fetch_steam_trends.py
+      - name: Collect all recent Steam releases (sales proxy for small hits too)
+        id: steam_recent
+        if: steps.steam_trends_tests.outcome == 'success'
+        continue-on-error: true
+        run: python -u scripts/fetch_steam_recent.py
       - name: Collect YouTube coverage of viral Steam games
         id: youtube_viral
         if: steps.steam_trends_tests.outcome == 'success'
@@ -70,7 +77,7 @@ jobs:
             sleep $((attempt * 15))
           done
       - name: Report Steam new-release failures
-        if: steps.steam_trends_tests.outcome == 'failure' || steps.steam_trends.outcome == 'failure' || steps.youtube_viral.outcome == 'failure'
+        if: steps.steam_trends_tests.outcome == 'failure' || steps.steam_trends.outcome == 'failure' || steps.steam_recent.outcome == 'failure' || steps.youtube_viral.outcome == 'failure'
         run: |
           echo "Steam 신작 흥행 시험 또는 수집 실패 — 다른 게임 자료는 커밋됨, 기존 steam_trends.json 유지"
           exit 1
