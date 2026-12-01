@@ -24,6 +24,10 @@ Cinemark는 공동 제출 공시의 `CnkMember`를 선택하며 Cinemark USA 법
 
 ## 수집·검증
 
+IMAX 탭 맨 위의 주가는 NYSE: IMAX 보통주의 2014년 이후 일별 확정 종가(USD)입니다. Yahoo Finance `quote.close`의 분할 반영 가격이며 배당 재투자 수익률과 다릅니다. 정규장 마감 전 당일 일봉을 제외하고 종목·통화·거래소 시간대를 대조합니다. 조회 실패나 이력 축소 시 마지막 성공 데이터와 수집일을 유지하고 실패 상태를 표시합니다.
+
+`python scripts/fetch_imax_price.py`로 갱신하며, `update-movies.yml`의 별도 `prices` 작업에서 매일 09:05 KST에 확인합니다. 주가 전용 수동 실행은 `prices_only: true`를 사용합니다. 개봉 일정·재무 수집과 독립적으로 검증·갱신합니다. 게시 파일은 `data/movies/imax_price.json`, 원본 캐시는 `.cache/movies/imax_price_raw.json`입니다. 가격의 장중 제외·종목 식별·실패 보존은 `python -m unittest discover -s scripts -p test_imax_price.py -v`로 검증합니다.
+
 ```powershell
 python scripts/fetch_movies.py --full-history
 python scripts/fetch_movies.py --offline

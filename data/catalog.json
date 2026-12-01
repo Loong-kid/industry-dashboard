@@ -8461,7 +8461,7 @@
       "default_range": "all",
       "default_tab": "slate",
       "auto_collect_time": "09:05",
-      "cadence": "매일 09:05(KST)에 최근·예정 개봉 일정과 작품 누적 흥행 성적, SEC 기업 실적을 확인합니다. 개봉일은 북미 기준이며 IMAX 공개 라인업의 지역·기준일을 따로 표시합니다. 오래된 개봉연도는 초기 수집 자료를 보존합니다.",
+      "cadence": "매일 09:05(KST)에 최근·예정 개봉 일정과 작품 누적 흥행 성적, SEC 기업 실적을 확인합니다. 개봉일은 북미 기준이며 IMAX 공개 라인업의 지역·기준일을 따로 표시합니다. 오래된 개봉연도는 초기 수집 자료를 보존합니다. IMAX 보통주 주가는 같은 시각에 미국 정규장 확정 종가를 확인합니다.",
       "tabs": [
         {
           "id": "slate",
@@ -8489,6 +8489,13 @@
           "table_kind": "movie_slate",
           "indicators": [
             "release_index"
+          ]
+        },
+        {
+          "title": "IMAX · 주가",
+          "tab": "imax",
+          "indicators": [
+            "imax_price"
           ]
         },
         {

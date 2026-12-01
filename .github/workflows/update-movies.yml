@@ -8,6 +8,10 @@ on:
         description: '2014년부터 전체 개봉 일정 재확인'
         type: boolean
         default: false
+      prices_only:
+        description: 'IMAX 주가만 갱신'
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -15,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   refresh:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && inputs.prices_only != true
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -81,3 +85,30 @@ jobs:
       - name: Report unresolved pipeline failure
         if: steps.definitions.outcome == 'failure' || steps.ui.outcome == 'failure' || steps.finance.outcome == 'failure' || steps.films.outcome == 'failure' || steps.postcheck.outcome == 'failure' || steps.model_rules.outcome == 'failure' || steps.model.outcome == 'failure'
         run: exit 1
+  prices:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests tzdata
+      - name: Validate completed IMAX closes and failure preservation
+        run: python -m unittest discover -s scripts -p test_imax_price.py -v
+      - name: Refresh IMAX daily closing prices
+        run: python -u scripts/fetch_imax_price.py
+      - name: Validate published IMAX price history
+        run: python -m unittest discover -s scripts -p test_imax_price.py -v
+      - name: Commit IMAX price only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/movies/imax_price.json
+          git diff --cached --quiet || git commit -m "chore: refresh IMAX stock price"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
