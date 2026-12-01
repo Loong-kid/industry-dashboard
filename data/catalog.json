@@ -78,21 +78,24 @@
           "tab": "builders",
           "title": "HD현대중공업 · 329180.KS",
           "indicators": [
-            "stock_price_hhi"
+            "stock_price_hhi",
+            "pbr_band_hhi"
           ]
         },
         {
           "tab": "builders",
           "title": "삼성중공업 · 010140.KS",
           "indicators": [
-            "stock_price_samsung_heavy"
+            "stock_price_samsung_heavy",
+            "pbr_band_samsung_heavy"
           ]
         },
         {
           "tab": "builders",
           "title": "한화오션 · 042660.KS",
           "indicators": [
-            "stock_price_hanwha_ocean"
+            "stock_price_hanwha_ocean",
+            "pbr_band_hanwha_ocean"
           ]
         },
         {
@@ -201,28 +204,32 @@
           "tab": "japan",
           "title": "미쓰비시중공업 · 7011.T",
           "indicators": [
-            "stock_price_mhi"
+            "stock_price_mhi",
+            "pbr_band_mhi"
           ]
         },
         {
           "tab": "japan",
           "title": "가와사키중공업 · 7012.T",
           "indicators": [
-            "stock_price_kawasaki"
+            "stock_price_kawasaki",
+            "pbr_band_kawasaki"
           ]
         },
         {
           "tab": "japan",
           "title": "미쓰이E&S · 7003.T",
           "indicators": [
-            "stock_price_mitsui_es"
+            "stock_price_mitsui_es",
+            "pbr_band_mitsui_es"
           ]
         },
         {
           "tab": "japan",
           "title": "나무라조선소 · 7014.T",
           "indicators": [
-            "stock_price_namura"
+            "stock_price_namura",
+            "pbr_band_namura"
           ]
         }
       ],
@@ -238,7 +245,7 @@
           "name": "국내 조선사",
           "default_range": "all",
           "auto_collect_time": "18:40",
-          "description": "HD현대중공업·삼성중공업·한화오션과 HD한국조선해양의 보통주 주가입니다. 한국조선해양은 지주 성격이며 다른 상장 종목과 구분합니다. 가격은 KRW, 데이터는 실제 확보한 상장 이력부터입니다."
+          "description": "HD현대중공업·삼성중공업·한화오션의 PBR 밴드와 국내 상장 조선사 보통주 주가입니다. 가격 단위는 KRW입니다."
         },
         {
           "id": "engines",
@@ -269,7 +276,7 @@
           "name": "일본 조선·중공업",
           "default_range": "all",
           "auto_collect_time": "18:40",
-          "description": "미쓰비시중공업·가와사키중공업·미쓰이E&S·나무라조선소의 엔화 주가입니다. 종합중공업과 엔진·항만장비 업체를 포함하며 조선 부문만의 가격이 아닙니다. 확인된 종가의 실제 기준일을 각각 표시합니다."
+          "description": "미쓰비시중공업·가와사키중공업·미쓰이E&S·나무라조선소의 엔화 주가와 전사 기준 PBR 밴드입니다. 확인된 종가의 실제 기준일을 각각 표시합니다."
         }
       ]
     },
