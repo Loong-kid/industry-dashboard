@@ -31,6 +31,15 @@ const fs = require('node:fs');
   assert.equal(hooks[0].front,95); // 값 없는 게임은 중앙값에서 빠짐
   assert.deepEqual(m.groupRows(rows,'session',['5~20분','1시간 이상']).map(g=>g.key),['5~20분','1시간 이상']);
   assert.deepEqual(m.groupRows(rows,'demo',['있음','없음']).map(g=>g.key),['있음','없음']);
+  // 출시 달: 앞서 해보기면 launch·첫 리뷰 달 중 이른 쪽, 정식 달은 따로
+  assert.equal(m.launchMonth({release:'2023-06-23',launch:'2022-10-01',review_months:[['2022-09',5,5]]}),'2022-09');
+  assert.equal(m.fullReleaseMonth({release:'2023-06-23',launch:'2022-10-01'}),'2023-06');
+  assert.equal(m.fullReleaseMonth({release:'2025-02-26',launch:'2025-02-26'}),null);
+  assert.equal(m.launchMonth({}),null);
+  const lr=m.gameRows({games:[{appid:1,name:'A',hooks:['x']},{appid:2,name:'B',hooks:['x']},{appid:3,name:'C',hooks:['x']}]},
+    {apps:{1:{release:'2024-02-20'},2:{release:'2025-10-15'},3:{release:'2024-02-01'}}},null);
+  assert.deepEqual(m.byLaunchMonth(lr).map(g=>[g.month,g.list.length]),[['2025-10',1],['2024-02',2]]);
+  assert.deepEqual(m.groupRows(lr,'year',['2024','2025']).map(g=>[g.key,g.n]),[['2024',2],['2025',1]]);
   const catalog=JSON.parse(fs.readFileSync('data/catalog.json'));
   assert(catalog.industries.find(i=>i.id==='games').tabs.some(t=>t.id==='viral'));
   console.log('viral dissection ok');
