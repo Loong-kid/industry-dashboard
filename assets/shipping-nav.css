@@ -1,0 +1,32 @@
+.sn-company,.sn-summary { min-width: 0; }
+.sn-summary,.sn-card { background: var(--surface); box-shadow: var(--shadow); border: 0; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+.sn-card { margin-bottom: 0; min-width: 0; }
+.sn-card header,.sn-dialog header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.sn-card h3,.sn-dialog h2 { margin: 0; font-size: 1rem; font-weight: 500; }
+.sn-number { font-size: 1.5rem; font-weight: 500; margin: 14px 0 4px; font-variant-numeric: tabular-nums; }
+.sn-asof,.sn-status,.sn-sources p,.sn-dialog p { font-size: .875rem; color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
+.sn-asof { min-height: 2.8em; }
+.sn-card .chart-wrap { height: 240px; margin: 14px 0; }
+.sn-card canvas,.sn-dialog canvas { max-width: 100%; }
+.sn-empty { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: .875rem; margin: 0; text-align: center; }
+.sn-status { min-height: 3em; }
+.sn-summary input,.sn-dates input { padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--pill); background: var(--surface-2); color: var(--ink); font: inherit; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.sn-summary label { display: flex; gap: 12px; align-items: center; font-size: .875rem; margin-bottom: 12px; flex-wrap: wrap; }
+.sn-company button,.sn-summary button,.sn-dialog button { border: 0; border-radius: var(--pill); background: var(--tint); color: var(--accent-text); padding: 7px 12px; font: inherit; font-size: .875rem; cursor: pointer; font-weight: 450; }
+.sn-company button:disabled { cursor: default; opacity: .5; }
+.sn-scroll { overflow: auto; max-width: 100%; max-height: 390px; }
+.sn-scroll table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.sn-scroll td,.sn-scroll th { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--border); }
+.sn-scroll th { position: sticky; top: 0; background: var(--surface); font-weight: 500; }
+.sn-scroll td:first-child,.sn-scroll th:first-child { text-align: left; }
+.sn-scroll td small { display: block; color: var(--muted); font-size: .75rem; }
+.sn-sources,.sn-summary details { margin-top: 16px; font-size: .875rem; }
+.sn-sources summary,.sn-summary summary { cursor: pointer; }
+.sn-pages { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; font-size: .875rem; }
+.sn-dialog { width: min(1200px,calc(100vw - 40px)); max-width: calc(100vw - 40px); max-height: calc(100dvh - 40px); box-sizing: border-box; overflow: auto; border: 0; border-radius: 12px; padding: 22px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.sn-dialog::backdrop { background: var(--ink); opacity: .4; }
+.sn-zoom-chart { height: min(56vh,580px); min-height: 240px; }
+.sn-dates { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+.sn-dates label { display: grid; gap: 6px; font-size: .875rem; }
+.sn-company button:focus-visible,.sn-summary button:focus-visible,.sn-dialog button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media(max-width: 600px) { .sn-dialog { padding: 16px; } .sn-dates label { flex: 1 1 130px; } .sn-summary,.sn-card { padding: 14px; } }

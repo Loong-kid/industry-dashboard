@@ -634,10 +634,10 @@ async function renderIndustry(options = {}) {
   const valuationNode = async (mode, ids) => {
     try {
       if (!valuationSession) {
-        const [module, doc] = await Promise.all([import("./semicon-valuation.js"), loadDoc(valuationPath, valuationIndex)]);
+        const [module, doc] = await Promise.all([import(shippingValuation ? "./shipping-nav.js" : "./semicon-valuation.js"), loadDoc(valuationPath, valuationIndex)]);
         if (mySeq !== renderSeq) return null;
         if (!doc) throw new Error("주가·밸류에이션 목록을 불러오지 못했습니다.");
-        valuationSession = module.createSession(doc, {state, range: state.range, dataPath: valuationPath});
+        valuationSession = module.createSession(doc, {state, range: state.range, dataPath: valuationPath, ...(shippingValuation ? {colors: SERIES_COLORS[isDark() ? "dark" : "light"]} : {})});
         semiconValuationCleanup = () => valuationSession.destroy();
         collected.push({name: shippingValuation ? "상장 해운사 주가·밸류에이션" : offshoreValuation ? "해양 시추 기업 주가·밸류에이션" : ind.id === "commodities" ? specialtyValuation ? "광물 기업 주가·밸류에이션" : miningValuation ? "광산기업 주가·밸류에이션" : "구리 기업 주가·밸류에이션" : "반도체 주가·밸류에이션", fetched: doc.fetched, stale: staleDays(doc)});
         if (doc.updated > latestUpdate) latestUpdate = doc.updated;

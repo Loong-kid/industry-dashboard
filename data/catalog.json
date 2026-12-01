@@ -281,10 +281,10 @@
       "cadence": "KOBC·KCLA·StockQ·HARPEX 운임·용선 지수, TI VLCC 성약 TCE와 운임 선물 ETF는 매일 자동(원자료는 일간~주간, TI 무료 자료는 지연 가능). 클락슨 선형별 운임·ClarkSea는 신영 위클리 PDF 수동 추출(주 1회). 상장 해운사 주가·실적은 매일 08:30·18:40(KST) 확인합니다.",
       "tabs": [
         {"id":"market","name":"운임·시장 지표","description":"선종별 운임·용선 지수, VLCC 성약, 운임 선물 ETF를 봅니다."},
-        {"id":"tanker","name":"탱커","description":"프론트라인·DHT·Scorpio Tankers의 연결 실적과 주가를 비교합니다.","default_range":"3y"},
-        {"id":"container","name":"컨테이너선","description":"컨테이너 정기선을 주력으로 하는 상장사입니다.","default_range":"3y"},
-        {"id":"dry-bulk","name":"건화물선","description":"건화물선이 주력인 상장 해운사입니다.","default_range":"3y"},
-        {"id":"gas","name":"가스선","description":"LNG·LPG 운반선 상장사입니다. 기업별 운송 화물과 계약 구조가 다릅니다.","default_range":"3y"}
+        {"id":"tanker","name":"탱커","description":"프론트라인·DHT·Scorpio Tankers의 연결 실적과 주가를 비교합니다. 주가·P/NAV는 공개 평가액이 확인된 기간만 계산하며 최신 NAV 미확보 구간은 비웁니다.","default_range":"3y"},
+        {"id":"container","name":"컨테이너선","description":"컨테이너 정기선을 주력으로 하는 상장사입니다. 주가·P/NAV는 공개 평가액이 확인된 기간만 계산하며 최신 NAV 미확보 구간은 비웁니다.","default_range":"3y"},
+        {"id":"dry-bulk","name":"건화물선","description":"건화물선이 주력인 상장 해운사입니다. 주가·P/NAV는 공개 평가액이 확인된 기간만 계산하며 최신 NAV 미확보 구간은 비웁니다.","default_range":"3y"},
+        {"id":"gas","name":"가스선","description":"LNG·LPG 운반선 상장사입니다. 기업별 운송 화물과 계약 구조가 다릅니다. 주가·P/NAV는 공개 평가액이 확인된 기간만 계산하며 최신 NAV 미확보 구간은 비웁니다.","default_range":"3y"}
       ],
       "sections": [
         {
@@ -350,7 +350,7 @@
         },
         {
           "tab": "tanker",
-          "title": "탱커 · 주가·밸류에이션 비교",
+          "title": "탱커 · 주가·P/NAV 비교",
           "type": "valuation_summary",
           "valuation_companies": ["frontline","dht","scorpio"]
         },
@@ -366,7 +366,7 @@
         },
         {
           "tab": "container",
-          "title": "컨테이너선 · 주가·밸류에이션 비교",
+          "title": "컨테이너선 · 주가·P/NAV 비교",
           "type": "valuation_summary",
           "valuation_companies": ["hmm","maersk","hapag","matson"]
         },
@@ -383,7 +383,7 @@
         },
         {
           "tab": "dry-bulk",
-          "title": "건화물선 · 주가·밸류에이션 비교",
+          "title": "건화물선 · 주가·P/NAV 비교",
           "type": "valuation_summary",
           "valuation_companies": ["panocean","starbulk","genco"]
         },
@@ -399,7 +399,7 @@
         },
         {
           "tab": "gas",
-          "title": "가스선 · 주가·밸류에이션 비교",
+          "title": "가스선 · 주가·P/NAV 비교",
           "type": "valuation_summary",
           "valuation_companies": ["flexlng","bwlpg","dorian","kss"]
         },

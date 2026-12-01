@@ -26,6 +26,8 @@ jobs:
       - name: Collect stock prices and financial results
         if: steps.precheck.outcome == 'success'
         run: python -u scripts/fetch_shipping_companies.py
+      - name: Validate NAV calculation and chart gaps
+        run: node scripts/test_shipping_nav.cjs
       - name: Validate publication
         id: postcheck
         if: steps.precheck.outcome == 'success'

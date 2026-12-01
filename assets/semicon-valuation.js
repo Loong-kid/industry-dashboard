@@ -107,7 +107,7 @@ export function valuationChartData(doc,metric,rows,large=false,perBands=null){
   return {points,basis,bands,losses};
 }
 
-export function createSession(index,{state,range,dataPath='semicon/valuation'}){
+export function createSession(index,{state,range,dataPath='semicon/valuation',metrics=['price','per','pbr']}){
   if(cacheEpoch!==state.bust){dataCache.clear();cacheEpoch=state.bust;}
   if(!document.querySelector('[data-semicon-valuation-style]')){
     const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./semicon-valuation.css',import.meta.url).href;link.dataset.semiconValuationStyle='true';document.head.append(link);
@@ -177,7 +177,7 @@ export function createSession(index,{state,range,dataPath='semicon/valuation'}){
   function draw(panel,doc,only=null){
     const all=filter(doc);
     for(let k=0;k<panel.cards.length;k++){
-      const card=panel.cards[k],metric=['price','per','pbr'][k];if(only&&metric!==only)continue;
+      const card=panel.cards[k],metric=metrics[k];if(only&&metric!==only)continue;
       const wrap=card.querySelector('.chart-wrap'),previous=wrap.querySelector('canvas'),old=previous&&Chart.getChart(previous);
       if(old){destroy(old);panel.charts.delete(old);}wrap.replaceChildren();
       const metricRows=rowsForMetric(doc,metric,all);
@@ -286,7 +286,7 @@ export function createSession(index,{state,range,dataPath='semicon/valuation'}){
     if(c.status!=='listed'){root.innerHTML=`<p class="sv-note">${esc(c.name)} · ${esc(c.note)}</p>`;return root;}
     root.innerHTML=`<div class="sv-company-title">${esc(c.name)} · 주가와 밸류에이션</div><div class="grid financial-grid"></div>`;
     const cards=[];
-    for(const metric of ['price','per','pbr']){
+    for(const metric of metrics){
       const card=document.createElement('div');card.className='sv-card';card.dataset.svMetric=metric;
       const value=metric==='price'?c.price:c[metric],reason=c[metric==='per'?'eps_reason':'bps_reason'];
       card.innerHTML=`<div class="sv-head"><h3>${metric==='price'?'주가':metric.toUpperCase()+' 밴드'}</h3><span class="sv-caption">${esc(c.symbol)}</span></div><div class="sv-value"><span class="sv-number">${value==null?(metric==='price'?'—':'N/M'):fmt(value)}</span> <span class="sv-caption">${metric==='price'?esc(c.currency):value==null?'':'배'}</span></div><div class="sv-caption">${esc(c.price_date||'자료 없음')}${value==null&&reason?' · '+esc(reason):''}</div><div class="chart-wrap"><span class="sv-placeholder">화면에 들어오면 차트를 불러옵니다</span></div><div class="sv-caption sv-chart-caption"></div><div class="sv-actions"><a href="${esc(metric==='price'?c.price_source:c.financial_source||c.source_url)}" target="_blank" rel="noopener">출처 ↗</a><button class="sv-table-button">표 보기</button></div><details class="sv-details"><summary>계산 기준 자세히</summary><p class="sv-details-body">실적 TTM·기말 BPS 기준. 과거 밴드는 회계기간 기준 참고치이며 공시일 당시 투자 가능 정보를 재현하지 않습니다.</p></details><div class="sv-table-area" hidden></div>`;

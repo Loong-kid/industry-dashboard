@@ -2,9 +2,50 @@
 import unittest
 
 from fetch_shipping_companies import METRICS, OUT, REGISTRY, ROOT, load, period_axis, statements
+from shipping_nav import at_date, validate_marks
+from copy import deepcopy
 
 
 class ShippingCompaniesTest(unittest.TestCase):
+    def test_nav_manifest_and_published_summary(self):
+        registry = load(REGISTRY, [])
+        manifest = load(ROOT / 'manual/shipping-companies/nav.json', {})
+        index = load(OUT / 'valuation/shipping_valuation_index.json', {})
+        self.assertEqual(index['valuation_mode'], 'shipping_nav')
+        self.assertEqual(set(manifest), {c['id'] for c in registry})
+        self.assertEqual(sum(bool(c['observations']) for c in manifest.values()), 7)
+        for spec, summary in zip(registry, index['companies']):
+            doc = load(OUT / 'valuation' / (spec['id'] + '.json'), {})
+            marks = validate_marks(manifest[spec['id']]['observations'], spec, doc['checked'])
+            self.assertEqual(marks, doc['nav']['observations'])
+            self.assertEqual(summary['nav_latest'], doc['nav_latest'])
+            date, price = doc['prices'][-1]
+            mark, reason = at_date(marks, date, doc.get('splits', []))
+            self.assertEqual(doc['nav_latest']['reason'], reason)
+            if mark:
+                self.assertAlmostEqual(doc['nav_latest']['pnav'], price / mark['adjusted_value'], places=5)
+            else:
+                self.assertIsNone(doc['nav_latest']['pnav'])
+        self.assertFalse(manifest['bwlpg']['observations'], 'Product Services NAV is not whole-company NAV')
+
+    def test_nav_availability_expiry_split_and_invalid_source(self):
+        spec = dict(id='a', currency='USD')
+        raw = dict(date='2026-01-01', published='2026-01-05', value=20, currency='USD',
+                   scope='common_equity_market_nav', basis='charter adjusted', source='IR', source_url='https://example.com')
+        marks = validate_marks([raw], spec, '2026-01-05')
+        self.assertIsNone(at_date(marks, '2026-01-05')[0])
+        self.assertEqual(at_date(marks, '2026-01-06', [('2026-02-01', 2)])[0]['adjusted_value'], 10)
+        self.assertIsNotNone(at_date(marks, '2026-06-30')[0])
+        self.assertEqual(at_date(marks, '2026-07-01')[1], 'NAV 평가일 180일 경과')
+        for key, value in [('currency', 'KRW'), ('scope', 'book_equity'), ('published', '2027-01-01'),
+                           ('date', '2026-01-06'), ('value', float('nan')), ('value', True)]:
+            row = deepcopy(raw); row[key] = value
+            with self.assertRaises(ValueError):
+                validate_marks([row], spec, '2026-12-02')
+        for value in [0, -10]:
+            row = deepcopy(raw); row['value'] = value
+            self.assertEqual(at_date(validate_marks([row], spec, '2026-12-02'), '2026-01-06')[1], 'NAV 0 이하')
+
     def test_market_indicators_and_company_routes(self):
         catalog = load(ROOT / 'data/catalog.json', {})
         shipping = next(ind for ind in catalog['industries'] if ind['id'] == 'shipping')

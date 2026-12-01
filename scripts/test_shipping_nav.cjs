@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+(async()=>{
+ const source=fs.readFileSync('assets/shipping-nav.js','utf8').replace(/^import .*;\r?\n/,'');
+ const base=await import('data:text/javascript;base64,'+Buffer.from(fs.readFileSync('assets/semicon-valuation.js','utf8')).toString('base64'));
+ const {navAt,navChartRows,sampleNavRows}=await import('data:text/javascript;base64,'+Buffer.from('const sampleRows='+base.sampleRows.toString()+';\n'+source).toString('base64'));
+ const mark={date:'2026-01-01',published:'2026-01-05',available:'2026-01-06',value:20,currency:'USD',scope:'common_equity_market_nav'};
+ const doc={currency:'USD',nav:{max_age_days:180,observations:[mark]},splits:[['2026-02-01',2]],fundamentals:{bps:[['2026-01-01',100,'USD']]}};
+ assert.equal(navAt(doc,'2026-01-05').value,null);
+ assert.equal(navAt(doc,'2026-01-06').value,10);
+ assert.equal(navAt(doc,'2026-06-30').value,10);
+ assert.equal(navAt(doc,'2026-07-01').value,null);
+ assert.equal(navAt({...doc,nav:{observations:[]}},'2026-01-06').value,null,'BPS cannot supply NAV');
+ for(const value of [0,-10,NaN])assert.equal(navAt({...doc,nav:{observations:[{...mark,value}]}},'2026-01-06').value,null);
+ assert.equal(navAt({...doc,currency:'KRW'},'2026-01-06').value,null);
+ const rows=navChartRows(doc,[['2026-01-05',15],['2026-01-06',15],['2026-07-01',15]]);
+ assert.deepEqual(rows.map(r=>r.ratio),[null,1.5,null]);
+ const full=Array.from({length:3000},(_,i)=>({date:String(i).padStart(5,'0'),price:15,value:i===1337?null:10,reason:i===1337?'missing':'',mark:{available:'00000'}}));
+ assert.deepEqual(sampleNavRows(full).filter(r=>['01336','01337','01338'].includes(r.date)).map(r=>r.date),['01336','01337','01338']);
+ const app=fs.readFileSync('assets/app.js','utf8');assert(app.includes('shippingValuation ? "./shipping-nav.js" : "./semicon-valuation.js"'));
+ assert(source.includes("metrics:['price']"));
+ const shipping=JSON.parse(fs.readFileSync('data/catalog.json','utf8')).industries.find(c=>c.id==='shipping');
+ assert.equal(shipping.sections.filter(s=>s.type==='valuation_summary'&&s.title.includes('P/NAV')).length,4);
+ console.log('PASS: shipping NAV publication lag, expiry, split basis, no BPS fallback, no sampled gap bridging, shipping-only routing');
+})().catch(error=>{console.error(error.message);process.exitCode=1;});

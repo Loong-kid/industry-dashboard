@@ -5,6 +5,7 @@ import datetime as dt
 from company_period_views import add_period_views
 from fetch_semicon_valuation import ROOT, TYPES, collect, load, save
 from semicon_valuation_sources import finite, yahoo_fundamentals
+from shipping_nav import METHOD, publish as publish_nav
 
 REGISTRY = ROOT / 'manual/shipping-companies/companies.json'
 OUT = ROOT / 'data/shipping'
@@ -12,14 +13,7 @@ CACHE = ROOT / '.cache/shipping-companies'
 METRICS = {'revenue': ('TotalRevenue', '매출'), 'profit': ('OperatingIncome', '영업손익')}
 PERIODS = {'quarterly': '3M', 'annual': '12M'}
 FINANCIAL_TYPES = TYPES + ',' + ','.join(period + tag for period in PERIODS for tag, _ in METRICS.values())
-METHODOLOGY = (
-    '상장 주식의 분할 반영 종가를 사용하며 배당 재투자는 포함하지 않습니다. '
-    'PER은 실적 TTM 희석 EPS, PBR은 공시 기반 기말 BPS로 계산합니다. '
-    '실적과 거래 통화가 다르면 해당 가격일 이전의 환율을 반영합니다. '
-    'EPS·BPS가 0 이하이거나 이력이 부족하면 배수를 표시하지 않습니다. '
-    '밴드는 2022년 이후 양의 유효 배수 중앙값의 0.5·0.75·1·1.25·1.5배입니다. '
-    '회계기간 기준의 참고치이며 당시 공시 일정을 재현하는 백테스트가 아닙니다.'
-)
+METHODOLOGY = METHOD
 
 
 def statements(payload, symbol, asof, currency):
@@ -117,6 +111,7 @@ def run():
             if not fetched:
                 raise ValueError(f"{spec['symbol']} has no verified financial snapshot")
             save(path, issuer_metric(spec, financials, metric, fetched, old))
+    publish_nav()
     return summaries
 
 

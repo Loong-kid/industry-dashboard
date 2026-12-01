@@ -24,7 +24,7 @@ const valuationModule = {createSession(doc, options) {
     company(id) { valuations.push(['company', id]); return new Element(); }, destroy() {}};
 }};
 const renderCode = source.slice(source.indexOf('let renderSeq = 0;'), source.indexOf('\nfunction renderFootStatus'))
-  .replace('import("./semicon-valuation.js")', 'Promise.resolve(valuationModule)');
+  .replace('import(shippingValuation ? "./shipping-nav.js" : "./semicon-valuation.js")', 'Promise.resolve(valuationModule)');
 const routeCode = source.slice(source.indexOf('function route()'), source.indexOf('\nfunction setRange'));
 const api = new Function('state', 'document', 'window', 'location', 'loadDoc', 'docError', 'renderCard', 'staleDays',
   'renderFootStatus', 'setRange', 'renderMineralSupply', 'renderKoreaMineralTrade', 'renderCopperMines', 'dismissFinancialMemo', 'renderMiningCompanies', 'valuationModule', renderCode + '\n' + routeCode + '\nreturn {route, renderIndustry};')(
