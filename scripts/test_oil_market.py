@@ -2,7 +2,7 @@ import datetime as dt
 import json
 import unittest
 
-from fetch_oil_market import NY, OUT, ROOT, crack_spreads, dubai_rows, futures_rows, price_spread, weekly_change
+from fetch_oil_market import NY, OUT, ROOT, crack_card_metadata, crack_spreads, dubai_rows, futures_rows, price_spread, weekly_change
 
 from oil_future_contracts import candidates, matching_contract
 
@@ -98,6 +98,9 @@ class OilMarketTests(unittest.TestCase):
         self.assertEqual(dict(docs['wti_futures']['series']['CL=F'])['2020-04-20'], -37.63)
         self.assertEqual(docs['gulf_gasoline']['unit'], 'USD/배럴')
         self.assertEqual(docs['gulf_321_crack']['unit'], 'USD/배럴')
+        for key in ('gulf_321_crack', 'gulf_gasoline_crack', 'gulf_diesel_crack', 'gulf_jet_crack'):
+            for field, expected in crack_card_metadata(key).items():
+                self.assertEqual(docs[key][field], expected, (key, field))
 
         chain = json.loads((OUT / 'futures_contracts.json').read_text(encoding='utf-8'))
         self.assertEqual(set(chain['groups']), {'CL', 'BZ'})

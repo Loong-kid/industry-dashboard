@@ -178,6 +178,67 @@ def crack_spreads(wti, gasoline, diesel, jet):
     }
 
 
+CRACK_GUIDE = 'https://www.eia.gov/todayinenergy/detail.php?id=1630'
+CRACK_SEASONALITY = 'https://www.eia.gov/finance/markets/products/prices.php'
+CRACK_INFO = {
+    'gulf_321_crack': (
+        '미국 걸프 연안 3:2:1 크랙', ('gulf_gasoline', 'gulf_diesel'),
+        '원유 3배럴에서 휘발유 2배럴과 경유 1배럴을 생산한다고 가정한 정제마진 지표입니다.',
+        (
+            ('계산식', '(휘발유 2배럴 값 + 경유 1배럴 값 − WTI 3배럴 값) ÷ 3'),
+            ('계산 예시', 'WTI $80, 휘발유 $100, 경유 $130이면 제품 가치 $330에서 원유 비용 $240을 빼고 3으로 나눠 원유 1배럴당 $30입니다.'),
+            ('읽는 법', '휘발유 크랙에 ⅔, 경유 크랙에 ⅓을 적용한 가중평균입니다. 휘발유 쪽 움직임이 더 크게 반영됩니다.'),
+        ),
+        CRACK_GUIDE,
+    ),
+    'gulf_gasoline_crack': (
+        '휘발유 크랙', ('gulf_gasoline',),
+        '미국 걸프 연안 일반 휘발유 가격이 WTI보다 얼마나 높은지 보여줍니다.',
+        (
+            ('계산식', '미국 걸프 연안 일반 휘발유 1배럴 값 − WTI 1배럴 값'),
+            ('읽는 법', '미국 여름 운전철에는 휘발유 수요가 늘어나는 경향이 있습니다. 재고 감소나 정유 설비 차질로 공급이 빠듯해질 때도 크랙이 확대될 수 있습니다.'),
+            ('비교할 지표', '휘발유 현물 가격과 미국 휘발유 재고를 함께 보면 휘발유 시장의 변화를 파악하기 쉽습니다.'),
+        ),
+        CRACK_SEASONALITY,
+    ),
+    'gulf_diesel_crack': (
+        '초저유황 경유 크랙', ('gulf_diesel',),
+        '미국 걸프 연안 초저유황 경유 가격이 WTI보다 얼마나 높은지 보여줍니다.',
+        (
+            ('계산식', '미국 걸프 연안 초저유황 경유 1배럴 값 − WTI 1배럴 값'),
+            ('읽는 법', '트럭·철도 화물 운송과 농업에 쓰이는 경유의 수급을 봅니다. 난방유가 속한 증류유 시장은 가을 수확과 겨울 난방 수요의 영향도 받습니다.'),
+            ('비교할 지표', '미국 증류유 재고와 정제 가동률을 함께 보면 공급 여건을 살펴볼 수 있습니다. 증류유 재고는 경유와 난방유 등을 포함합니다.'),
+        ),
+        'https://www.eia.gov/todayinEnergy/detail.php?id=68164',
+    ),
+    'gulf_jet_crack': (
+        '항공유 크랙', ('gulf_jet',),
+        '미국 걸프 연안 등유형 항공유 가격이 WTI보다 얼마나 높은지 보여줍니다.',
+        (
+            ('계산식', '미국 걸프 연안 등유형 항공유 1배럴 값 − WTI 1배럴 값'),
+            ('읽는 법', '항공 운항에 따른 연료 수요와 항공유 공급 여건이 반영됩니다. 항공유와 경유는 모두 중간유분 계열이라 정유사의 제품 생산 비중 변화도 중요합니다.'),
+            ('비교할 지표', '같은 날 항공유 크랙에서 경유 크랙을 빼면 공통 원유 가격이 상쇄되어 항공유와 경유의 가격 차이를 볼 수 있습니다.'),
+        ),
+        'https://www.eia.gov/todayinenergy/detail.php?id=68424',
+    ),
+}
+
+
+def crack_card_metadata(key):
+    _, products, description, explanations, methodology = CRACK_INFO[key]
+    basis = [
+        *explanations,
+        ('공통 기준', 'EIA의 같은 관측일 현물만 사용합니다. 제품의 갤런당 가격에 42를 곱해 배럴당 가격으로 바꿉니다.'),
+        ('해석 범위', '크랙 확대에는 제품 가격 상승이나 원유 가격 하락이 반영됩니다. 회사별 실제 마진은 원유 조달가, 제품 수율, 가동비, 운송비 등에 따라 달라집니다.'),
+        *((SOURCE[k][3], eia_url(k)) for k in ('wti_spot', *products)),
+    ]
+    return {
+        'description': description,
+        'basis_details': [dict(label=label, value=value) for label, value in basis],
+        'methodology_url': methodology,
+    }
+
+
 def weekly_change(rows):
     return [[day,round(value-prev_value,3)]
             for (prev_day,prev_value),(day,value) in zip(rows,rows[1:])
@@ -252,26 +313,16 @@ def collect():
     wti = next(iter(docs['wti_spot']['series'].values()))
     leg_keys = ('gulf_gasoline', 'gulf_diesel', 'gulf_jet')
     legs = [next(iter(docs[key]['series'].values())) for key in leg_keys]
-    crack_info = {
-        'gulf_321_crack': ('미국 걸프 연안 3:2:1 크랙', ('gulf_gasoline', 'gulf_diesel'),
-                          '(휘발유 2배럴 + 경유 1배럴) ÷ 3 − WTI 1배럴'),
-        'gulf_gasoline_crack': ('휘발유 크랙', ('gulf_gasoline',), '미국 걸프 연안 휘발유 − WTI'),
-        'gulf_diesel_crack': ('초저유황 경유 크랙', ('gulf_diesel',), '미국 걸프 연안 초저유황 경유 − WTI'),
-        'gulf_jet_crack': ('항공유 크랙', ('gulf_jet',), '미국 걸프 연안 항공유 − WTI'),
-    }
     derived_inputs = {'commercial_change': ('commercial_crude',), 'brent_wti_spread': ('wti_spot', 'brent_spot')}
-    crack_url = 'https://www.eia.gov/todayinenergy/detail.php?id=1630'
     for key, rows in crack_spreads(wti, *legs).items():
-        name, products, calculation = crack_info[key]
-        input_keys = ('wti_spot', *products)
-        derived_inputs[key] = input_keys
+        name, products, *_ = CRACK_INFO[key]
+        metadata = crack_card_metadata(key)
+        derived_inputs[key] = ('wti_spot', *products)
         docs[key] = safe_update(key, lambda: card(
-            key, name, PRICE_UNIT, {name: rows}, 'daily', 'EIA · 현물 가격으로 계산', crack_url, asof,
-            '같은 거래일의 제품과 WTI 현물 가격으로 계산한 정제마진 지표입니다. 가동비·운송비 등은 차감 전입니다.',
-            frequency_label='일별 · 공통 관측일', zero_baseline=True,
-            basis_details=[dict(label='계산식', value=calculation)] +
-                          [dict(label=SOURCE[k][3], value=eia_url(k)) for k in input_keys],
+            key, name, PRICE_UNIT, {name: rows}, 'daily', 'EIA · 현물 가격으로 계산', CRACK_GUIDE, asof,
+            metadata['description'], frequency_label='일별 · 공통 관측일', zero_baseline=True,
         ), asof, 14)
+        docs[key].update(metadata)
     brent = next(iter(docs['brent_spot']['series'].values()))
     changes = weekly_change(stocks)
     docs['commercial_change'] = safe_update('commercial_change',lambda:card(

@@ -30447,7 +30447,7 @@
  "updated": "2026-11-24",
  "fetched": "2026-12-02",
  "compact_ticks": true,
- "description": "같은 거래일의 제품과 WTI 현물 가격으로 계산한 정제마진 지표입니다. 가동비·운송비 등은 차감 전입니다.",
+ "description": "미국 걸프 연안 등유형 항공유 가격이 WTI보다 얼마나 높은지 보여줍니다.",
  "collection_status": {
   "ok": true,
   "checked": "2026-12-02",
@@ -30458,7 +30458,23 @@
  "basis_details": [
   {
    "label": "계산식",
-   "value": "미국 걸프 연안 항공유 − WTI"
+   "value": "미국 걸프 연안 등유형 항공유 1배럴 값 − WTI 1배럴 값"
+  },
+  {
+   "label": "읽는 법",
+   "value": "항공 운항에 따른 연료 수요와 항공유 공급 여건이 반영됩니다. 항공유와 경유는 모두 중간유분 계열이라 정유사의 제품 생산 비중 변화도 중요합니다."
+  },
+  {
+   "label": "비교할 지표",
+   "value": "같은 날 항공유 크랙에서 경유 크랙을 빼면 공통 원유 가격이 상쇄되어 항공유와 경유의 가격 차이를 볼 수 있습니다."
+  },
+  {
+   "label": "공통 기준",
+   "value": "EIA의 같은 관측일 현물만 사용합니다. 제품의 갤런당 가격에 42를 곱해 배럴당 가격으로 바꿉니다."
+  },
+  {
+   "label": "해석 범위",
+   "value": "크랙 확대에는 제품 가격 상승이나 원유 가격 하락이 반영됩니다. 회사별 실제 마진은 원유 조달가, 제품 수율, 가동비, 운송비 등에 따라 달라집니다."
   },
   {
    "label": "WTI 현물 · 쿠싱",
@@ -30468,5 +30484,6 @@
    "label": "항공유 현물 · 미국 걸프 연안",
    "value": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EER_EPJK_PF4_RGC_DPG&f=D"
   }
- ]
+ ],
+ "methodology_url": "https://www.eia.gov/todayinenergy/detail.php?id=68424"
 }

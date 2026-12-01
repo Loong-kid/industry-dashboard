@@ -20091,7 +20091,7 @@
  "updated": "2026-11-24",
  "fetched": "2026-12-02",
  "compact_ticks": true,
- "description": "같은 거래일의 제품과 WTI 현물 가격으로 계산한 정제마진 지표입니다. 가동비·운송비 등은 차감 전입니다.",
+ "description": "원유 3배럴에서 휘발유 2배럴과 경유 1배럴을 생산한다고 가정한 정제마진 지표입니다.",
  "collection_status": {
   "ok": true,
   "checked": "2026-12-02",
@@ -20102,7 +20102,23 @@
  "basis_details": [
   {
    "label": "계산식",
-   "value": "(휘발유 2배럴 + 경유 1배럴) ÷ 3 − WTI 1배럴"
+   "value": "(휘발유 2배럴 값 + 경유 1배럴 값 − WTI 3배럴 값) ÷ 3"
+  },
+  {
+   "label": "계산 예시",
+   "value": "WTI $80, 휘발유 $100, 경유 $130이면 제품 가치 $330에서 원유 비용 $240을 빼고 3으로 나눠 원유 1배럴당 $30입니다."
+  },
+  {
+   "label": "읽는 법",
+   "value": "휘발유 크랙에 ⅔, 경유 크랙에 ⅓을 적용한 가중평균입니다. 휘발유 쪽 움직임이 더 크게 반영됩니다."
+  },
+  {
+   "label": "공통 기준",
+   "value": "EIA의 같은 관측일 현물만 사용합니다. 제품의 갤런당 가격에 42를 곱해 배럴당 가격으로 바꿉니다."
+  },
+  {
+   "label": "해석 범위",
+   "value": "크랙 확대에는 제품 가격 상승이나 원유 가격 하락이 반영됩니다. 회사별 실제 마진은 원유 조달가, 제품 수율, 가동비, 운송비 등에 따라 달라집니다."
   },
   {
    "label": "WTI 현물 · 쿠싱",
@@ -20116,5 +20132,6 @@
    "label": "초저유황 경유 현물 · 미국 걸프 연안",
    "value": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EER_EPD2DXL0_PF4_RGC_DPG&f=D"
   }
- ]
+ ],
+ "methodology_url": "https://www.eia.gov/todayinenergy/detail.php?id=1630"
 }

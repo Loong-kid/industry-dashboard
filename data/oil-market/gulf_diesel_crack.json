@@ -20243,7 +20243,7 @@
  "updated": "2026-11-24",
  "fetched": "2026-12-02",
  "compact_ticks": true,
- "description": "같은 거래일의 제품과 WTI 현물 가격으로 계산한 정제마진 지표입니다. 가동비·운송비 등은 차감 전입니다.",
+ "description": "미국 걸프 연안 초저유황 경유 가격이 WTI보다 얼마나 높은지 보여줍니다.",
  "collection_status": {
   "ok": true,
   "checked": "2026-12-02",
@@ -20254,7 +20254,23 @@
  "basis_details": [
   {
    "label": "계산식",
-   "value": "미국 걸프 연안 초저유황 경유 − WTI"
+   "value": "미국 걸프 연안 초저유황 경유 1배럴 값 − WTI 1배럴 값"
+  },
+  {
+   "label": "읽는 법",
+   "value": "트럭·철도 화물 운송과 농업에 쓰이는 경유의 수급을 봅니다. 난방유가 속한 증류유 시장은 가을 수확과 겨울 난방 수요의 영향도 받습니다."
+  },
+  {
+   "label": "비교할 지표",
+   "value": "미국 증류유 재고와 정제 가동률을 함께 보면 공급 여건을 살펴볼 수 있습니다. 증류유 재고는 경유와 난방유 등을 포함합니다."
+  },
+  {
+   "label": "공통 기준",
+   "value": "EIA의 같은 관측일 현물만 사용합니다. 제품의 갤런당 가격에 42를 곱해 배럴당 가격으로 바꿉니다."
+  },
+  {
+   "label": "해석 범위",
+   "value": "크랙 확대에는 제품 가격 상승이나 원유 가격 하락이 반영됩니다. 회사별 실제 마진은 원유 조달가, 제품 수율, 가동비, 운송비 등에 따라 달라집니다."
   },
   {
    "label": "WTI 현물 · 쿠싱",
@@ -20264,5 +20280,6 @@
    "label": "초저유황 경유 현물 · 미국 걸프 연안",
    "value": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EER_EPD2DXL0_PF4_RGC_DPG&f=D"
   }
- ]
+ ],
+ "methodology_url": "https://www.eia.gov/todayinEnergy/detail.php?id=68164"
 }
