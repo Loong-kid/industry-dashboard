@@ -28,6 +28,24 @@ const fs=require('node:fs');
   }
   const catalog=JSON.parse(fs.readFileSync('data/catalog.json','utf8'));
   const industry=catalog.industries.find(i=>i.id==='momentum');assert(industry);assert.deepEqual(industry.tabs.map(t=>t.id),['us','kr']);
+  const breadthCode=fs.readFileSync('assets/momentum-breadth.js','utf8');
+  const {breadthWindow}=await import('data:text/javascript;base64,'+Buffer.from(breadthCode).toString('base64'));
+  const days=[
+    ['2026-01-05',100,60,35,5,100],
+    ['2026-01-06',101,30,60,10,100],
+    ['2026-01-07',102,null,null,null,null],
+    ['2026-01-08',103,50,49,1,100],
+  ];
+  assert.deepEqual(breadthWindow(days).cumulative,[25,-5,null,1]);
+  assert.deepEqual(breadthWindow(days,{from:'2026-01-06',to:'2026-01-07'}).cumulative,[-30,null]);
+  assert.deepEqual(industry.sections.filter(section=>section.table_kind==='momentum_breadth').map(section=>section.tab),['us']);
+  const publishedBreadth=JSON.parse(fs.readFileSync('data/momentum/breadth_us.json','utf8'));
+  for(const {history} of [publishedBreadth.sp500,publishedBreadth.nasdaq]){
+    assert(history.length>60);
+    assert(history.every(([date,close,up,down,flat,size],i)=>
+      (i===0||date>history[i-1][0])&&date<=publishedBreadth.market_date&&close>0&&
+      (up===null?[down,flat,size].every(value=>value===null):[up,down,flat,size].every(value=>Number.isInteger(value)&&value>=0)&&up+down+flat<=size)));
+  }
   const app=fs.readFileSync('assets/app.js','utf8');assert(app.includes('ids: ["momentum", "commodities", "macro", "ppi"]'));
   const state={catalog,industry:null,subtab:null},location={hash:''};
   const document={querySelectorAll:()=>[],getElementById:()=>({querySelector:()=>null})};

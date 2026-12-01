@@ -10,6 +10,7 @@ from unittest.mock import Mock, patch
 import requests
 
 from fetch_momentum import ROOT, OUT, REGISTRY, fetch_snapshot, naver_price_rows, validate_universe
+from fetch_momentum_breadth import count_moves, parse_nasdaq
 from momentum_model import WINDOWS, build_market, equal_weight_history, metrics, weekly_advancers
 
 
@@ -192,6 +193,29 @@ class MomentumTests(unittest.TestCase):
         source=(ROOT/'.github/workflows/publish-data.yml').read_text(encoding='utf-8')
         self.assertIn('update-momentum',source)
         self.assertIn('update-momentum',(ROOT/'scripts/actions_digest.py').read_text(encoding='utf-8'))
+
+
+class MarketBreadthTests(unittest.TestCase):
+    def test_only_consecutive_closes_count_towards_coverage(self):
+        last, today = '2026-11-27', '2026-11-30'
+        prices = [{last: 10, today: 11}] * 96 + [
+            {last: 10, today: 9},
+            {last: 10, today: 10},
+            {'2026-11-25': 10, today: 11},
+            {last: 10},
+        ]
+        self.assertEqual(count_moves(prices, last, today, 100), [96, 1, 1, 100])
+        self.assertIsNone(count_moves(prices[1:], last, today, 100))
+
+    def test_nasdaq_unpublished_counts_remain_missing(self):
+        text = ('Date,Composite,Advances,Declines,Unchanged\n'
+                '11/25/2026 0:00:00,24000.50,2000.00,1900.00,100.00\n'
+                '11/27/2026 0:00:00,24100.50,,,\n'
+                '11/30/2026 0:00:00,24300.50,2100.00,1800.00,100.00\n')
+        self.assertEqual(parse_nasdaq(text, 2026, '2026-11-27'), {
+            '2026-11-25': [24000.50, 2000, 1900, 100, 4000],
+            '2026-11-27': [24100.50, None, None, None, None],
+        })
 
 
 if __name__=='__main__':

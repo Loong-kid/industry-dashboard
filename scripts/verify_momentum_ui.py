@@ -35,8 +35,20 @@ def verify(base):
                     assert page.locator('#range-picker').is_visible()
                     assert not page.locator('#content .is-error').count()
                     assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
-                    assert page.evaluate('Object.keys(Chart.instances).length')==2
-                    palette=page.evaluate('Object.values(Chart.instances).find(c=>c.config.type==="line").data.datasets.map(d=>d.borderColor)')
+                    assert page.evaluate('Object.keys(Chart.instances).length')==(4 if market=='us' else 2)
+                    breadth=page.get_by_role('region',name='미국 시장 등락주선')
+                    if market=='us':
+                        expect(breadth.get_by_role('img')).to_have_count(2)
+                        for canvas in breadth.locator('canvas').all():
+                            series=canvas.evaluate('(canvas)=>Chart.getChart(canvas).data.datasets.map(d=>d.yAxisID)')
+                            assert series==['index','breadth']
+                        if width==390:
+                            cards=breadth.locator('.mm-breadth-card')
+                            assert cards.nth(1).bounding_box()['y']>cards.nth(0).bounding_box()['y']
+                        breadth.screenshot(path=str(out/f'{market}-breadth-{width}-{theme}.png'))
+                    else:
+                        expect(breadth).to_have_count(0)
+                    palette=root.locator('.mm-chart canvas').first.evaluate('(canvas)=>Chart.getChart(canvas).data.datasets.map(d=>d.borderColor)')
                     assert all(isinstance(color,str) and color for color in palette)
                     assert len(set(palette))==len(palette)
                     page.screenshot(path=str(out/f'{market}-{width}-{theme}.png'))
@@ -108,7 +120,7 @@ def verify(base):
                     expect(rows.locator('input:checked')).to_have_count(5)
                     assert '최대 5개 산업' in root.locator('[role="status"]').inner_text()
                     assert '비교 5/5' in root.locator('.mm-resultbar').inner_text()
-                    assert page.evaluate('Object.keys(Chart.instances).length')==2
+                    assert page.evaluate('Object.keys(Chart.instances).length')==(4 if market=='us' else 2)
                     main=root.locator('.mm-chart').first
                     expect(main.locator('canvas')).to_have_count(1)
                     values=main.locator('canvas').evaluate('(canvas)=>Chart.getChart(canvas).data.datasets.map(s=>s.data[0])')
@@ -119,6 +131,11 @@ def verify(base):
                     page.wait_for_function('state.range==="3y" && !document.querySelector(".page-loading")')
                     expect(rows.locator('input:checked')).to_have_count(5)
                     assert root.get_by_role('button',name='시장 대비',exact=True).get_attribute('aria-pressed')=='true'
+                    if market=='us':
+                        page.locator('#range-picker [data-range="3m"]').click()
+                        page.wait_for_function('state.range==="3m" && !document.querySelector(".page-loading")')
+                        for canvas in breadth.locator('canvas').all():
+                            assert 30<canvas.evaluate('(canvas)=>Chart.getChart(canvas).data.labels.length')<75
                     for quad in root.locator('.mm-quadrants button').all():
                         if int(quad.inner_text().split()[-1])>0:
                             quad.click()

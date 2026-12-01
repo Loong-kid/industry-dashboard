@@ -28,6 +28,11 @@ jobs:
       - name: Collect completed daily closes and build momentum
         if: steps.precheck.outcome == 'success'
         run: python -u scripts/fetch_momentum.py
+      - name: Collect US market breadth
+        if: steps.precheck.outcome == 'success'
+        timeout-minutes: 5
+        continue-on-error: true
+        run: python -u scripts/fetch_momentum_breadth.py
       - name: Validate publication
         id: postcheck
         if: steps.precheck.outcome == 'success'
@@ -38,7 +43,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/momentum/state.json data/momentum/momentum_us.json data/momentum/momentum_kr.json
+          git add data/momentum/state.json data/momentum/momentum_us.json data/momentum/momentum_kr.json data/momentum/breadth_us.json
           git diff --cached --quiet || git commit -m "chore: refresh industry price momentum"
           for attempt in 1 2 3; do
             git pull --rebase origin "$GITHUB_REF_NAME"
