@@ -68,17 +68,18 @@ def issuer_metric(spec, financials, metric, fetched, old):
         series[period] = {title: period_axis(points, step)}
 
     source_url = f"https://finance.yahoo.com/quote/{spec['symbol']}/financials/"
+    chart_title = title + ' (표준화)' if metric == 'profit' else title
     doc = {
-        'id': f"company_{spec['id']}_{metric}", 'name': f"{spec['name']} · {title}",
+        'id': f"company_{spec['id']}_{metric}", 'name': f"{spec['name']} · {chart_title}",
         'unit': unit, 'frequency': 'quarterly', 'frequency_label': '분기 · 전사 실적',
         'updated': series['quarterly'][title][-1][0], 'fetched': fetched,
         'stale_days': 7, 'company_kpi': True, 'span_gaps': False, 'zero_baseline': True,
-        'source': 'Yahoo Finance · 보고 재무제표 항목', 'source_url': source_url,
+        'source': 'Yahoo Finance · 표준화 재무 항목', 'source_url': source_url,
         'methodology_url': spec['source_url'],
         'description': f"{spec['note']} {title}은 전사 실적이며 공시 통화 {currency} 기준입니다.",
         'series': series['quarterly'],
         'basis_details': [
-            {'label': '수치 기준', 'value': f'Yahoo Finance의 {tag} 보고값입니다. 분기·연간 공급 이력과 기업 원문 분류에 따라 차이가 날 수 있습니다.'},
+            {'label': '수치 기준', 'value': f'Yahoo Finance의 {tag} 표준화 항목입니다. 자산 처분손익 등 일부 항목의 분류가 기업 원문과 다를 수 있습니다.'},
             {'label': '공표 범위', 'value': '공급처에서 확인한 분기와 연간 실적을 사용합니다. 관측 사이의 누락 기간은 빈칸을 표시합니다.'},
         ],
     }

@@ -31,7 +31,7 @@ AREAS = {
     '데이터센터·IT': ['update-data', 'update-neocloud', 'update-us-datacenter', 'update-gnc-energy', 'update-telecom', 'update-quantum'],
     '소비·콘텐츠': ['update-cosmetics', 'update-entertainment', 'update-hybe-labels', 'update-games', 'update-movies',
                'update-vrar'],
-    '산업재': ['update-shipbuilding-equipment', 'update-shipbuilding-prices', 'update-drone'],
+    '산업재': ['update-shipbuilding-equipment', 'update-shipbuilding-prices', 'update-shipping-companies', 'update-drone'],
     '거시': ['update-bitcoin', 'update-momentum', 'update-ppi', 'update-us-treasury', 'update-national-budget'],
     '배포·시험': ['publish-updated-data', 'pages-build-deployment', 'ci-tests', 'actions-digest'],
 }

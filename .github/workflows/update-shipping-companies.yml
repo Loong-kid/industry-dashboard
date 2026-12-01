@@ -1,0 +1,48 @@
+name: update-shipping-companies
+on:
+  schedule:
+    - cron: '30 23 * * *' # KST 08:30, after the US close
+    - cron: '40 9 * * *' # KST 18:40, after the Korean close
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  shipping-companies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests tzdata
+      - name: Validate shipping company routes and histories
+        id: precheck
+        continue-on-error: true
+        run: python -m unittest discover -s scripts -p test_shipping_companies.py -v
+      - name: Collect stock prices and financial results
+        if: steps.precheck.outcome == 'success'
+        run: python -u scripts/fetch_shipping_companies.py
+      - name: Validate publication
+        id: postcheck
+        if: steps.precheck.outcome == 'success'
+        continue-on-error: true
+        run: python -m unittest discover -s scripts -p test_shipping_companies.py -v
+      - name: Commit shipping company data
+        if: steps.precheck.outcome == 'success' && steps.postcheck.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -- data/shipping/valuation data/shipping/company_*.json
+          git diff --cached --quiet || git commit -m "chore: refresh listed shipping companies"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            if git push origin HEAD:"$GITHUB_REF_NAME"; then exit 0; fi
+          done
+          exit 1
+      - name: Report validation failure
+        if: steps.precheck.outcome == 'failure' || steps.postcheck.outcome == 'failure'
+        run: exit 1
