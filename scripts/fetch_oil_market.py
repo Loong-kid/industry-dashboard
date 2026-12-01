@@ -1,4 +1,4 @@
-"""Public EIA petroleum series and NYMEX continuous front-month daily closes."""
+"""EIA and KREI petroleum series with NYMEX continuous front-month daily closes."""
 from concurrent.futures import ThreadPoolExecutor
 import datetime as dt
 import math
@@ -16,6 +16,10 @@ OUT = ROOT / 'data/oil-market'
 EIA = 'https://www.eia.gov/dnav/pet'
 EIA_REPORT = 'https://www.eia.gov/petroleum/supply/weekly/'
 EIA_SPOT = 'https://www.eia.gov/petroleum/prices/'
+KREI_DUBAI_PAGE = 'https://www.krei.re.kr/grain/page/342'
+KREI_DUBAI_DATA = 'https://www.krei.re.kr/grain/grain/oilAjax.do'
+# Older KREI observations frequently disagree with Opinet on the trading date.
+DUBAI_HISTORY_START = '2013-01-01'
 NY = ZoneInfo('America/New_York')
 KST = ZoneInfo('Asia/Seoul')
 PRICE_UNIT = 'USD/배럴'
@@ -107,6 +111,37 @@ def futures_rows(payload, ticker, now):
     return [[day,dates[day]] for day in sorted(dates)]
 
 
+def dubai_rows(payload, asof):
+    prices = {}
+    for item in payload['list']:
+        price = item['dubai']
+        if not finite_number(price) or price == 0:
+            continue
+        day = dt.datetime.strptime(item['date'], '%Y%m%d').date().isoformat()
+        if not DUBAI_HISTORY_START <= day <= asof:
+            continue
+        if day in prices and prices[day] != price:
+            raise ValueError(f'Conflicting KREI Dubai prices for {day}')
+        prices[day] = price
+    return [[day, price] for day, price in sorted(prices.items())]
+
+
+def get_dubai_card(asof):
+    response = requests.get(KREI_DUBAI_DATA, params={'type': 'grid'}, timeout=22)
+    response.raise_for_status()
+    rows = dubai_rows(response.json(), asof)
+    if len(rows) < 2500 or rows[0][0] > '2013-01-07':
+        raise ValueError('KREI Dubai history is incomplete')
+    name = '두바이유 현물'
+    return card(
+        'dubai_spot', name, PRICE_UNIT, {name: rows}, 'daily',
+        '한국석유공사 · 한국농촌경제연구원', KREI_DUBAI_PAGE, asof,
+        '싱가포르에서 거래된 두바이유의 현물 가격 추정치입니다. '
+        '한국농촌경제연구원이 공개한 한국석유공사 자료 중 2013년 이후 거래일을 표시합니다.',
+        frequency_label='일별 · 현물',
+    )
+
+
 def get_eia(key, asof):
     code, freq, unit, *_ = SOURCE[key]
     url = f'{EIA}/hist_xls/{code}{freq}.xls'
@@ -182,6 +217,7 @@ def collect():
     with ThreadPoolExecutor(max_workers=6) as pool:
         jobs = {key:pool.submit(get_eia,key,asof) for key in SOURCE}
         futures = {key:pool.submit(get_futures,ticker,now) for key,(ticker,_) in FUTURES.items()}
+        dubai = pool.submit(get_dubai_card, asof)
         for key in SOURCE:
             if key in ('crude_imports','crude_exports'):
                 continue
@@ -197,6 +233,7 @@ def collect():
                 f'Yahoo Finance · {ticker}',f'https://finance.yahoo.com/quote/{quote(ticker,safe="")}/history/',asof,
                 'Yahoo Finance 일봉 종가를 사용합니다. 만기에 따라 표시 월물이 바뀌는 근월물 연속 시세입니다.',
                 frequency_label='일별 · 근월물 연속 종가'),asof,10)
+        docs['dubai_spot'] = safe_update('dubai_spot', dubai.result, asof, 10)
     stocks = next(iter(docs['commercial_crude']['series'].values()))
     wti = next(iter(docs['wti_spot']['series'].values()))
     brent = next(iter(docs['brent_spot']['series'].values()))

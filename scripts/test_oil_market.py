@@ -2,7 +2,7 @@ import datetime as dt
 import json
 import unittest
 
-from fetch_oil_market import NY, OUT, ROOT, futures_rows, price_spread, weekly_change
+from fetch_oil_market import NY, OUT, ROOT, dubai_rows, futures_rows, price_spread, weekly_change
 
 
 class OilMarketTests(unittest.TestCase):
@@ -24,6 +24,19 @@ class OilMarketTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             futures_rows(payload, 'CL=F', session)
 
+    def test_dubai_prices_keep_observation_dates_and_skip_unreliable_history(self):
+        payload = {'list': [
+            {'date': '20261202', 'dubai': 90},
+            {'date': '20261130', 'dubai': 88.1},
+            {'date': '20261128', 'dubai': 0},
+            {'date': '20261127', 'dubai': 89},
+            {'date': '20130102', 'dubai': 106.9},
+            {'date': '20121231', 'dubai': 107.5},
+        ]}
+        self.assertEqual(dubai_rows(payload, '2026-12-01'), [
+            ['2013-01-02', 106.9], ['2026-11-27', 89], ['2026-11-30', 88.1],
+        ])
+
     def test_calculations_skip_gaps(self):
         self.assertEqual(price_spread(
             [['2026-11-23', 88], ['2026-11-24', 91.8]],
@@ -39,7 +52,7 @@ class OilMarketTests(unittest.TestCase):
         keys = {item if isinstance(item, str) else item['id']
                 for section in market_sections for item in section['indicators']}
         status = json.loads((OUT / 'status.json').read_text(encoding='utf-8'))
-        self.assertEqual(len(keys), 15)
+        self.assertEqual(len(keys), 16)
         self.assertEqual(set(status['sources']), keys)
         docs = {}
         for key in keys:
@@ -52,6 +65,10 @@ class OilMarketTests(unittest.TestCase):
                 dates = [point[0] for point in series]
                 self.assertEqual(dates, sorted(set(dates)))
                 self.assertGreater(len(dates), 52)
+        dubai = docs['dubai_spot']
+        self.assertEqual(dubai['unit'], 'USD/배럴')
+        self.assertEqual(dubai['frequency'], 'daily')
+        self.assertEqual(dubai['series']['두바이유 현물'][0][0], '2013-01-02')
         self.assertEqual(docs['commercial_change']['chart_type'], 'bar')
         self.assertEqual(docs['commercial_crude']['unit'], '백만 배럴')
         self.assertEqual(docs['crude_production']['unit'], '백만 배럴/일')

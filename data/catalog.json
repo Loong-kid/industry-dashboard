@@ -6790,9 +6790,9 @@
           "id": "market",
           "name": "원유 시장",
           "default_range": "1y",
-          "description": "WTI·브렌트 현물과 NYMEX 근월물 선물의 일별 가격입니다. 각 카드에 관측일과 출처를 표시합니다.",
+          "description": "WTI·브렌트·두바이유 현물과 NYMEX 근월물 선물의 일별 가격입니다. 각 카드에 관측일과 출처를 표시합니다.",
           "auto_collect_time": "15:10",
-          "cadence": "매일 15:10(KST)에 EIA 현물과 Yahoo Finance 선물 일봉을 확인합니다."
+          "cadence": "매일 15:10(KST)에 EIA·한국농촌경제연구원 현물과 Yahoo Finance 선물 일봉을 확인합니다."
         },
         {
           "id": "inventories",
@@ -6854,7 +6854,8 @@
           "data_industry": "oil-market",
           "indicators": [
             "wti_spot",
-            "brent_spot"
+            "brent_spot",
+            "dubai_spot"
           ]
         },
         {

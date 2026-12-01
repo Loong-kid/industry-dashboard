@@ -17,8 +17,10 @@ def verify(base):
                 assert page.locator('#content .is-error').count()==0
                 assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
             page.goto(base+'#/oil');wait('market')
-            page.wait_for_function('state.charts.length===5')
-            assert page.locator('#content .grid canvas').count()==5
+            page.wait_for_function('state.charts.length===6')
+            assert page.locator('#content .grid canvas').count()==6
+            assert page.locator('#content').get_by_text('두바이유 현물',exact=True).count()==1
+            assert page.locator('#content a[href="https://www.krei.re.kr/grain/page/342"]').count()==1
             assert page.locator('#refresh-label').inner_text()=='원유 시장 데이터 갱신'
             page.screenshot(path=str(output/f'oil-market-{width}.png'))
             page.goto(base+'#/oil/inventories');wait('inventories')
