@@ -63,6 +63,18 @@ SEED = [
     (3419430, "Bongo Cat"), (3716600, "Mage Arena"), (3949040, "RV There Yet?"), (2062430, "BALL x PIT"),
     (1943950, "Escape the Backrooms"), (2592160, "Dispatch"), (4262460, "ROB RUN"),
 ]
+REGISTRY = Path(__file__).resolve().parent.parent / "manual" / "games" / "viral_games.json"
+
+
+def seed_games():
+    """선정 시드 + 바이럴 게임 등록부. 등록부에 추가한 게임은 출시 연도와 상관없이 리뷰 이력·SteamCharts를 받는다."""
+    seeds = dict(SEED)
+    if REGISTRY.exists():
+        for g in json.loads(REGISTRY.read_text(encoding="utf-8")).get("games", []):
+            seeds.setdefault(g["appid"], g["name"])
+    return list(seeds.items())
+
+
 COOP = {"Online Co-op", "Co-op", "LAN Co-op", "Shared/Split Screen Co-op"}
 MULTI = {"Multi-player", "Online PvP", "PvP", "MMO", "Cross-Platform Multiplayer", "LAN PvP", "Shared/Split Screen PvP"} | COOP
 
@@ -281,7 +293,7 @@ def collect(today=None, pause=1.2):
     # 2) 상세 정보 — 처음 본 게임·시드·오래된 상세만 조회
     ranked_ids = ({r[0] for r in (concurrent or {}).get("ranks", [])} | {r[0] for r in (weekly_now or {}).get("ranks", [])}
                   | {r[0] for r in (sellers_now or {}).get("ranks", [])} | set(wish_rank))
-    for appid, name in SEED:
+    for appid, name in seed_games():
         apps.setdefault(appid, {"name": name})
         apps[appid]["seed"] = True
     for appid in ranked_ids:
@@ -307,7 +319,7 @@ def collect(today=None, pause=1.2):
     # 3) SteamCharts 월별 기록 — 2023년 이후 출시작 중 시드이거나 상위 100에 든 게임. 달이 바뀔 때만 다시 받는다.
     this_month = today[:7]
     for appid, app in apps.items():
-        if app.get("type", "game") != "game" or not app.get("release") or app["release"] < LIFECYCLE_FROM:
+        if app.get("type", "game") != "game" or not app.get("release") or (app["release"] < LIFECYCLE_FROM and not app.get("seed")):
             continue
         sc = app.get("steamcharts") or {}
         if sc.get("status") == "ok" and sc.get("checked", "")[:7] == this_month:
@@ -365,7 +377,7 @@ def collect(today=None, pause=1.2):
 
     # 6) 리뷰 이력 — SteamCharts와 같은 대상(2023년 이후 출시)에 주 1회. 싱글 게임의 판매 흐름을 출시부터 본다.
     for appid, app in apps.items():
-        if app.get("type", "game") != "game" or app.get("coming_soon") or not app.get("release") or app["release"] < LIFECYCLE_FROM:
+        if app.get("type", "game") != "game" or app.get("coming_soon") or not app.get("release") or (app["release"] < LIFECYCLE_FROM and not app.get("seed")):
             continue
         checked = app.get("review_months_checked")
         if checked and (date.fromisoformat(today) - date.fromisoformat(checked)).days < HISTOGRAM_REFRESH_DAYS:
@@ -419,7 +431,7 @@ def collect(today=None, pause=1.2):
         "wishlist": wishlist,
         "apps": {str(k): apps[k] for k in sorted(apps)},
         "errors": errors,
-        "rules": {"new_days": NEW_DAYS, "lifecycle_from": LIFECYCLE_FROM, "seed": [a for a, _ in SEED]},
+        "rules": {"new_days": NEW_DAYS, "lifecycle_from": LIFECYCLE_FROM, "seed": [a for a, _ in seed_games()]},
     }
     validate(result)
     save(OUT, result)

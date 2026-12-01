@@ -43,6 +43,7 @@ jobs:
           python -m unittest discover -s scripts -p test_steam_trends.py
           node scripts/test_steam_trends.cjs
           python -m unittest discover -s scripts -p test_youtube_viral.py
+          node scripts/test_viral_dissection.cjs
       - name: Collect Steam new-release rankings and lifecycle
         id: steam_trends
         if: steps.steam_trends_tests.outcome == 'success'

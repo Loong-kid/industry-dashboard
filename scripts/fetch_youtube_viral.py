@@ -34,19 +34,13 @@ BIG_CHANNEL = 1_000_000
 SHORT_SECONDS = 180        # 3분 이하 = 쇼츠 추정(API에 쇼츠 구분 값이 없음)
 QUOTA_LIMIT = 8_000        # 하루 무료 10,000단위 중 여유를 남긴다
 
-# (Steam 앱 번호, 검색어, 제목 일치어). 일치어는 소문자·기호 제거 후 비교한다.
-GAMES = [
-    (3241660, "R.E.P.O. game", ["repo"]), (3527290, "PEAK game", ["peak"]), (3164500, "Schedule I game", ["schedulei", "schedule1"]),
-    (3405340, "Megabonk", ["megabonk"]), (1966720, "Lethal Company", ["lethalcompany", "lethal"]),
-    (2881650, "Content Warning game", ["contentwarning"]), (2835570, "Buckshot Roulette", ["buckshot"]),
-    (3097560, "Liar's Bar", ["liarsbar"]), (2567870, "Chained Together", ["chainedtogether"]),
-    (4001890, "How to Fish game", ["howtofish"]), (4704690, "Meccha Chameleon", ["meccha", "chameleon"]),
-    (2670630, "Supermarket Simulator", ["supermarketsimulator", "supermarketsim"]), (1623730, "Palworld", ["palworld"]),
-    (3419430, "Bongo Cat", ["bongocat"]), (3716600, "Mage Arena", ["magearena"]), (3949040, "RV There Yet", ["rvthereyet"]),
-    (2062430, "BALL x PIT", ["ballxpit", "ballpit"]), (1943950, "Escape the Backrooms", ["escapethebackrooms"]),
-    (2592160, "Dispatch game", ["dispatch"]), (4262460, "ROB RUN game", ["robrun"]),
-    (2379780, "Balatro", ["balatro"]), (1794680, "Vampire Survivors", ["vampiresurvivors"]), (1942280, "Brotato", ["brotato"]),
-]
+REGISTRY = ROOT / "manual" / "games" / "viral_games.json"
+
+
+def load_games(path=None):
+    """바이럴 게임 등록부(manual/games/viral_games.json)에서 (앱 번호, 검색어, 제목 일치어). 일치어는 소문자·기호 제거 후 비교."""
+    games = json.loads((path or REGISTRY).read_text(encoding="utf-8"))["games"]
+    return [(g["appid"], g["query"], [norm(t) for t in g["match"]]) for g in games]
 
 
 class ApiError(Exception):
@@ -196,7 +190,7 @@ def collect(today=None, key=None, quota=None, pause=0.3):
     trends = ROOT / "data" / "games" / "steam_trends.json"
     if trends.exists():
         names = {int(k): v.get("name") for k, v in json.loads(trends.read_text(encoding="utf-8")).get("apps", {}).items()}
-    for appid, query, terms in GAMES:
+    for appid, query, terms in load_games():
         g = games.get(appid) or {}
         try:
             reviews = parse_histogram(requests.get(HISTOGRAM_URL.format(appid), timeout=35,
