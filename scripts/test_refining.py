@@ -85,7 +85,9 @@ class RefiningTests(unittest.TestCase):
     def test_catalog_and_independent_refresh(self):
         c=json.loads((ROOT/'data/catalog.json').read_bytes());oil=next(i for i in c['industries'] if i['id']=='oil')
         self.assertEqual(next(t['name'] for t in oil['tabs'] if t['id']=='refining'),'정유')
-        sections=[s for s in oil['sections'] if s.get('tab')=='refining']
+        tab=next(t for t in oil['tabs'] if t['id']=='refining')
+        self.assertEqual([view['id'] for view in tab['views']], ['market','financials'])
+        sections=[s for s in oil['sections'] if s.get('tab')=='refining' and s.get('view')=='financials']
         self.assertEqual(len(sections),4)
         self.assertEqual(sum(len(s['indicators']) for s in sections),12)
         self.assertTrue(all(s['layout']=='financial' for s in sections))

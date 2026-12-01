@@ -158,6 +158,7 @@ function route() {
   const subtab = id === "commodities" ? commodityAliases[requestedTab] || requestedTab : requestedTab;
   const prev = state.industry;
   const prevSubtab = state.subtab;
+  const prevOilRefiningView = state.oilRefiningView;
   state.industry = state.catalog.industries.find((i) => i.id === id) || state.catalog.industries[0];
   state.semiconGroup = null;
   state.materialCategory = null;
@@ -186,6 +187,7 @@ function route() {
   }
   state.gamesCompanyCountry = state.industry.id === "games" && state.subtab === "companies" ? requestedView || "all" : "all";
   state.oilOffshoreView = state.industry.id === "oil" && state.subtab === "offshore" && ["fleet", "contracts", "financials", "valuations"].includes(requestedView) ? requestedView : "market";
+  state.oilRefiningView = state.industry.id === "oil" && state.subtab === "refining" && requestedView === "financials" ? "financials" : "market";
   state.copperView = state.industry.id === "commodities" && state.subtab === "copper" && requestedView === "miners" ? "miners" : "indicators";
   state.natgasView = state.industry.id === "natgas" && state.subtab === "midstream" && requestedView === "compression" ? "compression" : "summary";
   state.datacenterView = state.industry.id === "datacenter" && state.subtab === "us" && requestedView === "neocloud" ? "neocloud" : "hyperscalers";
@@ -208,8 +210,10 @@ function route() {
   // 산업마다 적정 기본 기간이 다르다(전력은 월간·연간 계열이라 1년으로는 점이 몇 개 안 남는다).
   // 탭을 바꿀 때만 적용 — 같은 탭에서 사용자가 고른 기간은 유지.
   if (state.industry !== prev && state.industry.default_range) setRange(state.industry.default_range);
-  const tabRange = (state.industry.tabs?.find(tab => tab.id === state.subtab) || state.industry.groups?.find(group => group.id === state.subtab))?.default_range;
-  if (tabRange && (state.industry !== prev || state.subtab !== prevSubtab)) setRange(tabRange);
+  const rangeTab = state.industry.tabs?.find(tab => tab.id === state.subtab) || state.industry.groups?.find(group => group.id === state.subtab);
+  const refiningRange = state.industry.id === "oil" && state.subtab === "refining" ? rangeTab?.views?.find(view => view.id === state.oilRefiningView)?.default_range : null;
+  const tabRange = refiningRange || rangeTab?.default_range;
+  if (tabRange && (state.industry !== prev || state.subtab !== prevSubtab || (refiningRange && prevOilRefiningView !== state.oilRefiningView))) setRange(tabRange);
   renderIndustry();
 }
 
@@ -302,7 +306,8 @@ async function renderIndustry(options = {}) {
   const selectedTab = ind.tabs?.find((tab) => tab.id === state.subtab) || selectedGroup;
   const selectedCategory = ind.material_categories?.find(category => category.id === state.materialCategory);
   const gasView = ind.id === "natgas" && state.subtab === "midstream" ? selectedTab.views?.find(view => view.id === state.natgasView) : null;
-  const oilView = ind.id === "oil" && state.subtab === "offshore" ? selectedTab.views?.find(view => view.id === state.oilOffshoreView) : null;
+  const oilView = ind.id === "oil" && ["offshore", "refining"].includes(state.subtab)
+    ? selectedTab.views?.find(view => view.id === (state.subtab === "offshore" ? state.oilOffshoreView : state.oilRefiningView)) : null;
   const copperView = ind.id === "commodities" && state.subtab === "copper" ? selectedTab.views?.find(view => view.id === state.copperView) : null;
   const datacenterView = ind.id === "datacenter" && ["us", "korea"].includes(state.subtab) ? selectedTab.views?.find(view => view.id === (state.subtab === "us" ? state.datacenterView : state.datacenterKoreaView)) : null;
   const treasuryView = ind.id === "macro" && state.subtab === "us_treasury" ? selectedTab.views?.find(view => view.id === state.treasuryView) : null;
@@ -484,7 +489,7 @@ async function renderIndustry(options = {}) {
   if (nestedView) {
     const views = document.createElement("nav");
     views.className = "commodity-tabs";
-    views.setAttribute("aria-label", treasuryView ? "미국 국채 분류" : datacenterView ? (state.subtab === "korea" ? "한국 데이터센터 분류" : "미국 클라우드 분류") : copperView ? "구리 보기" : oilView ? "해양 시추 분류" : "미드스트림 분류");
+    views.setAttribute("aria-label", treasuryView ? "미국 국채 분류" : datacenterView ? (state.subtab === "korea" ? "한국 데이터센터 분류" : "미국 클라우드 분류") : copperView ? "구리 보기" : oilView ? (state.subtab === "refining" ? "정유 분류" : "해양 시추 분류") : "미드스트림 분류");
     for (const view of selectedTab.views) {
       const link = document.createElement("a");
       link.href = `#/${ind.id}/${state.subtab}/${view.id}`;
@@ -666,6 +671,7 @@ async function renderIndustry(options = {}) {
       const momentumRenderer = section.table_kind === "industry_momentum" ? (await import("./momentum.js")).renderMomentum : null;
       const renderBreadth = section.table_kind === "momentum_breadth" ? (await import("./momentum-breadth.js")).renderMomentumBreadth : null;
       const gncRenderer = section.table_kind === "gnc_disclosures" ? (await import("./gnc-energy.js")).renderGNCDisclosures : null;
+      const oilFuturesRenderer = section.table_kind === "oil_futures_curves" ? (await import("./oil-futures.js")).renderOilFutures : null;
       const processFamily = section.process_family ? (await import("./process-matrix.js")).filterProcessFamily : null;
       const renderer = section.table_kind === "offshore_overview" ? renderOffshoreOverview
         : section.table_kind === "offshore_market" ? renderOffshoreMarket
@@ -680,6 +686,7 @@ async function renderIndustry(options = {}) {
         : section.table_kind === "materials_overview" ? doc => materialsOverviewRenderer(doc, {industry: ind})
         : section.table_kind === "industry_momentum" ? doc => momentumRenderer(doc, {market: state.subtab, state, colors: SERIES_COLORS[isDark() ? "dark" : "light"], rangeBounds: {from: rangeCutoff(), to: state.range === "custom" ? state.rangeTo : null}})
         : section.table_kind === "momentum_breadth" ? doc => renderBreadth(doc, {state, colors: SERIES_COLORS[isDark() ? "dark" : "light"], rangeBounds: {from: rangeCutoff(), to: state.range === "custom" ? state.rangeTo : null}})
+        : section.table_kind === "oil_futures_curves" ? doc => oilFuturesRenderer(doc, {state, colors: SERIES_COLORS[isDark() ? "dark" : "light"], from: rangeCutoff(), to: state.range === "custom" ? state.rangeTo : null})
         : section.table_kind === "gnc_disclosures" ? gncRenderer
         : section.table_kind === "cpu_specs" ? renderCPUSpecs
         : section.table_kind === "gpu_specs" ? renderGPUSpecs
@@ -881,7 +888,9 @@ function renderFootStatus(latestUpdate, collected, ind) {
   // (예: 관세청은 월 1회 확정) — 이걸 모르면 정상 동작을 수집 실패로 오해하게 된다.
   // 탭별 문구는 catalog.json의 industry.cadence에 둔다(데이터·설명을 한곳에서 관리).
   const cadenceTab = ind?.tabs?.find(tab => tab.id === state.subtab) || ind?.groups?.find(group => group.id === state.subtab);
-  const cadenceView = ind?.id === "datacenter" && ["us", "korea"].includes(state.subtab) ? cadenceTab?.views?.find(view => view.id === (state.subtab === "us" ? state.datacenterView : state.datacenterKoreaView)) : null;
+  const cadenceView = ind?.id === "oil" && state.subtab === "refining"
+    ? cadenceTab?.views?.find(view => view.id === state.oilRefiningView)
+    : ind?.id === "datacenter" && ["us", "korea"].includes(state.subtab) ? cadenceTab?.views?.find(view => view.id === (state.subtab === "us" ? state.datacenterView : state.datacenterKoreaView)) : null;
   const cadence = cadenceView?.cadence || cadenceTab?.cadence || ind?.cadence;
   const collectionSchedule = cadenceTab?.auto_collect_schedule ||
     `매일 ${cadenceView?.auto_collect_time || cadenceTab?.auto_collect_time || ind?.auto_collect_time || "07:30"}`;

@@ -6802,6 +6802,13 @@
           "cadence": "매일 15:10(KST)에 EIA·한국농촌경제연구원 현물과 Yahoo Finance 선물 일봉을 확인합니다."
         },
         {
+          "id": "futures",
+          "name": "선물 월물",
+          "default_range": "1y",
+          "auto_collect_time": "15:10",
+          "description": "거래일 기준 WTI·브렌트 만기별 가격과 개별 월물의 일별 종가입니다. 인도월은 계약이 가리키는 월이며, 원월물은 관측이 없는 날이 있습니다."
+        },
+        {
           "id": "inventories",
           "name": "미국 재고·수급",
           "default_range": "3y",
@@ -6850,8 +6857,23 @@
         {
           "id": "refining",
           "name": "정유",
-          "default_range": "all",
-          "description": "Valero·Marathon Petroleum·Phillips 66·S-Oil의 2014년부터 전사 연결 실적입니다. 정유 외 사업도 포함하며 미국 3사는 USD 백만, S-Oil은 KRW 백만입니다. Phillips 66 영업손익은 계산값이며 CAPEX·투자는 회사 공시 기준입니다. 차트별 기준·출처를 함께 확인하세요."
+          "views": [
+            {
+              "id": "market",
+              "name": "제품 가격·정제마진",
+              "default_range": "1y",
+              "auto_collect_time": "15:10",
+              "description": "미국 걸프 연안의 석유제품 현물과 WTI 기준 정제마진 지표입니다. 미국 시장 기준이며 가동비·운송비 차감 전 가격 차이를 보여줍니다.",
+              "cadence": "EIA 제품·원유 현물 이력을 매일 15:10(KST)에 확인합니다."
+            },
+            {
+              "id": "financials",
+              "name": "정유사 실적",
+              "default_range": "all",
+              "auto_collect_time": "08:50",
+              "description": "Valero·Marathon Petroleum·Phillips 66·S-Oil의 2014년부터 전사 연결 실적입니다. 정유 외 사업도 포함하며 미국 3사는 USD 백만, S-Oil은 KRW 백만입니다. Phillips 66 영업손익은 계산값이며 CAPEX·투자는 회사 공시 기준입니다. 차트별 기준·출처를 함께 확인하세요."
+            }
+          ]
         }
       ],
       "sections": [
@@ -6880,6 +6902,16 @@
           "data_industry": "oil-market",
           "indicators": [
             "brent_wti_spread"
+          ]
+        },
+        {
+          "tab": "futures",
+          "type": "table",
+          "table_kind": "oil_futures_curves",
+          "title": "WTI·브렌트 선물",
+          "data_industry": "oil-market",
+          "indicators": [
+            "futures_contracts"
           ]
         },
         {
@@ -7083,6 +7115,31 @@
         },
         {
           "tab": "refining",
+          "view": "market",
+          "title": "정제마진 · 미국 걸프 연안",
+          "data_industry": "oil-market",
+          "indicators": [
+            "gulf_321_crack",
+            "gulf_gasoline_crack",
+            "gulf_diesel_crack",
+            "gulf_jet_crack"
+          ]
+        },
+        {
+          "tab": "refining",
+          "view": "market",
+          "title": "석유제품 현물 가격",
+          "data_industry": "oil-market",
+          "indicators": [
+            "gulf_gasoline",
+            "gulf_diesel",
+            "gulf_jet",
+            "mont_belvieu_propane"
+          ]
+        },
+        {
+          "tab": "refining",
+          "view": "financials",
           "title": "Valero · VLO · 정유·재생연료",
           "layout": "financial",
           "indicators": [
@@ -7093,6 +7150,7 @@
         },
         {
           "tab": "refining",
+          "view": "financials",
           "title": "Marathon Petroleum · MPC · 정유·MPLX",
           "layout": "financial",
           "indicators": [
@@ -7103,6 +7161,7 @@
         },
         {
           "tab": "refining",
+          "view": "financials",
           "title": "Phillips 66 · PSX · 정유·미드스트림·화학",
           "layout": "financial",
           "indicators": [
@@ -7113,6 +7172,7 @@
         },
         {
           "tab": "refining",
+          "view": "financials",
           "title": "S-Oil · 010950 · 정유·석유화학·윤활",
           "layout": "financial",
           "indicators": [

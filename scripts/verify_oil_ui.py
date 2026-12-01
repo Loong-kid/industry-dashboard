@@ -23,6 +23,28 @@ def verify(base):
             assert page.locator('#content a[href="https://www.krei.re.kr/grain/page/342"]').count()==1
             assert page.locator('#refresh-label').inner_text()=='원유 시장 데이터 갱신'
             page.screenshot(path=str(output/f'oil-market-{width}.png'))
+            assert '월물' in page.locator('#content .card-freq').all_inner_texts()[3]
+            page.goto(base+'#/oil/futures');wait('futures')
+            assert page.locator('#content .oil-futures canvas').count()==2
+            assert page.locator('.oil-contract-table tbody tr').count()>=12
+            page.get_by_label('유종',exact=True).select_option('BZ')
+            assert '브렌트' in page.locator('#content .oil-contract-card h2').first.inner_text()
+            contracts=page.get_by_label('월물 이력',exact=True)
+            chosen=contracts.locator('option').nth(2)
+            month=chosen.inner_text().split(' · ')[0]
+            contracts.select_option(chosen.get_attribute('value'))
+            assert month in page.locator('#content .oil-contract-card h2').last.inner_text()
+            assert page.locator('.oil-contract-card a[href*="BZ"]').count()==1
+            page.screenshot(path=str(output/f'oil-futures-{width}.png'))
+            page.goto(base+'#/oil/refining');wait('refining')
+            assert page.locator('#content .grid canvas').count()==8
+            assert page.locator('#refresh-label').inner_text()=='정유 시황 갱신'
+            assert page.get_by_text('미국 걸프 연안 3:2:1 크랙',exact=True).count()==1
+            page.screenshot(path=str(output/f'oil-refining-{width}.png'))
+            page.get_by_role('link',name='정유사 실적',exact=True).click()
+            page.wait_for_function('state.oilRefiningView==="financials" && state.charts.length===12 && !document.querySelector(".page-loading")')
+            assert page.locator('#refresh-label').inner_text()=='정유 실적 확인'
+            assert page.locator('#content .card.ir-chart').count()==12
             page.goto(base+'#/oil/inventories');wait('inventories')
             page.wait_for_function('state.charts.length===10')
             assert page.locator('#content .grid canvas').count()==10

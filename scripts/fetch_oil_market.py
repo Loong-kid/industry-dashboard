@@ -10,6 +10,7 @@ import requests
 import xlrd
 
 from fetch_cpu_companies import load, save
+from oil_future_contracts import NY, refresh_contracts, save_contracts, yahoo_chart
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'data/oil-market'
@@ -20,7 +21,6 @@ KREI_DUBAI_PAGE = 'https://www.krei.re.kr/grain/page/342'
 KREI_DUBAI_DATA = 'https://www.krei.re.kr/grain/grain/oilAjax.do'
 # Older KREI observations frequently disagree with Opinet on the trading date.
 DUBAI_HISTORY_START = '2013-01-01'
-NY = ZoneInfo('America/New_York')
 KST = ZoneInfo('Asia/Seoul')
 PRICE_UNIT = 'USD/배럴'
 STOCK_UNIT = '백만 배럴'
@@ -40,6 +40,10 @@ SOURCE = {
     'crude_exports': ('WCREXUS2', 'w', 'Thousand Barrels per Day', '수출', FLOW_UNIT),
     'refinery_input': ('WCRRIUS2', 'w', 'Thousand Barrels per Day', '미국 정유시설 원유 투입', FLOW_UNIT),
     'refinery_utilization': ('WPULEUS3', 'w', 'Percent', '미국 정제 가동률', '%'),
+    'gulf_gasoline': ('EER_EPMRU_PF4_RGC_DPG', 'd', 'Dollars per Gallon', '휘발유 현물 · 미국 걸프 연안', PRICE_UNIT),
+    'gulf_diesel': ('EER_EPD2DXL0_PF4_RGC_DPG', 'd', 'Dollars per Gallon', '초저유황 경유 현물 · 미국 걸프 연안', PRICE_UNIT),
+    'gulf_jet': ('EER_EPJK_PF4_RGC_DPG', 'd', 'Dollars per Gallon', '항공유 현물 · 미국 걸프 연안', PRICE_UNIT),
+    'mont_belvieu_propane': ('EER_EPLLPA_PF4_Y44MB_DPG', 'd', 'Dollars per Gallon', '프로판 현물 · 몬트 벨뷰', PRICE_UNIT),
 }
 FUTURES = {
     'wti_futures': ('CL=F', 'WTI 선물 · NYMEX CL'),
@@ -56,6 +60,10 @@ DETAILS = {
     'crude_production': 'EIA의 미국 원유 생산 추정치이며 해당 주의 일평균입니다.',
     'refinery_input': '미국 정유시설에 순투입된 원유의 주간 일평균입니다.',
     'refinery_utilization': '미국 정유시설 가동 가능 용량 대비 실제 투입 비율입니다.',
+    'gulf_gasoline': '미국 걸프 연안 일반 휘발유 현물 FOB입니다. EIA 갤런당 가격에 42를 곱해 배럴당 가격으로 표시합니다.',
+    'gulf_diesel': '미국 걸프 연안 초저유황 No. 2 경유 현물입니다. EIA 갤런당 가격에 42를 곱해 배럴당 가격으로 표시합니다.',
+    'gulf_jet': '미국 걸프 연안 등유형 항공유 현물 FOB입니다. EIA 갤런당 가격에 42를 곱해 배럴당 가격으로 표시합니다.',
+    'mont_belvieu_propane': '미국 텍사스 몬트 벨뷰 프로판 현물 FOB입니다. EIA 갤런당 가격에 42를 곱해 배럴당 가격으로 표시합니다.',
 }
 
 
@@ -71,6 +79,7 @@ def workbook_rows(raw, key, unit, asof):
     if f'({unit})' not in sheet.cell_value(2,1):
         raise ValueError(f'EIA source unit mismatch for {key}')
     divisor = 1000 if unit.startswith('Thousand Barrels') else 1
+    multiplier = 42 if unit == 'Dollars per Gallon' else 1
     result = {}
     for row in range(3,sheet.nrows):
         cell = sheet.cell(row,0)
@@ -79,13 +88,13 @@ def workbook_rows(raw, key, unit, asof):
             continue
         date = xlrd.xldate_as_datetime(cell.value,book.datemode).date().isoformat()
         if date <= asof:
-            result[date] = round(value/divisor,3)
+            result[date] = round(value * multiplier / divisor, 3)
     if len(result) < 52:
         raise ValueError(f'EIA history incomplete for {key}')
     return [[date,result[date]] for date in sorted(result)]
 
 
-def futures_rows(payload, ticker, now):
+def futures_rows(payload, ticker, now, allow_empty=False):
     chart = payload['chart']
     if chart.get('error'):
         raise ValueError('Yahoo Futures chart unavailable')
@@ -95,8 +104,8 @@ def futures_rows(payload, ticker, now):
                 meta['exchangeName'],meta['exchangeTimezoneName'])
     if identity != (ticker,'USD','FUTURE','1d','NYM','America/New_York'):
         raise ValueError(f'Unexpected futures identity for {ticker}')
-    session_end = meta['currentTradingPeriod']['regular']['end']
-    session_date = dt.datetime.fromtimestamp(session_end,NY).date()
+    session_end = meta.get('currentTradingPeriod', {}).get('regular', {}).get('end')
+    session_date = dt.datetime.fromtimestamp(session_end, NY).date() if session_end else None
     local_date = now.astimezone(NY).date()
     dates = {}
     for stamp, value in zip(data['timestamp'],data['indicators']['quote'][0]['close'],strict=True):
@@ -106,7 +115,7 @@ def futures_rows(payload, ticker, now):
         if day == local_date and (day != session_date or now.timestamp() < session_end):
             continue
         dates[day.isoformat()] = round(value,2)
-    if not dates:
+    if not dates and not allow_empty:
         raise ValueError(f'No completed futures candles for {ticker}')
     return [[day,dates[day]] for day in sorted(dates)]
 
@@ -151,17 +160,22 @@ def get_eia(key, asof):
 
 
 def get_futures(ticker, now):
-    params = dict(period1=int(FUTURE_START.timestamp()),period2=int(now.timestamp()),interval='1d')
-    error = None
-    for host in ('query1.finance.yahoo.com','query2.finance.yahoo.com'):
-        try:
-            url = f'https://{host}/v8/finance/chart/{quote(ticker,safe="")}'
-            r = requests.get(url,params=params,headers={'User-Agent':'Mozilla/5.0'},timeout=18)
-            r.raise_for_status()
-            return futures_rows(r.json(),ticker,now)
-        except (requests.RequestException,ValueError,KeyError,TypeError,IndexError) as exc:
-            error = exc
-    raise ValueError(f'Futures quote unavailable for {ticker}') from error
+    params = dict(period1=int(FUTURE_START.timestamp()), period2=int(now.timestamp()), interval='1d')
+    data = yahoo_chart(ticker, params)
+    if data is None:
+        raise ValueError(f'Futures quote unavailable for {ticker}')
+    return futures_rows({'chart': {'result': [data]}}, ticker, now)
+
+
+def crack_spreads(wti, gasoline, diesel, jet):
+    crude, gas, distillate, kerosene = map(dict, (wti, gasoline, diesel, jet))
+    return {
+        'gulf_321_crack': [[day, round((2 * gas[day] + distillate[day]) / 3 - crude[day], 2)]
+                           for day in sorted(crude.keys() & gas.keys() & distillate.keys())],
+        'gulf_gasoline_crack': price_spread(gasoline, wti),
+        'gulf_diesel_crack': price_spread(diesel, wti),
+        'gulf_jet_crack': price_spread(jet, wti),
+    }
 
 
 def weekly_change(rows):
@@ -236,6 +250,28 @@ def collect():
         docs['dubai_spot'] = safe_update('dubai_spot', dubai.result, asof, 10)
     stocks = next(iter(docs['commercial_crude']['series'].values()))
     wti = next(iter(docs['wti_spot']['series'].values()))
+    leg_keys = ('gulf_gasoline', 'gulf_diesel', 'gulf_jet')
+    legs = [next(iter(docs[key]['series'].values())) for key in leg_keys]
+    crack_info = {
+        'gulf_321_crack': ('미국 걸프 연안 3:2:1 크랙', ('gulf_gasoline', 'gulf_diesel'),
+                          '(휘발유 2배럴 + 경유 1배럴) ÷ 3 − WTI 1배럴'),
+        'gulf_gasoline_crack': ('휘발유 크랙', ('gulf_gasoline',), '미국 걸프 연안 휘발유 − WTI'),
+        'gulf_diesel_crack': ('초저유황 경유 크랙', ('gulf_diesel',), '미국 걸프 연안 초저유황 경유 − WTI'),
+        'gulf_jet_crack': ('항공유 크랙', ('gulf_jet',), '미국 걸프 연안 항공유 − WTI'),
+    }
+    derived_inputs = {'commercial_change': ('commercial_crude',), 'brent_wti_spread': ('wti_spot', 'brent_spot')}
+    crack_url = 'https://www.eia.gov/todayinenergy/detail.php?id=1630'
+    for key, rows in crack_spreads(wti, *legs).items():
+        name, products, calculation = crack_info[key]
+        input_keys = ('wti_spot', *products)
+        derived_inputs[key] = input_keys
+        docs[key] = safe_update(key, lambda: card(
+            key, name, PRICE_UNIT, {name: rows}, 'daily', 'EIA · 현물 가격으로 계산', crack_url, asof,
+            '같은 거래일의 제품과 WTI 현물 가격으로 계산한 정제마진 지표입니다. 가동비·운송비 등은 차감 전입니다.',
+            frequency_label='일별 · 공통 관측일', zero_baseline=True,
+            basis_details=[dict(label='계산식', value=calculation)] +
+                          [dict(label=SOURCE[k][3], value=eia_url(k)) for k in input_keys],
+        ), asof, 14)
     brent = next(iter(docs['brent_spot']['series'].values()))
     changes = weekly_change(stocks)
     docs['commercial_change'] = safe_update('commercial_change',lambda:card(
@@ -246,14 +282,47 @@ def collect():
     docs['brent_wti_spread'] = safe_update('brent_wti_spread',lambda:card(
         'brent_wti_spread','브렌트 − WTI 현물',PRICE_UNIT,{'브렌트 − WTI':spread},'daily','EIA · RBRTE / RWTC 계산',
         EIA_SPOT,asof,'같은 관측일의 브렌트 현물에서 WTI 현물 가격을 뺀 값입니다.',frequency_label='일별 · 공통 관측일'),asof,14)
-    for key, inputs in {'commercial_change':('commercial_crude',),'brent_wti_spread':('wti_spot','brent_spot')}.items():
+    continuous = {'CL': docs['wti_futures'], 'BZ': docs['brent_futures']}
+    contract_path = OUT / 'futures_contracts.json'
+    prior = load(contract_path, {})
+    try:
+        chain = refresh_contracts(prior, continuous, now, futures_rows)
+        chain_ok = all(group['priced_contracts'] >= 6 for group in chain['groups'].values())
+        if not chain_ok:
+            raise ValueError('Incomplete futures contract chain')
+        chain['fetched'] = asof
+        print('futures_contracts', [(product, value['priced_contracts'], value['matched'])
+                                    for product, value in chain['groups'].items()], flush=True)
+    except ValueError:
+        if not prior:
+            raise
+        chain, chain_ok = prior, False
+        print('::warning::futures_contracts: retained the last verified chain', flush=True)
+    chain['collection_status'] = dict(ok=chain_ok, checked=asof,
+                                     message='월물 시세 조회 완료' if chain_ok else '조회 지연 · 마지막 확인 이력 표시')
+    save_contracts(contract_path, chain)
+    for product, doc in continuous.items():
+        observation = next(iter(doc['series'].values()))[-1][0]
+        group = chain['groups'].get(product, {})
+        match = group.get('matched') if group.get('observation') == observation else None
+        by_ticker = {row['ticker']: row for row in chain['contracts']}
+        if match and match in by_ticker:
+            delivery = by_ticker[match]['delivery']
+            doc['frequency_label'] = f'연속 종가 · 최신 {delivery} 월물'
+            doc['note'] = f'최신 관측일 종가가 {match} 개별 월물과 일치합니다.'
+        else:
+            doc['frequency_label'] = '일별 · 근월물 연속 종가'
+            doc.pop('note', None)
+
+    for key, inputs in derived_inputs.items():
         if not all(docs[item]['collection_status']['ok'] for item in inputs):
             docs[key]['collection_status'] = dict(ok=False,checked=asof,message='원자료 조회 지연 · 마지막 확인 이력 표시')
     for key,doc in sorted(docs.items()):
         save(OUT/(key+'.json'),doc)
         print(key,doc['updated'],doc['collection_status']['ok'],flush=True)
     save(OUT/'status.json',{'updated':now.isoformat(timespec='seconds'),'fetched':asof,
-                           'sources':{key:doc['collection_status']['ok'] for key,doc in sorted(docs.items())}})
+                           'sources':{**{key:doc['collection_status']['ok'] for key,doc in sorted(docs.items())},
+                                      'futures_contracts': chain_ok}})
 
 
 if __name__ == '__main__':
