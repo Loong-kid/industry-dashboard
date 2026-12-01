@@ -36,5 +36,28 @@ class PeriodViews(unittest.TestCase):
         self.assertNotIn('2020',next(iter(gf.values())))
         self.assertAlmostEqual(next(iter(gf.values()))['2024'],6750,delta=.01)
 
+    def test_2026_q3_uses_quarterly_actuals_and_preserves_review_scope(self):
+        snapshot=json.loads((ROOT/'manual/semicon_companies.json').read_text(encoding='utf-8'))
+        docs=build(snapshot)
+        date='2026-09-30'
+        facts={
+            'samsung':(195.253209,107.440482,(58153127-31234818)/1e6),
+            'hynix':(104.615483,83.333818,(30998642-18328836)/1e6),
+            'tsmc':(1494.24,876.45,443.21),
+        }
+        for company,values in facts.items():
+            for metric,label,value in zip(('revenue','profit','capex'),('연결 매출','연결 영업이익','CAPEX'),values):
+                doc=docs[f'company_{company}_{metric}']
+                self.assertEqual(dict(doc['series'][label])[date],value)
+                self.assertEqual(doc['comparison_dates'][date],
+                                 {'year_ago':'2025-09-30','quarter_ago':'2026-06-30'})
+                self.assertNotIn(date,doc['series_views']['annual']['period_labels'])
+            if company!='tsmc':
+                ref=docs[f'company_{company}_capex']['point_sources'][date]
+                self.assertEqual(len(ref['supporting_sources']),2)
+        for company in ('samsung','smic'):
+            expected=snapshot['companies'][company].get('reviewed',snapshot['reviewed'])
+            self.assertEqual(docs[f'company_{company}_revenue']['fetched'],expected)
+
 
 if __name__=='__main__':unittest.main()

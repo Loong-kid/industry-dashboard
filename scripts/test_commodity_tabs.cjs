@@ -26,10 +26,10 @@ const valuationModule = {createSession(doc, options) {
 const renderCode = source.slice(source.indexOf('let renderSeq = 0;'), source.indexOf('\nfunction renderFootStatus'))
   .replace('import("./semicon-valuation.js")', 'Promise.resolve(valuationModule)');
 const routeCode = source.slice(source.indexOf('function route()'), source.indexOf('\nfunction setRange'));
-const api = new Function('state', 'document', 'window', 'location', 'loadDoc', 'renderCard', 'staleDays',
+const api = new Function('state', 'document', 'window', 'location', 'loadDoc', 'docError', 'renderCard', 'staleDays',
   'renderFootStatus', 'setRange', 'renderMineralSupply', 'renderKoreaMineralTrade', 'renderCopperMines', 'dismissFinancialMemo', 'renderMiningCompanies', 'valuationModule', renderCode + '\n' + routeCode + '\nreturn {route, renderIndustry};')(
   state, document, {}, location, async (industry, id) => {loaded.push(id); return {name:id, updated:'2026-10-01'};},
-  () => new Element(), () => null, () => {}, () => {}, () => new Element(), () => new Element(), () => new Element(), () => {}, () => new Element(), valuationModule);
+  () => undefined, () => new Element(), () => null, () => {}, () => {}, () => new Element(), () => new Element(), () => new Element(), () => {}, () => new Element(), valuationModule);
 (async () => {
   api.route();
   await api.renderIndustry();
@@ -78,8 +78,7 @@ const api = new Function('state', 'document', 'window', 'location', 'loadDoc', '
   assert(commodity.sections.every(s => commodity.tabs.some(t => t.id === s.tab)));
   for (const section of commodity.sections) for (const id of [...section.indicators, ...(section.companies || []).flatMap(c => c.indicators)])
     assert(fs.existsSync(`data/commodities/${id}.json`));
-  // loadDoc caches by indicator ID: each industry's summary needs a distinct
-  // ID as well as its own directory when navigating without a page reload.
+  // Navigation keeps the document cache, so URLs must retain their namespaces.
   const settings = new Function('ind', 'state', source.slice(source.indexOf('  const miningValuation ='), source.indexOf('  const valuationNode =')) + '\nreturn {valuationPath, valuationIndex};');
   const cachedState = {docs: new Map(), docErrors: new Map()};
   const cachedLoader = new Function('state', 'fetch', source.slice(source.indexOf('async function loadDoc('), source.indexOf('// refresh.js')) + '\nreturn loadDoc;')(
@@ -89,5 +88,22 @@ const api = new Function('state', 'document', 'window', 'location', 'loadDoc', '
     const doc = await cachedLoader(valuationPath, valuationIndex);
     assert.equal(doc.url, `data/${valuationPath}/${valuationIndex}.json`);
   }
+  for (const [namespace, unit] of [['telecom', '백만 USD'], ['quantum', '백만 KRW'], ['telecom', '백만 USD']]) {
+    for (const metric of ['revenue', 'profit']) {
+      const id = 'company_kt_' + metric;
+      const actual = fs.readFileSync(`data/${namespace}/${id}.json`, 'utf8');
+      assert.equal(JSON.parse(actual).unit, unit);
+      assert.equal((await cachedLoader(namespace, id)).url, `data/${namespace}/${id}.json`);
+    }
+  }
+  const errorState = {docs: new Map(), docErrors: new Map()};
+  const errorApi = new Function('state', 'fetch', source.slice(source.indexOf('async function loadDoc('), source.indexOf('// refresh.js')) +
+    '\nreturn {loadDoc, docError};')(errorState, async path => path.includes('/telecom/') ?
+    {ok:false,status:503} : {ok:true,json:async()=>({unit:'백만 KRW'})});
+  const ktId = 'company_kt_revenue';
+  assert.equal(await errorApi.loadDoc('telecom', ktId), null);
+  assert.equal(errorApi.docError('telecom', ktId), 'HTTP 503');
+  assert.equal((await errorApi.loadDoc('quantum', ktId)).unit, '백만 KRW');
+  assert.equal(errorApi.docError('quantum', ktId), undefined);
   console.log('PASS: ten commodity tabs, separate copper market/miners, Ero, old links and data isolation');
 })().catch(e => { console.error(e); process.exitCode = 1; });

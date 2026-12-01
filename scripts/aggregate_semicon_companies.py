@@ -14,8 +14,8 @@ MANUAL = ROOT / 'manual/semicon_companies.json'
 
 
 def validate(snapshot):
-    reviewed = dt.date.fromisoformat(snapshot['reviewed'])
     for company, meta in snapshot['companies'].items():
+        reviewed = dt.date.fromisoformat(meta.get('reviewed', snapshot['reviewed']))
         seen_dates, seen_periods = set(), set()
         for row in meta['quarters']:
             date = dt.date.fromisoformat(row['date'])
@@ -39,6 +39,9 @@ def validate(snapshot):
                     raise ValueError(f'{company}: negative {metric}')
             if not row['source_url'].startswith('https://'):
                 raise ValueError(f'{company}: official source missing')
+            for sources in row.get('metric_sources', {}).values():
+                if not sources or any(not source['url'].startswith('https://') for source in sources):
+                    raise ValueError(f'{company}: official metric source missing')
         for group in meta.get('history_groups', []):
             if group['unit'] != meta['unit']:
                 raise ValueError(f'{company}: historical unit differs')
@@ -90,6 +93,9 @@ def build(snapshot):
                 if capex_deck:
                     ref['supporting_sources'] = [dict(ref), dict(url=row['source_url'],label='자체 유형자산 · 실적 발표')]
                     ref['source_separator'] = ' / '
+                metric_sources = row.get('metric_sources', {}).get(metric)
+                if metric_sources:
+                    ref = {**metric_sources[0], 'supporting_sources': metric_sources, 'source_separator': ' / '}
                 refs[row['date']] = ref
             note = meta.get(metric+'_note', '회사 전체 연결 분기 매출입니다.' if metric=='revenue' else '회사 전체 연결 영업이익입니다.')
             id = 'company_'+company+'_'+metric
@@ -97,7 +103,7 @@ def build(snapshot):
                 id=id, name=meta['name']+' · '+korean, unit=meta['unit'], frequency='quarterly',
                 frequency_label='분기 · 공식 IR 확인', quarter_labels=True,
                 period_labels=labels, comparison_dates=comparisons,
-                updated=rows[-1]['date'], fetched=snapshot['reviewed'], manual=True,
+                updated=rows[-1]['date'], fetched=meta.get('reviewed', snapshot['reviewed']), manual=True,
                 source='기업 공식 IR·공시', source_url=refs[rows[-1]['date']]['url'],
                 description=meta['fiscal']+'. '+note, span_gaps=False,
                 series=series, default_series=list(meta.get(metric+'_default',fields.values())),

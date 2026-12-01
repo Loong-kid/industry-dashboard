@@ -55,7 +55,8 @@
     "2025-09-30": "2025 Q3",
     "2025-12-31": "2025 Q4",
     "2026-03-31": "2026 Q1",
-    "2026-06-30": "2026 Q2"
+    "2026-06-30": "2026 Q2",
+    "2026-09-30": "2026 Q3"
   },
   "comparison_dates": {
     "2014-03-31": {
@@ -257,13 +258,17 @@
     "2026-06-30": {
       "year_ago": "2025-06-30",
       "quarter_ago": "2026-03-31"
+    },
+    "2026-09-30": {
+      "year_ago": "2025-09-30",
+      "quarter_ago": "2026-06-30"
     }
   },
-  "updated": "2026-06-30",
-  "fetched": "2026-10-15",
+  "updated": "2026-09-30",
+  "fetched": "2026-12-01",
   "manual": true,
   "source": "기업 공식 IR·공시",
-  "source_url": "https://mis-prod-koce-homepage-cdn-01-blob-ep.azureedge.net/web/attach/13571040283022005.pdf",
+  "source_url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001715&dcmNo=11661287&eleId=23&offset=411700&length=32791&dtd=dart4.xsd",
   "description": "12월 결산. 공식 분기 현금흐름표의 연결 유형자산 취득 지출입니다. Solidigm을 포함하며 DRAM·NAND·SSD 제품별 투자로 분리되지 않습니다. 무형자산은 제외됩니다.",
   "span_gaps": false,
   "series": {
@@ -467,6 +472,10 @@
       [
         "2026-06-30",
         10.671
+      ],
+      [
+        "2026-09-30",
+        12.669806
       ]
     ]
   },
@@ -723,6 +732,21 @@
       "url": "https://mis-prod-koce-homepage-cdn-01-blob-ep.azureedge.net/web/attach/13571040283022005.pdf",
       "label": "2026 Q2",
       "pdf_page": 15
+    },
+    "2026-09-30": {
+      "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001715&dcmNo=11661287&eleId=23&offset=411700&length=32791&dtd=dart4.xsd",
+      "label": "9개월 누적 현금흐름표",
+      "supporting_sources": [
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001715&dcmNo=11661287&eleId=23&offset=411700&length=32791&dtd=dart4.xsd",
+          "label": "9개월 누적 현금흐름표"
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20260814003509&dcmNo=11537406&eleId=23&offset=465233&length=32017&dtd=dart4.xsd",
+          "label": "6개월 누적 현금흐름표"
+        }
+      ],
+      "source_separator": " / "
     }
   },
   "table_limit": 100,

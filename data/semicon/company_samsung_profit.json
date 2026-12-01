@@ -55,7 +55,8 @@
     "2025-09-30": "2025 Q3",
     "2025-12-31": "2025 Q4",
     "2026-03-31": "2026 Q1",
-    "2026-06-30": "2026 Q2"
+    "2026-06-30": "2026 Q2",
+    "2026-09-30": "2026 Q3"
   },
   "comparison_dates": {
     "2014-03-31": {
@@ -257,13 +258,17 @@
     "2026-06-30": {
       "year_ago": "2025-06-30",
       "quarter_ago": "2026-03-31"
+    },
+    "2026-09-30": {
+      "year_ago": "2025-09-30",
+      "quarter_ago": "2026-06-30"
     }
   },
-  "updated": "2026-06-30",
-  "fetched": "2026-10-15",
+  "updated": "2026-09-30",
+  "fetched": "2026-12-01",
   "manual": true,
   "source": "기업 공식 IR·공시",
-  "source_url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2026_2Q_conference_eng.pdf",
+  "source_url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2026_3Q_conference_eng.pdf",
   "description": "12월 결산. 메모리 단독 영업이익은 별도 분기 공시하지 않아 DS 영업이익과 연결 영업이익을 표시합니다. DS에는 파운드리·System LSI도 포함됩니다. 2014~2021년은 당시 Semiconductor 사업부, 2022년부터는 DS 기준입니다. 과거 Display를 포함한 DS 전체를 반도체 실적으로 사용하지 않았습니다.",
   "span_gaps": false,
   "series": {
@@ -467,6 +472,10 @@
       [
         "2026-06-30",
         89.2
+      ],
+      [
+        "2026-09-30",
+        106.5
       ]
     ],
     "연결 영업이익": [
@@ -669,6 +678,10 @@
       [
         "2026-06-30",
         89.5
+      ],
+      [
+        "2026-09-30",
+        107.440482
       ]
     ]
   },
@@ -1391,6 +1404,23 @@
           "url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2026_2Q_conference_eng.pdf",
           "label": "2026 Q2",
           "pdf_page": 7
+        }
+      ],
+      "source_separator": " / "
+    },
+    "2026-09-30": {
+      "url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2026_3Q_conference_eng.pdf",
+      "label": "DS 영업이익",
+      "pdf_page": 13,
+      "supporting_sources": [
+        {
+          "url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2026_3Q_conference_eng.pdf",
+          "label": "DS 영업이익",
+          "pdf_page": 13
+        },
+        {
+          "url": "https://dart.fss.or.kr/report/viewer.do?rcpNo=20261116001482&dcmNo=11660641&eleId=21&offset=212551&length=24769&dtd=dart4.xsd",
+          "label": "연결 손익계산서"
         }
       ],
       "source_separator": " / "

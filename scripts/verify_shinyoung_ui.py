@@ -52,7 +52,7 @@ def verify(base):
                     page.locator('#range-picker [data-range="1y"]').click()
                     page.wait_for_function('state.range==="1y" && !document.querySelector(".page-loading")')
                     for key in keys:
-                        assert page.evaluate('(key)=>state.docs.get(key).updated',key) == '2026-11-13'
+                        assert page.evaluate('(path)=>state.docs.get(path).updated',f'data/{industry}/{key}.json') == '2026-11-13'
                     assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
                     page.locator('#range-picker [data-range="all"]').click()
                     page.wait_for_function('state.range==="all" && !document.querySelector(".page-loading")')

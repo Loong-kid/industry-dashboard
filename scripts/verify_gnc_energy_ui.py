@@ -43,7 +43,7 @@ def verify(base):
                 page.wait_for_function('state.range==="3y" && !document.querySelector(".page-loading")')
                 assert page.evaluate('Object.keys(Chart.instances).length')==4
                 root=page.get_by_role('region',name='지엔씨에너지 공시 모니터',exact=True)
-                doc=page.evaluate('state.docs.get("gnc_disclosures")')
+                doc=page.evaluate('state.docs.get("data/datacenter/gnc_disclosures.json")')
                 contracts=root.get_by_role('region',name='지엔씨에너지 공급계약',exact=True)
                 csearch=root.get_by_label('계약·상대방 검색',exact=True)
                 csearch.fill('안산 AIDC');expect(contracts.locator('tbody>tr')).to_have_count(1)

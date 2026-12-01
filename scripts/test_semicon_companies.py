@@ -28,7 +28,7 @@ class QuarterlyFinancials(unittest.TestCase):
         for company in ['samsung','hynix','tsmc','smic','umc']:
             rows=self.snapshot['companies'][company]['quarters']
             self.assertEqual(rows[0]['date'],'2014-03-31')
-            self.assertEqual(len(rows),50)
+            self.assertEqual(len(rows),51 if company in ('samsung','hynix','tsmc') else 50)
         rows=self.snapshot['companies']['micron']['quarters']
         self.assertEqual(rows[0]['date'],'2013-11-28')
         self.assertEqual(len(rows),52)
@@ -134,7 +134,8 @@ class QuarterlyFinancials(unittest.TestCase):
         self.assertEqual(len(self.docs),27)
         catalog = json.loads((ROOT/'data/catalog.json').read_text(encoding='utf-8'))
         semicon = next(i for i in catalog['industries'] if i['id']=='semicon')
-        linked = {id for s in semicon['sections'] if s.get('tab') in ['memory','foundry','ssd'] for id in s['indicators']}
+        linked = {id for s in semicon['sections'] if s.get('tab') in ['memory','foundry','ssd']
+                  and s.get('layout')=='financial' for id in s['indicators']}
         self.assertEqual(linked,set(self.docs))
         for id,doc in self.docs.items():
             self.assertEqual(json.loads((ROOT/f'data/semicon/{id}.json').read_text(encoding='utf-8')),doc)

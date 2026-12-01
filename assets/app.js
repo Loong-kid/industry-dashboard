@@ -19,8 +19,8 @@ const state = {
   range: "1y",
   tableRange: {}, // 테이블(수주내역·오더북)별 독립 기간필터. indicator id → range. 전역 range와 분리
   charts: [], // 렌더된 Chart 인스턴스 (재렌더 시 destroy)
-  docs: new Map(), // indicator id → data json 캐시
-  docErrors: new Map(), // indicator id → 불러오기 실패 사유. 404(아직 수집 전)는 여기 안 담김
+  docs: new Map(), // 데이터 경로 → JSON 캐시
+  docErrors: new Map(), // 데이터 경로 → 불러오기 실패 사유. 404는 미수록
 };
 let dismissFinancialMemo = () => {};
 
@@ -335,7 +335,7 @@ async function renderIndustry(options = {}) {
     try {
       const [doc, expansion] = await Promise.all([loadDoc("expansion", "investments"), import("./expansion.js")]);
       if (mySeq !== renderSeq) return;
-      const err = state.docErrors.get("investments");
+      const err = docError("expansion", "investments");
       content.append(err || !doc ? errorCard("expansion", "investments", err || "공시 목록을 불러오지 못했습니다.") : expansion.render(doc));
       renderFootStatus(doc?.updated || "", doc?.fetched ? [{name: "증설 투자", fetched: doc.fetched}] : [], ind);
     } catch (e) { if (mySeq === renderSeq) content.append(errorCard("expansion", "investments", e.message)); }
@@ -515,7 +515,7 @@ async function renderIndustry(options = {}) {
     try {
       const [doc, module] = await Promise.all([loadDoc("semicon", "korea_equipment_universe"), import("./korea-equipment.js")]);
       if (mySeq !== renderSeq) return;
-      const err = state.docErrors.get("korea_equipment_universe");
+      const err = docError("semicon", "korea_equipment_universe");
       const guide = err ? errorCard("semicon", "korea_equipment_universe", err) : module.renderGuide(doc, state.subtab);
       if (guide) content.appendChild(guide);
     } catch (e) {
@@ -530,7 +530,7 @@ async function renderIndustry(options = {}) {
       const docs = await Promise.all(ids.map(id => loadDoc("vrar", id)));
       if (mySeq !== renderSeq) return;
       ids.forEach((id, i) => {
-        const error = state.docErrors.get(id);
+        const error = docError("vrar", id);
         if (error || !docs[i]) content.appendChild(errorCard("vrar", id, error || "자료를 불러오지 못했습니다."));
         else content.appendChild(id === "reference_tables" ? tables.renderDevices(docs[i]) : tables.renderContracts(docs[i]));
       });
@@ -542,7 +542,7 @@ async function renderIndustry(options = {}) {
     try {
       const [doc, vrar] = await Promise.all([loadDoc("vrar", "universe"), import("./vrar.js")]);
       if (mySeq !== renderSeq) return;
-      const err = state.docErrors.get("universe");
+      const err = docError("vrar", "universe");
       content.appendChild(err ? errorCard("vrar", "universe", err) : vrar.renderOverview(doc));
     } catch (e) {
       if (mySeq === renderSeq) content.appendChild(errorCard("vrar", "universe", e.message));
@@ -555,7 +555,7 @@ async function renderIndustry(options = {}) {
     try {
       const [doc, drone] = await Promise.all([loadDoc("drone", "universe"), import("./drone.js")]);
       if (mySeq !== renderSeq) return;
-      const err = state.docErrors.get("universe");
+      const err = docError("drone", "universe");
       content.appendChild(err ? errorCard("drone", "universe", err) : drone.renderOverview(doc));
     } catch (e) {
       if (mySeq === renderSeq) content.appendChild(errorCard("drone", "universe", e.message));
@@ -599,7 +599,7 @@ async function renderIndustry(options = {}) {
     try {
       const [doc, calls] = await Promise.all([loadDoc("semicon", "aixtron_calls"), import("./aixtron-calls.js")]);
       if (mySeq !== renderSeq) return;
-      const err = state.docErrors.get("aixtron_calls");
+      const err = docError("semicon", "aixtron_calls");
       content.appendChild(err || !doc ? errorCard("semicon", "aixtron_calls", err || "컨콜 목록을 불러오지 못했습니다.") : calls.render(doc));
       renderFootStatus(doc?.updated || "", [], ind);
     } catch (e) { if (mySeq === renderSeq) content.appendChild(errorCard("semicon", "aixtron_calls", e.message)); }
@@ -610,7 +610,7 @@ async function renderIndustry(options = {}) {
   if (irLibrary) {
     const doc = await loadDoc("semicon", "photomask_ir_library");
     if (mySeq !== renderSeq) return;
-    const err = state.docErrors.get("photomask_ir_library");
+    const err = docError("semicon", "photomask_ir_library");
     content.appendChild(err ? errorCard("semicon", "photomask_ir_library", err) : renderPhotomaskLibrary(doc));
     loading.remove();
     renderFootStatus(doc?.updated || "", doc ? [{name: doc.name, fetched: doc.fetched, stale: staleDays(doc)}] : [], ind);
@@ -716,7 +716,7 @@ async function renderIndustry(options = {}) {
         const sourceDoc = await loadDoc(dataIndustry, indicatorId);
         if (mySeq !== renderSeq) return; // 새 탭 렌더가 시작됨 → stale 렌더 중단
         const doc = processFamily && sourceDoc ? processFamily(sourceDoc, section.process_family) : sourceDoc;
-        const err = state.docErrors.get(indicatorId);
+        const err = docError(dataIndustry, indicatorId);
         content.appendChild(err ? errorCard(dataIndustry, indicatorId, err) : renderer(doc));
         if (doc && doc.updated > latestUpdate) latestUpdate = doc.updated;
         if (doc) collected.push({ name: doc.name || indicatorId, fetched: doc.fetched, stale: staleDays(doc) });
@@ -738,7 +738,7 @@ async function renderIndustry(options = {}) {
     for (const indicatorId of section.indicators) {
       const doc = await loadDoc(dataIndustry, indicatorId);
       if (mySeq !== renderSeq) return; // 새 탭 렌더가 시작됨 → stale 렌더 중단
-      const err = state.docErrors.get(indicatorId);
+      const err = docError(dataIndustry, indicatorId);
       grid.appendChild(err ? errorCard(dataIndustry, indicatorId, err) : renderCard(doc, indicatorId));
       if (doc && doc.updated > latestUpdate) latestUpdate = doc.updated;
       if (doc) collected.push({ name: doc.name || indicatorId, fetched: doc.fetched, stale: staleDays(doc) });
@@ -752,12 +752,12 @@ async function renderIndustry(options = {}) {
       const indicatorId = "comm_mineral_supply";
       const doc = await loadDoc(ind.id, indicatorId);
       if (mySeq !== renderSeq) return;
-      const err = state.docErrors.get(indicatorId);
+      const err = docError(ind.id, indicatorId);
       let world = null;
       if (section.minerals.includes("MNRL0008")) {
         world = await loadDoc(ind.id, "comm_copper_world_supply");
         if (mySeq !== renderSeq) return;
-        const worldError = state.docErrors.get("comm_copper_world_supply");
+        const worldError = docError(ind.id, "comm_copper_world_supply");
         if (worldError) content.appendChild(errorCard(ind.id, "comm_copper_world_supply", worldError));
         if (world) collected.push({name: world.name, fetched: world.fetched, stale: staleDays(world)});
       }
@@ -785,7 +785,7 @@ async function renderIndustry(options = {}) {
       for (const indicatorId of company.indicators) {
         const doc = await loadDoc(ind.id, indicatorId);
         if (mySeq !== renderSeq) return;
-        const err = state.docErrors.get(indicatorId);
+        const err = docError(ind.id, indicatorId);
         companyGrid.appendChild(err ? errorCard(ind.id, indicatorId, err) : renderCard(doc, indicatorId));
         if (doc && doc.updated > latestUpdate) latestUpdate = doc.updated;
         if (doc) collected.push({name: doc.name, fetched: doc.fetched, stale: staleDays(doc)});
@@ -801,7 +801,7 @@ async function renderIndustry(options = {}) {
     try {
       const [doc, hybe] = await Promise.all([loadDoc("entertainment", "hybe_labels"), import("./entertainment-hybe.js")]);
       if (mySeq !== renderSeq) return;
-      const err = state.docErrors.get("hybe_labels");
+      const err = docError("entertainment", "hybe_labels");
       content.appendChild(err || !doc ? errorCard("entertainment", "hybe_labels", err || "레이블 자료를 불러오지 못했습니다.") : hybe.render(doc, {createFinancialCard}));
       if (doc) collected.push({name: doc.name, fetched: doc.fetched, stale: staleDays(doc)});
     } catch (e) { if (mySeq === renderSeq) content.appendChild(errorCard("entertainment", "hybe_labels", e.message)); }
@@ -810,7 +810,7 @@ async function renderIndustry(options = {}) {
     try {
       const [doc, quantum] = await Promise.all([loadDoc("quantum", "universe"), import("./quantum.js")]);
       if (mySeq !== renderSeq) return;
-      const err = state.docErrors.get("universe");
+      const err = docError("quantum", "universe");
       content.appendChild(err ? errorCard("quantum", "universe", err) : quantum.renderOverview(doc));
       if (doc) collected.push({name: doc.name, fetched: doc.fetched, stale: staleDays(doc)});
       if (doc?.updated > latestUpdate) latestUpdate = doc.updated;
@@ -897,24 +897,38 @@ function renderFootStatus(latestUpdate, collected, ind) {
 }
 
 async function loadDoc(industryId, indicatorId) {
-  if (state.docs.has(indicatorId)) return state.docs.get(indicatorId);
+  const path = docPath(industryId, indicatorId);
+  if (state.docs.has(path)) return state.docs.get(path);
+  const bust = state.bust;
   let doc = null;
-  state.docErrors.delete(indicatorId);
+  let error = null;
   try {
-    const url = `data/${industryId}/${indicatorId}.json` + (state.bust ? `?t=${state.bust}` : "");
+    const url = path + (bust ? `?t=${bust}` : "");
     const res = await fetch(url);
     if (res.ok) doc = await res.json();
-    else if (res.status !== 404) state.docErrors.set(indicatorId, `HTTP ${res.status}`);
+    else if (res.status !== 404) error = `HTTP ${res.status}`;
     // 404는 아직 수집 전인 지표 — 정상적인 빈 카드로 둔다
   } catch (e) {
     // 네트워크 오류 또는 JSON 파싱 실패(= 파일이 깨짐). 빈 카드로 삼키면 안 되는 경우다.
-    state.docErrors.set(indicatorId, (e && e.message) || "네트워크 오류");
+    error = (e && e.message) || "네트워크 오류";
   }
   if (doc && industryId === "semicon" && typeof MOCVDCapexOverlay !== "undefined" && MOCVDCapexOverlay.issuers[indicatorId]) {
     doc = MOCVDCapexOverlay.attach(doc, await loadDoc(industryId, "mocvd_capex_guidance"));
   }
-  state.docs.set(indicatorId, doc);
+  if (bust === state.bust) {
+    state.docs.set(path, doc);
+    if (error) state.docErrors.set(path, error);
+    else state.docErrors.delete(path);
+  }
   return doc;
+}
+
+function docPath(industryId, indicatorId) {
+  return `data/${industryId}/${indicatorId}.json`;
+}
+
+function docError(industryId, indicatorId) {
+  return state.docErrors.get(docPath(industryId, indicatorId));
 }
 
 // refresh.js가 갱신 완료 후 호출: 캐시 무효화 + 재렌더 (Pages CDN 우회용 캐시버스트)

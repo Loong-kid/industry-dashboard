@@ -25,7 +25,7 @@ def verify(base):
                     page.wait_for_function('(market)=>typeof state!=="undefined" && state.industry?.id==="momentum" && state.subtab===market && !document.querySelector(".page-loading")',arg=market)
                     root=page.get_by_role('region',name=name+' 산업 가격 모멘텀',exact=True)
                     expect(root).to_be_visible()
-                    doc=page.evaluate('(market)=>state.docs.get("momentum_"+market)',market)
+                    doc=page.evaluate('(market)=>state.docs.get("data/momentum/momentum_"+market+".json")',market)
                     total=len(doc['rows'])
                     rows=root.locator('tbody tr[data-industry-id]')
                     expect(rows).to_have_count(total)
