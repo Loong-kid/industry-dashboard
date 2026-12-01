@@ -4,7 +4,7 @@
       "id": "shipbuilding",
       "name": "조선",
       "icon": "🚢",
-      "cadence": "클락슨 신조선가·중고선가·발주량은 신영 위클리 PDF에서 수동 추출(주 1회, PDF 저장 후 실행). DART 4사 수주는 매일 자동, asiasis 오더북은 수동.",
+      "cadence": "클락슨 신조선가·중고선가·발주량은 신영 위클리 PDF에서 수동 추출(주 1회, PDF 저장 후 실행). DART 4사 수주는 매일 자동, asiasis 오더북은 수동. 상장 조선·기자재·일본 기업 주가는 매일 18:40(KST)에 확정 종가를 확인합니다. KRW·JPY이며 미제공 종가와 상장 전 이력은 채우지 않습니다.",
       "sections": [
         {
           "title": "신조선가",
@@ -75,11 +75,40 @@
           "tab": "market"
         },
         {
+          "tab": "builders",
+          "title": "HD현대중공업 · 329180.KS",
+          "indicators": [
+            "stock_price_hhi"
+          ]
+        },
+        {
+          "tab": "builders",
+          "title": "삼성중공업 · 010140.KS",
+          "indicators": [
+            "stock_price_samsung_heavy"
+          ]
+        },
+        {
+          "tab": "builders",
+          "title": "한화오션 · 042660.KS",
+          "indicators": [
+            "stock_price_hanwha_ocean"
+          ]
+        },
+        {
+          "tab": "builders",
+          "title": "HD한국조선해양 · 009540.KS",
+          "indicators": [
+            "stock_price_ksoe"
+          ]
+        },
+        {
           "tab": "engines",
           "title": "HD현대중공업 · 엔진기계 부문",
           "layout": "financial",
           "supply_note": "HD현대중공업 공식 IR의 엔진기계 부문 실적. 선박용 엔진, 디젤 발전설비, 펌프·유체기계 등을 포함합니다.",
           "indicators": [
+            "stock_price_hhi",
             "company_hhi_engine_segment_revenue",
             "company_hhi_engine_segment_profit"
           ]
@@ -90,6 +119,7 @@
           "layout": "financial",
           "supply_note": "선박용 저속·이중연료 엔진·발전·부품·서비스 등을 포함한 회사 전체 실적.",
           "indicators": [
+            "stock_price_hanwha_engine",
             "company_hanwha_engine_revenue",
             "company_hanwha_engine_profit",
             "company_hanwha_engine_netincome"
@@ -101,6 +131,7 @@
           "layout": "financial",
           "supply_note": "선박용 저속 엔진·엔진 부품·서비스 등을 포함한 회사 전체 실적.",
           "indicators": [
+            "stock_price_hd_marine_engine",
             "company_hd_marine_engine_revenue",
             "company_hd_marine_engine_profit",
             "company_hd_marine_engine_netincome"
@@ -112,6 +143,7 @@
           "layout": "financial",
           "supply_note": "선박·육상 발전용 민수 엔진 외 방산용 특수 엔진·전자통신을 포함한 회사 전체 실적.",
           "indicators": [
+            "stock_price_stx_engine",
             "company_stx_engine_revenue",
             "company_stx_engine_profit",
             "company_stx_engine_netincome"
@@ -123,6 +155,7 @@
           "layout": "financial",
           "supply_note": "선박 엔진용 밸브·형단조 등과 연결 종속기업을 포함한 회사 전체 실적.",
           "indicators": [
+            "stock_price_ksp",
             "company_ksp_revenue",
             "company_ksp_profit",
             "company_ksp_netincome"
@@ -134,6 +167,7 @@
           "layout": "financial",
           "supply_note": "실린더 라이너 등 엔진 부품과 해당 기간 연결 종속기업을 포함한 회사 전체 실적.",
           "indicators": [
+            "stock_price_cape",
             "company_cape_revenue",
             "company_cape_profit",
             "company_cape_netincome"
@@ -145,6 +179,7 @@
           "layout": "financial",
           "supply_note": "선박 엔진 구조부품·산업 부품 등과 연결 종속기업을 포함한 회사 전체 실적.",
           "indicators": [
+            "stock_price_inhwa",
             "company_inhwa_revenue",
             "company_inhwa_profit",
             "company_inhwa_netincome"
@@ -156,9 +191,38 @@
           "layout": "financial",
           "supply_note": "엔진·기자재 AM/MRO·벙커링·친환경 개조·디지털 솔루션 등을 포함한 회사 전체 실적.",
           "indicators": [
+            "stock_price_hd_marine_solution",
             "company_hd_marine_solution_revenue",
             "company_hd_marine_solution_profit",
             "company_hd_marine_solution_netincome"
+          ]
+        },
+        {
+          "tab": "japan",
+          "title": "미쓰비시중공업 · 7011.T",
+          "indicators": [
+            "stock_price_mhi"
+          ]
+        },
+        {
+          "tab": "japan",
+          "title": "가와사키중공업 · 7012.T",
+          "indicators": [
+            "stock_price_kawasaki"
+          ]
+        },
+        {
+          "tab": "japan",
+          "title": "미쓰이E&S · 7003.T",
+          "indicators": [
+            "stock_price_mitsui_es"
+          ]
+        },
+        {
+          "tab": "japan",
+          "title": "나무라조선소 · 7014.T",
+          "indicators": [
+            "stock_price_namura"
           ]
         }
       ],
@@ -168,6 +232,13 @@
           "name": "시장·수주",
           "default_range": "1y",
           "description": "기존 조선 시장지표·국내 수주 내역·글로벌 오더북입니다."
+        },
+        {
+          "id": "builders",
+          "name": "국내 조선사",
+          "default_range": "all",
+          "auto_collect_time": "18:40",
+          "description": "HD현대중공업·삼성중공업·한화오션과 HD한국조선해양의 보통주 주가입니다. 한국조선해양은 지주 성격이며 다른 상장 종목과 구분합니다. 가격은 KRW, 데이터는 실제 확보한 상장 이력부터입니다."
         },
         {
           "id": "engines",
@@ -192,6 +263,13 @@
           "auto_collect_time": "09:30",
           "cadence": "공개 정기 재무제표와 잠정 공시를 매일 확인합니다. 확정 실적은 분기·반기·사업보고서 발표 후, 잠정실적은 공정공시 후 반영합니다.",
           "description": "HD현대마린솔루션의 엔진·기자재 유지보수, 벙커링, 친환경 개조, 디지털 사업을 포함한 회사 전체 실적입니다. 엔진 제조사와 사업 모델을 구분해 봅니다. 금액은 USD이며 원화 원자료·평균환율은 메모에 보존합니다."
+        },
+        {
+          "id": "japan",
+          "name": "일본 조선·중공업",
+          "default_range": "all",
+          "auto_collect_time": "18:40",
+          "description": "미쓰비시중공업·가와사키중공업·미쓰이E&S·나무라조선소의 엔화 주가입니다. 종합중공업과 엔진·항만장비 업체를 포함하며 조선 부문만의 가격이 아닙니다. 확인된 종가의 실제 기준일을 각각 표시합니다."
         }
       ]
     },
