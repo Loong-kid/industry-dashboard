@@ -153,7 +153,7 @@ def decision_list(s, begin, end):
 
 
 def date_in(text):
-    m = re.search(r'(\d{4})년(\d{1,2})월(\d{1,2})일', compact(text))
+    m = re.search(r'(\d{4})(?:년|[./-])(\d{1,2})(?:월|[./-])(\d{1,2})', compact(text))
     return dt.date(*map(int, m.groups())).isoformat() if m else None
 
 
@@ -177,8 +177,10 @@ def parse_plan(html):
     shares = pair(section(r'1[.]취득예정주식\(주\)', r'2[.]취득예정금액\(원\)'))
     amount = pair(section(r'2[.]취득예정금액\(원\)', r'3[.]취득예상기간'))
     period = section(r'3[.]취득예상기간', r'4[.]')
+    start, end = date_in(period.split('종료일')[0]), date_in(period.split('종료일')[-1])
+    if not start or not end: raise ValueError('Decision period not parsed')
     return dict(planned_shares=shares, planned_amount_krw=amount or None,
-                start_date=date_in(period.split('종료일')[0]), end_date=date_in(period.split('종료일')[-1]),
+                start_date=start, end_date=end,
                 purpose=section(r'5[.]취득목적', r'6[.]취득방법'),
                 acquisition_method=section(r'6[.]취득방법', r'7[.]'))
 
@@ -187,7 +189,14 @@ def fetch_plan(listing):
     metadata = CACHE / (listing['receipt'] + '.json')
     if metadata.exists():
         cached = json.loads(metadata.read_text(encoding='utf-8'))
-        if cached.get('parser_version') == 2:
+        if cached.get('parser_version') == 3:
+            return cached
+        # Reparse the immutable original after a parser upgrade without issuing
+        # another request for every historical document.
+        body = CACHE / (cached['document_id'] + '.html')
+        if body.exists():
+            cached.update(parse_plan(body.read_text(encoding='utf-8')), parser_version=3)
+            metadata.write_text(json.dumps(cached, ensure_ascii=False), encoding='utf-8')
             return cached
     with session() as s:
         receipt = listing['receipt']
@@ -211,7 +220,7 @@ def fetch_plan(listing):
         cache.write_text(html, encoding='utf-8')
         result = dict(**listing, **parse_plan(html), document_id=doc, document_url=url,
                     url=BASE + '/common/disclsviewer.do?' + urlencode(dict(method='search', acptno=receipt)),
-                    content_sha256=hashlib.sha256(html.encode()).hexdigest(), parser_version=2)
+                    content_sha256=hashlib.sha256(html.encode()).hexdigest(), parser_version=3)
         metadata.write_text(json.dumps(result, ensure_ascii=False), encoding='utf-8')
         return result
 

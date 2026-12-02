@@ -2,10 +2,15 @@ import json
 import unittest
 from pathlib import Path
 
-from fetch_buybacks import attach_plan, parse_declarations, parse_plan, progress
+from fetch_buybacks import attach_plan, date_in, parse_declarations, parse_plan, progress
 
 
 class BuybacksTests(unittest.TestCase):
+    def test_official_period_date_formats(self):
+        for text in ['시작일2026년 11월 04일', '시작일2026.11.04', '2026-11-04', '2026/11/04']:
+            self.assertEqual(date_in(text), '2026-11-04')
+        self.assertIsNone(date_in('-'))
+
     def test_revised_body_and_notes_do_not_override_target(self):
         html = '''<p>정정 전 취득예정금액 999</p><table><tr><td>
         1. 취득예정주식(주) 보통주식 100 기타주식 -
