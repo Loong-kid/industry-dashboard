@@ -3,8 +3,8 @@
   "name": "양산 프리미엄 · SMM 최신값 누적",
   "unit": "USD/톤",
   "frequency": "daily",
-  "fetched": "2026-12-01",
-  "updated": "2026-12-01",
+  "fetched": "2026-12-03",
+  "updated": "2026-12-02",
   "data_stale_days": 14,
   "source": "SMM 공개 가격 목록",
   "source_url": "https://www.smm.com.cn/price",
@@ -109,6 +109,10 @@
       [
         "2026-12-01",
         400.0
+      ],
+      [
+        "2026-12-02",
+        405.0
       ]
     ],
     "선하증권": [
@@ -211,6 +215,10 @@
       [
         "2026-12-01",
         295.0
+      ],
+      [
+        "2026-12-02",
+        310.0
       ]
     ]
   },
@@ -718,6 +726,26 @@
       "midpoint": 400.0,
       "unit": "USD/metric tonne",
       "source_url": "https://www.smm.com.cn/price"
+    },
+    {
+      "date": "2026-12-02",
+      "provider": "SMM",
+      "contract": "bill_of_lading",
+      "low": 280.0,
+      "high": 340.0,
+      "midpoint": 310.0,
+      "unit": "USD/metric tonne",
+      "source_url": "https://www.smm.com.cn/price"
+    },
+    {
+      "date": "2026-12-02",
+      "provider": "SMM",
+      "contract": "warehouse_warrant",
+      "low": 360.0,
+      "high": 450.0,
+      "midpoint": 405.0,
+      "unit": "USD/metric tonne",
+      "source_url": "https://www.smm.com.cn/price"
     }
   ],
   "description": "SMM 창고증권·선하증권 평균값을 수집한 날짜부터 누적합니다. 과거 이력은 미확보이며, Mysteel 과거 그래프와는 별도 자료입니다.",
@@ -736,9 +764,9 @@
   ],
   "highlight_gaps": true,
   "collection_status": {
-    "checked": "2026-12-01",
+    "checked": "2026-12-03",
     "ok": true,
-    "message": "공개 자료 확인 완료 · 자료 기준일 2026-12-01"
+    "message": "공개 자료 확인 완료 · 자료 기준일 2026-12-02"
   },
   "snapshot_history": true,
   "history_note": "SMM의 수집 시작일은 2026-09-30입니다. 그 이전 과거 이력은 확보하지 못했습니다."
