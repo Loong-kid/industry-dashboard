@@ -1,0 +1,20 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+(async () => {
+  const m = await import('data:text/javascript;base64,' + fs.readFileSync('assets/buybacks.js').toString('base64'));
+  const r = {id:'a', corp_name:'회사', issuer_id:'001', market:'코스피', declared_date:'2026-10-01', start_date:'2026-10-02', end_date:'2026-12-31', planned_shares:100, executed_shares:50, planned_amount_krw:1000, executed_amount_krw:700};
+  assert.equal(m.progress(r), 70); assert.equal(m.progress(r, 'shares'), 50);
+  assert.equal(m.progress({...r, planned_amount_krw:null}), null);
+  assert.equal(m.progress({...r, executed_amount_krw:1100}), 110);
+  assert.equal(m.status(r, '2027-01-01'), 'ended');
+  assert.equal(m.status(r, '2026-10-01'), 'scheduled');
+  assert.equal(m.status({...r, executed_shares:110}, '2026-12-03'), 'reached');
+  const doc={rows:[r, {...r,id:'b',corp_name:'다른',executed_amount_krw:1000}, {...r,id:'c',end_date:'2026-11-01'}]};
+  assert.deepEqual(m.selectRows(doc,{date:'2026-12-03'}).map(x=>x.id),['a']);
+  assert.deepEqual(m.selectRows(doc,{date:'2026-12-03',view:'ended'}).map(x=>x.id),['c']);
+  assert.equal(m.selectRows(doc,{date:'2026-12-03',view:'all',query:'다른'}).length,1);
+  assert.equal(m.selectRows(doc,{date:'2026-12-03',view:'all',sort:'executed'})[0].id,'b');
+  assert.ok(m.csvText([{...r,corp_name:'=1+1'}],'2026-12-03').includes("'=1+1"));
+  assert.ok(fs.readFileSync('assets/app.js','utf8').includes('"momentum", "buybacks", "commodities"'));
+  console.log('Buyback selection, progress, expiry and CSV rules passed');
+})().catch(e=>{console.error(e);process.exit(1);});

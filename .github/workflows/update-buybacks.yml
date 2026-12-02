@@ -1,0 +1,60 @@
+name: update-buybacks
+on:
+  schedule:
+    - cron: '20 23 * * *'
+    - cron: '40 9 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests beautifulsoup4
+      - name: Validate source and matching rules
+        id: precheck
+        continue-on-error: true
+        run: python -m unittest discover -s scripts -p test_buybacks.py -v
+      - name: Validate progress and filtering
+        id: ui
+        continue-on-error: true
+        run: node scripts/test_buybacks.cjs
+      - uses: actions/cache@v4
+        with:
+          path: .cache/buybacks
+          key: buybacks-originals-v1-${{ github.run_id }}
+          restore-keys: buybacks-originals-v1-
+      - name: Collect KIND declarations and actual cumulative executions
+        id: fetch
+        if: steps.precheck.outcome == 'success' && steps.ui.outcome == 'success'
+        continue-on-error: true
+        run: python -u scripts/fetch_buybacks.py
+      - name: Validate refreshed snapshot
+        id: postcheck
+        if: steps.fetch.outcome == 'success'
+        continue-on-error: true
+        run: python -m unittest discover -s scripts -p test_buybacks.py -v
+      - name: Commit buyback snapshot only
+        if: steps.fetch.outcome == 'success' && steps.postcheck.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/buybacks/tracker.json
+          git diff --cached --quiet || git commit -m "chore: refresh actual buyback progress"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
+      - name: Report source or validation failure
+        if: steps.precheck.outcome == 'failure' || steps.ui.outcome == 'failure' || steps.fetch.outcome == 'failure' || steps.postcheck.outcome == 'failure'
+        run: exit 1

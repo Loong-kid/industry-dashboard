@@ -46,7 +46,7 @@ const fs=require('node:fs');
       (i===0||date>history[i-1][0])&&date<=publishedBreadth.market_date&&close>0&&
       (up===null?[down,flat,size].every(value=>value===null):[up,down,flat,size].every(value=>Number.isInteger(value)&&value>=0)&&up+down+flat<=size)));
   }
-  const app=fs.readFileSync('assets/app.js','utf8');assert(app.includes('ids: ["momentum", "commodities", "macro", "ppi"]'));
+  const app=fs.readFileSync('assets/app.js','utf8');assert(app.includes('ids: ["momentum", "buybacks", "commodities", "macro", "ppi"]'));
   const state={catalog,industry:null,subtab:null},location={hash:''};
   const document={querySelectorAll:()=>[],getElementById:()=>({querySelector:()=>null})};
   const route=new Function('state','location','history','document','setRange','renderIndustry',app.slice(app.indexOf('function route()'),app.indexOf('\nfunction setRange'))+'\nreturn route;')(state,location,{},document,()=>{},()=>{});
