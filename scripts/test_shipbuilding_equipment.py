@@ -94,7 +94,7 @@ class EquipmentTests(unittest.TestCase):
         root=Path(__file__).resolve().parents[1]
         catalog=json.loads((root/'data/catalog.json').read_text(encoding='utf8'))
         ship=next(i for i in catalog['industries'] if i['id']=='shipbuilding')
-        self.assertEqual([t['id'] for t in ship['tabs']],['market','builders','engines','engine_parts','aftermarket','japan','containment'])
+        self.assertEqual([t['id'] for t in ship['tabs']],['market','builders','engines','engine_parts','aftermarket','japan','china','containment'])
         market=[s for s in ship['sections'] if s['tab']=='market']
         ids=[id for s in market for id in s['indicators']]
         for original in ['clarksons_nb_index','korea_orders','asiasis_orders','korea_revenue_progress']:

@@ -12,6 +12,9 @@ OUT=ROOT/'data/shipbuilding';CACHE=ROOT/'.cache/shipbuilding-prices'
 YAHOO_MARKETS = {
     'jp': ('Asia/Tokyo', dt.time(15, 30)),
     'fr': ('Europe/Paris', dt.time(17, 35)),
+    'cn': ('Asia/Shanghai', dt.time(15)),
+    'hk': ('Asia/Hong_Kong', dt.time(16, 10)),
+    'sg': ('Asia/Singapore', dt.time(17, 6)),
 }
 
 
@@ -110,7 +113,8 @@ def fetch(key,spec,now,since):
 
 def collect():
     meta=load(META,{});now=dt.datetime.now(dt.timezone.utc);items=list(meta['companies'].items())
-    with ThreadPoolExecutor(max_workers=4) as pool:docs=list(pool.map(lambda item:fetch(*item,now,meta['history_since']),items))
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        docs = list(pool.map(lambda item: fetch(*item, now, item[1].get('price_since', meta['history_since'])), items))
     for doc in docs:save(OUT/(doc['id']+'.json'),doc)
     index=dict(id='shipbuilding_price_index',name='조선 기업 주가 수집 현황',updated=max(d['updated'] for d in docs),fetched=min(d['fetched'] for d in docs),
         checked=now.astimezone(dt.timezone(dt.timedelta(hours=9))).date().isoformat(),

@@ -1,4 +1,4 @@
-"""PBR price bands for the seven shipbuilders."""
+"""PBR price bands for listed shipbuilders."""
 import datetime as dt
 import math
 from bisect import bisect_right
@@ -8,9 +8,11 @@ from statistics import median
 import requests
 
 from fetch_shipbuilding_prices import META, OUT, load, save
-from semicon_valuation_sources import naver_fundamentals, yahoo_fundamentals
+from fetch_semicon_valuation import fx_price_rows
+from semicon_valuation_sources import converted, naver_fundamentals, yahoo_fundamentals
 
-COMPANIES = ('hhi', 'samsung_heavy', 'hanwha_ocean', 'mhi', 'kawasaki', 'mitsui_es', 'namura')
+COMPANIES = ('hhi', 'samsung_heavy', 'hanwha_ocean', 'mhi', 'kawasaki', 'mitsui_es', 'namura',
+             'china_cssc', 'yangzijiang', 'hengli', 'comec')
 BAND_START = '2024-01-01'
 BAND_FACTORS = (.5, .75, 1, 1.25, 1.5)
 MAX_BPS_AGE = 460
@@ -45,7 +47,22 @@ def financials(spec, now):
     return yahoo_fundamentals(payload, symbol, asof)['bps']
 
 
-def build_band(key, spec, price, bps_rows, checked):
+def exchange_rates(source, target, since, now):
+    # Both legs have to use the same observation date.
+    params = dict(interval='1d', period1=int(since.timestamp()), period2=int(now.timestamp()))
+    legs = []
+    for currency in (source, target):
+        payload = download(f'https://query1.finance.yahoo.com/v8/finance/chart/{currency}=X', **params)
+        legs.append(dict(fx_price_rows(payload, 'USD', currency, now.date().isoformat(), int(now.timestamp()))))
+    base, quote = legs
+    rates = [[date, quote[date] / base[date]] for date in sorted(base.keys() & quote.keys())]
+    if not rates:
+        raise ValueError('No common FX closes')
+    return rates
+
+
+def build_band(key, spec, price, bps_rows, checked, fx=None):
+    fx = fx or {}
     dates = [dt.date.fromisoformat(row[0]) for row in bps_rows]
     known_bps = []
     ratios = []
@@ -55,8 +72,8 @@ def build_band(key, spec, price, bps_rows, checked):
         if index < 0:
             continue
         if (day - dates[index]).days <= MAX_BPS_AGE and bps_rows[index][1] > 0:
-            bps = bps_rows[index][1]
-            if date >= BAND_START:
+            bps = converted(bps_rows[index], date, spec['currency'], fx)
+            if bps is not None and date >= BAND_START:
                 ratios.append(close / bps)
         else:
             bps = None
@@ -76,6 +93,7 @@ def build_band(key, spec, price, bps_rows, checked):
     source = 'NAVER/FnGuide 실제 BPS' if spec['market'] == 'kr' else 'Yahoo Finance · 보통주 귀속 자본과 기말 유통주식수'
     source_url = (f"https://finance.naver.com/item/main.naver?code={spec['symbol'].split('.')[0]}"
                   if spec['market'] == 'kr' else f"https://finance.yahoo.com/quote/{spec['symbol']}/balance-sheet/")
+    fx_notes = [dict(label='환율', value='위안화 BPS를 거래 통화로 환산합니다. 해당 거래일까지 확보된 최근 일별 USD 교차환율을 사용합니다.')] if fx else []
     return dict(
         id='pbr_band_' + key, name=spec['name'] + ' · PBR 밴드', ticker=spec['symbol'],
         unit=spec['currency'], frequency='daily', frequency_label='일별 종가 · 결산 BPS',
@@ -84,11 +102,13 @@ def build_band(key, spec, price, bps_rows, checked):
         source=source, source_url=source_url, methodology_url=spec['source_url'],
         bps_history=bps_rows, split_basis=price.get('splits', []), band_multiples=multiples, median_pbr=round(base, 4),
         latest_pbr=round(close / bps, 4) if bps else None, latest_bps_date=basis_date if bps else None,
+        latest_bps=round(bps, 8) if bps else None,
         description=result + '. 전사 연결 기준입니다.',
         basis_details=[
             dict(label='산식', value='PBR은 종가 ÷ 양의 BPS입니다. 밴드 가격은 BPS × 표시 배수입니다.'),
             dict(label='배수 기준', value=f'{BAND_START} 이후 확보된 유효 일별 PBR 중앙값 {base:.2f}배의 0.5·0.75·1·1.25·1.5배입니다.'),
             dict(label='보고 BPS', value=source + '를 사용합니다. 일본은 공급자의 분할 반영 주식수와 분할 반영 종가를 사용합니다.'),
+            *fx_notes,
             dict(label='이력·시점', value=f'{known_bps[0][0]}부터 확보했습니다. 결산 기준으로 계산해 실제 공시일보다 앞서 반영될 수 있습니다. BPS가 0 이하이거나 460일을 넘으면 밴드를 비웁니다.'),
         ],
         collection_status=dict(ok=True, checked=checked, message='BPS와 확정 종가 확인 완료'),
@@ -104,7 +124,7 @@ def collect_company(key, spec, now):
         if price['ticker'] != spec['symbol'] or price['unit'] != spec['currency']:
             raise ValueError('Price identity or currency mismatch')
         fresh = [row for row in financials(spec, now)
-                 if row[2] == spec['currency'] and math.isfinite(row[1])]
+                 if row[0] >= spec.get('pbr_since', '') and math.isfinite(row[1])]
         if not fresh or (previous and fresh[-1][0] < previous['bps_history'][-1][0]):
             raise ValueError('No current reported BPS')
         # The vendor can restate per-share history after a split. Rebuild
@@ -121,7 +141,11 @@ def collect_company(key, spec, now):
             previous_rows = previous.get('bps_history', [])
         rows = {row[0]: row for row in previous_rows}
         rows.update({row[0]: row for row in fresh})
-        doc = build_band(key, spec, price, [rows[date] for date in sorted(rows)], checked)
+        bps_rows = [rows[date] for date in sorted(rows)]
+        since = dt.datetime.fromisoformat(bps_rows[0][0]).replace(tzinfo=dt.timezone.utc) - dt.timedelta(days=7)
+        fx = {source + spec['currency']: exchange_rates(source, spec['currency'], since, now)
+              for source in {row[2] for row in bps_rows} - {spec['currency']}}
+        doc = build_band(key, spec, price, bps_rows, checked, fx)
         if not price.get('collection_status', {}).get('ok'):
             doc['collection_status'].update(ok=False, message='최근 종가 확인 필요 · 확인된 종가로 계산')
     except (requests.RequestException, ValueError, ArithmeticError, KeyError, IndexError) as error:

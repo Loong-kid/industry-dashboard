@@ -233,6 +233,38 @@
           ]
         },
         {
+          "tab": "china",
+          "title": "중국선박 · 600150.SS",
+          "indicators": [
+            "stock_price_china_cssc",
+            "pbr_band_china_cssc"
+          ]
+        },
+        {
+          "tab": "china",
+          "title": "양쯔장조선 · BS6.SI",
+          "indicators": [
+            "stock_price_yangzijiang",
+            "pbr_band_yangzijiang"
+          ]
+        },
+        {
+          "tab": "china",
+          "title": "헝리중공업(쑹파) · 603268.SS",
+          "indicators": [
+            "stock_price_hengli",
+            "pbr_band_hengli"
+          ]
+        },
+        {
+          "tab": "china",
+          "title": "중선방무(COMEC) · 0317.HK",
+          "indicators": [
+            "stock_price_comec",
+            "pbr_band_comec"
+          ]
+        },
+        {
           "tab": "containment",
           "title": "보냉재 3사 주가",
           "indicators": [
@@ -328,6 +360,13 @@
           "default_range": "all",
           "auto_collect_time": "18:40",
           "description": "미쓰비시중공업·가와사키중공업·미쓰이E&S·나무라조선소의 엔화 주가와 전사 기준 PBR 밴드입니다. 확인된 종가의 실제 기준일을 각각 표시합니다."
+        },
+        {
+          "id": "china",
+          "name": "중국 조선사",
+          "default_range": "all",
+          "auto_collect_time": "18:40",
+          "description": "중국선박·양쯔장조선·헝리중공업·중선방무의 주가와 PBR 밴드입니다. 종가는 각 상장 시장의 통화(CNY·SGD·HKD)로 표시합니다."
         },
         {
           "id": "containment",

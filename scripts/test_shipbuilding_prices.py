@@ -63,21 +63,22 @@ class ShipbuildingPriceTests(unittest.TestCase):
             self.assertEqual(result['collection_status']['checked'],'2026-12-02')
 
     def test_all_listed_issuers_have_ordered_native_currency_history(self):
-        self.assertEqual(len(self.registry),18)
-        index=load(OUT/'shipbuilding_price_index.json',{});self.assertEqual(len(index['companies']),18)
+        self.assertEqual(len(self.registry),22)
+        index=load(OUT/'shipbuilding_price_index.json',{});self.assertEqual(len(index['companies']),22)
         for key,spec in self.registry.items():
             doc=load(OUT/('stock_price_'+key+'.json'),{});rows=doc['series']['종가']
             self.assertEqual(doc['ticker'],spec['symbol']);self.assertEqual(doc['unit'],spec['currency'])
             self.assertEqual([r[0] for r in rows],sorted({r[0] for r in rows}));self.assertTrue(all(v>0 for _,v in rows))
-            self.assertEqual(doc['updated'],rows[-1][0]);self.assertGreater(len(rows),500)
-            if key not in ('hhi','hd_marine_solution','gtt'):self.assertLessEqual(rows[0][0],'2014-01-06')
+            self.assertEqual(doc['updated'],rows[-1][0]);self.assertGreater(len(rows),250 if key=='hengli' else 500)
+            if 'price_since' in spec:self.assertGreaterEqual(rows[0][0],spec['price_since'])
+            elif key not in ('hhi','hd_marine_solution','gtt'):self.assertLessEqual(rows[0][0],'2014-01-06')
         self.assertEqual(load(OUT/'stock_price_hhi.json',{})['series']['종가'][0][0],'2021-09-17')
         self.assertEqual(load(OUT/'stock_price_hd_marine_solution.json',{})['series']['종가'][0][0],'2024-05-08')
 
     def test_existing_equipment_and_new_shipbuilder_price_placements(self):
         ship=next(i for i in load(ROOT/'data/catalog.json',{})['industries'] if i['id']=='shipbuilding')
         placements=[i for s in ship['sections'] for i in s['indicators'] if i.startswith('stock_price_')]
-        self.assertEqual(len(placements),19);self.assertEqual(len(set(placements)),18)
+        self.assertEqual(len(placements),23);self.assertEqual(len(set(placements)),22)
         for key,spec in self.registry.items():
             for tab in spec['tabs']:self.assertTrue(any(s['tab']==tab and 'stock_price_'+key in s['indicators'] for s in ship['sections']))
         for section in [s for s in ship['sections'] if s.get('layout')=='financial' and not s.get('data_industry')]:
