@@ -1,7 +1,7 @@
 name: update-shipbuilding-prices
 on:
   schedule:
-    - cron: '40 9 * * *' # KST 18:40, after both market closes
+    - cron: '40 9 * * *' # KST 18:40, after Korean and Japanese closes
   workflow_dispatch:
 permissions:
   contents: write

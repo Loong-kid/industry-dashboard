@@ -1,4 +1,4 @@
-"""Completed-session stock prices for Korean and Japanese shipbuilding issuers."""
+"""Completed-session stock prices for shipbuilding and containment issuers."""
 import ast,copy,datetime as dt,json,time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -9,6 +9,10 @@ from zoneinfo import ZoneInfo
 ROOT=Path(__file__).resolve().parents[1]
 META=ROOT/'manual/shipbuilding-prices/companies.json'
 OUT=ROOT/'data/shipbuilding';CACHE=ROOT/'.cache/shipbuilding-prices'
+YAHOO_MARKETS = {
+    'jp': ('Asia/Tokyo', dt.time(15, 30)),
+    'fr': ('Europe/Paris', dt.time(17, 35)),
+}
 
 
 def load(path,default):return json.loads(path.read_text(encoding='utf-8')) if path.exists() else default
@@ -37,17 +41,20 @@ def parse_prices(payload,spec,now,since):
         return prices,[],name
     checked=now.astimezone(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
     prices,splits,meta=price_rows(payload,spec['symbol'],spec['currency'],checked,int(now.timestamp()),since)
-    if meta.get('instrumentType')!='EQUITY' or meta.get('exchangeTimezoneName')!='Asia/Tokyo':raise ValueError('Japanese security or timezone mismatch')
+    if meta.get('instrumentType')!='EQUITY' or meta.get('exchangeTimezoneName')!=YAHOO_MARKETS[spec['market']][0]:
+        raise ValueError('Security type or exchange timezone mismatch')
     return prices,splits,meta.get('longName') or meta.get('shortName')
 
 
-def latest_close_missing(payload,now):
+def latest_close_missing(payload,now,market='jp'):
     raw=payload['chart']['result'][0];stamps=raw.get('timestamp',[]);values=raw['indicators']['quote'][0]['close']
     if not stamps or not values or values[-1] is not None:return False
-    day=dt.datetime.fromtimestamp(stamps[-1],ZoneInfo('Asia/Tokyo')).date();local=now.astimezone(ZoneInfo('Asia/Tokyo'))
+    timezone, close_time = YAHOO_MARKETS[market]
+    zone = ZoneInfo(timezone)
+    day=dt.datetime.fromtimestamp(stamps[-1],zone).date();local=now.astimezone(zone)
     # Yahoo can advance currentTradingPeriod to tomorrow while today's final
     # close is still null. Use the missing bar's own local date, not tomorrow.
-    return day<local.date() or day==local.date() and local.time()>=dt.time(15,30)
+    return day<local.date() or day==local.date() and local.time()>=close_time
 
 
 def document(key,spec,prices,splits,name,checked):
@@ -58,10 +65,10 @@ def document(key,spec,prices,splits,name,checked):
         source=provider+' · '+spec['symbol'],source_url=source_url,series={'종가':prices},default_series=['종가'],splits=splits,quote_name=name,
         description=spec['note']+' '+spec['currency']+' 기준 확정 종가이며 배당 재투자는 포함하지 않습니다.',
         basis_details=[dict(label='상장 종목',value=spec['name']+' · '+spec['symbol']+' · '+spec['note']),
-            dict(label='가격 기준',value='한국은 NAVER 수정주가, 일본은 Yahoo Finance의 분할 반영 quote.close를 사용합니다. 공급자가 기업행동을 반영한 과거 가격을 재작성할 수 있으며 수동으로 분할 비율을 다시 적용하지 않습니다.'),
+            dict(label='가격 기준',value=('한국은 NAVER 수정주가를 사용합니다.' if spec['market']=='kr' else 'Yahoo Finance의 분할 반영 quote.close를 사용합니다.') + ' 공급자가 기업행동을 반영한 과거 가격을 재작성할 수 있으며 수동으로 분할 비율을 다시 적용하지 않습니다.'),
             dict(label='확보 기간',value=prices[0][0]+' ~ '+prices[-1][0]+'. 2014년 이후와 실제 확보한 상장 이력만 표시합니다. 상장 전·거래정지·누락 일자를 0 또는 다른 날 가격으로 채우지 않습니다.'),
-            dict(label='통화·범위',value='KRW·JPY의 상장 보통주 전사 가격입니다. 재무 차트의 USD 환산 금액과 단위가 다르며 원화 환산 수익률·부문별 가격이 아닙니다.'),
-            dict(label='갱신',value='매일 18:40(KST) 확인. 일본은 정규장 마감 전 일봉을 제외하며 한국 당일 일봉은 보수적으로 18시 이후에만 사용합니다. 실패 시 마지막 성공 이력·성공 수집일을 유지합니다.')],
+            dict(label='통화·범위',value=spec['currency']+' 기준 상장 보통주 전사 가격입니다.'),
+            dict(label='갱신',value='매일 18:40(KST) 확인. 정규장 마감 전 일봉을 제외하며 한국 당일 일봉은 18시 이후에만 사용합니다. 파리는 정기 수집 시점에 직전 거래일 종가를 사용합니다. 실패 시 마지막 성공 자료를 유지합니다.')],
         collection_status=dict(ok=True,checked=checked,message='확정 종가 확인 완료'))
 
 
@@ -91,7 +98,7 @@ def fetch(key,spec,now,since):
         previous=old.get('series',{}).get('종가',[])
         if previous and (prices[0][0]>previous[0][0] or prices[-1][0]<previous[-1][0] or len(prices)<len(previous)):raise ValueError('Price history regressed')
         doc=document(key,spec,prices,splits,name,checked)
-        if spec['market']=='jp' and latest_close_missing(payload,now):
+        if spec['market'] in YAHOO_MARKETS and latest_close_missing(payload,now,spec['market']):
             doc['collection_status'].update(ok=False,message='공급처의 최근 거래일 종가 미제공 · 확인된 종가까지만 표시',error_type='LatestCloseUnavailable')
         save(CACHE/(key+'.json'),payload)
     except Exception as error:

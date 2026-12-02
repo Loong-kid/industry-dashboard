@@ -231,6 +231,57 @@
             "stock_price_namura",
             "pbr_band_namura"
           ]
+        },
+        {
+          "tab": "containment",
+          "title": "보냉재 3사 주가",
+          "indicators": [
+            "stock_price_hankuk_carbon",
+            "stock_price_dongsung_finetec",
+            "stock_price_gtt"
+          ]
+        },
+        {
+          "tab": "containment",
+          "title": "한국카본 · 017960",
+          "layout": "financial",
+          "data_industry": "natgas",
+          "supply_note": "LNG 보냉재·복합소재·산업 소재를 포함한 연결 실적과 보냉재 수주잔고·사업 비중입니다.",
+          "indicators": [
+            "containment_hankuk_carbon_revenue",
+            "containment_hankuk_carbon_profit",
+            "containment_hankuk_carbon_netincome",
+            "containment_hankuk_backlog",
+            "containment_hankuk_mix"
+          ]
+        },
+        {
+          "tab": "containment",
+          "title": "동성화인텍 · 033500",
+          "layout": "financial",
+          "data_industry": "natgas",
+          "supply_note": "LNG 초저온 보냉재·산업용 소재·가스를 포함한 연결 실적과 수주잔고·가동률입니다.",
+          "indicators": [
+            "containment_dongsung_finetec_revenue",
+            "containment_dongsung_finetec_profit",
+            "containment_dongsung_finetec_netincome",
+            "containment_dongsung_backlog",
+            "containment_dongsung_utilization"
+          ]
+        },
+        {
+          "tab": "containment",
+          "title": "GTT · Euronext Paris",
+          "layout": "financial",
+          "data_industry": "natgas",
+          "supply_note": "LNG 화물창 멤브레인 설계·라이선스와 관련 사업의 연결 실적입니다. 분기 매출, 반기·연간 손익, 화물창 수주잔고·신규 수주를 봅니다.",
+          "indicators": [
+            "containment_gtt_revenue",
+            "containment_gtt_profit",
+            "containment_gtt_netincome",
+            "containment_gtt_backlog",
+            "containment_gtt_orders"
+          ]
         }
       ],
       "tabs": [
@@ -277,6 +328,14 @@
           "default_range": "all",
           "auto_collect_time": "18:40",
           "description": "미쓰비시중공업·가와사키중공업·미쓰이E&S·나무라조선소의 엔화 주가와 전사 기준 PBR 밴드입니다. 확인된 종가의 실제 기준일을 각각 표시합니다."
+        },
+        {
+          "id": "containment",
+          "name": "보냉재",
+          "default_range": "all",
+          "auto_collect_time": "09:40",
+          "cadence": "보냉재 실적·수주는 매일 09:40(KST), 주가는 18:40(KST)에 확인합니다. 파리 주가는 수집 시점에 확인된 직전 거래일 종가입니다.",
+          "description": "한국카본·동성화인텍·GTT의 주가, 연결 실적과 수주·운영 지표를 봅니다. 주가는 거래 통화(KRW·EUR), 실적은 USD 기준입니다."
         }
       ]
     },

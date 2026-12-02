@@ -74,6 +74,10 @@ class ContainmentTests(unittest.TestCase):
         self.assertEqual(sections[0]['indicators'][-2:],['containment_gtt_backlog','containment_gtt_orders'])
         self.assertEqual(next(t for t in gas['tabs'] if t['id']=='containment')['name'],'보냉재')
         self.assertFalse(any(t['id']=='containment_kpis' for t in gas['tabs']))
+        ship = next(ind for ind in catalog['industries'] if ind['id']=='shipbuilding')
+        linked = [s for s in ship['sections'] if s['tab']=='containment' and s.get('data_industry')=='natgas']
+        self.assertEqual(len(linked), 3)
+        self.assertCountEqual([tuple(s['indicators']) for s in linked], [tuple(s['indicators']) for s in sections])
 
 
 if __name__=='__main__':unittest.main()
