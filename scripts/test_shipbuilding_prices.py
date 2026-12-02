@@ -36,6 +36,22 @@ class ShipbuildingPriceTests(unittest.TestCase):
         payload['chart']['result'][0]['meta']['currency']='USD'
         with self.assertRaises(ValueError):parse_prices(payload,spec,after,'2014-01-01')
 
+    def test_paris_price_uses_its_exchange_clock(self):
+        spec = self.registry['gtt']
+        payload = jp_payload()
+        raw = payload['chart']['result'][0]
+        end = dt.datetime(2026, 12, 1, 16, 35, tzinfo=dt.timezone.utc)
+        raw['meta'].update(symbol='GTT.PA', currency='EUR', exchangeTimezoneName='Europe/Paris',
+                           currentTradingPeriod={'regular': {'end': int(end.timestamp())}})
+        raw['timestamp'] = [int(dt.datetime(2026, 11, 30, 8, tzinfo=dt.timezone.utc).timestamp()),
+                            int(dt.datetime(2026, 12, 1, 8, tzinfo=dt.timezone.utc).timestamp())]
+        before = end - dt.timedelta(hours=1)
+        self.assertEqual(len(parse_prices(payload, spec, before, '2014-01-01')[0]), 1)
+        self.assertEqual(len(parse_prices(payload, spec, end, '2014-01-01')[0]), 2)
+        raw['indicators']['quote'][0]['close'][-1] = None
+        self.assertFalse(latest_close_missing(payload, before, 'fr'))
+        self.assertTrue(latest_close_missing(payload, end, 'fr'))
+
     def test_source_failure_retains_historical_prices_and_success_date(self):
         spec=self.registry['mhi'];old=document('mhi',spec,[['2026-11-30',2800]],[],'MHI','2026-11-30')
         with tempfile.TemporaryDirectory() as folder:
@@ -47,24 +63,24 @@ class ShipbuildingPriceTests(unittest.TestCase):
             self.assertEqual(result['collection_status']['checked'],'2026-12-02')
 
     def test_all_listed_issuers_have_ordered_native_currency_history(self):
-        self.assertEqual(len(self.registry),15)
-        index=load(OUT/'shipbuilding_price_index.json',{});self.assertEqual(len(index['companies']),15)
+        self.assertEqual(len(self.registry),18)
+        index=load(OUT/'shipbuilding_price_index.json',{});self.assertEqual(len(index['companies']),18)
         for key,spec in self.registry.items():
             doc=load(OUT/('stock_price_'+key+'.json'),{});rows=doc['series']['종가']
             self.assertEqual(doc['ticker'],spec['symbol']);self.assertEqual(doc['unit'],spec['currency'])
             self.assertEqual([r[0] for r in rows],sorted({r[0] for r in rows}));self.assertTrue(all(v>0 for _,v in rows))
             self.assertEqual(doc['updated'],rows[-1][0]);self.assertGreater(len(rows),500)
-            if key not in ('hhi','hd_marine_solution'):self.assertLessEqual(rows[0][0],'2014-01-06')
+            if key not in ('hhi','hd_marine_solution','gtt'):self.assertLessEqual(rows[0][0],'2014-01-06')
         self.assertEqual(load(OUT/'stock_price_hhi.json',{})['series']['종가'][0][0],'2021-09-17')
         self.assertEqual(load(OUT/'stock_price_hd_marine_solution.json',{})['series']['종가'][0][0],'2024-05-08')
 
     def test_existing_equipment_and_new_shipbuilder_price_placements(self):
         ship=next(i for i in load(ROOT/'data/catalog.json',{})['industries'] if i['id']=='shipbuilding')
         placements=[i for s in ship['sections'] for i in s['indicators'] if i.startswith('stock_price_')]
-        self.assertEqual(len(placements),16);self.assertEqual(len(set(placements)),15)
+        self.assertEqual(len(placements),19);self.assertEqual(len(set(placements)),18)
         for key,spec in self.registry.items():
             for tab in spec['tabs']:self.assertTrue(any(s['tab']==tab and 'stock_price_'+key in s['indicators'] for s in ship['sections']))
-        for section in [s for s in ship['sections'] if s.get('layout')=='financial']:
+        for section in [s for s in ship['sections'] if s.get('layout')=='financial' and not s.get('data_industry')]:
             self.assertTrue(section['indicators'][0].startswith('stock_price_'))
             self.assertTrue(any(i.endswith('_revenue') for i in section['indicators']))
 

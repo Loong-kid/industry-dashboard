@@ -44,7 +44,7 @@ function currentTarget() {
   if (id === "datacenter" && subtab === "us") return window.dashboard?.state?.datacenterView === "neocloud"
     ? {file: "data/datacenter/us_neocloud_state.json", label: "네오클라우드 갱신", workflow: "update-neocloud.yml"}
     : {file: "data/datacenter/us_hyperscalers_state.json", label: "하이퍼스케일러 갱신", workflow: "update-us-datacenter.yml"};
-  if (id === "natgas" && subtab?.startsWith("containment")) return {file: "data/natgas/containment_state.json", label: "보냉재 갱신", workflow: "update-lng-containment.yml"};
+  if ((id === "natgas" && subtab?.startsWith("containment")) || (id === "shipbuilding" && subtab === "containment")) return {file: "data/natgas/containment_state.json", label: "보냉재 갱신", workflow: "update-lng-containment.yml"};
   if (id === "shipping" && subtab !== "market") return {file: "data/shipping/valuation/shipping_valuation_index.json", label: "해운사 실적·주가 갱신", workflow: "update-shipping-companies.yml"};
   if (id === "shipbuilding" && ["engines", "engine_parts", "aftermarket"].includes(subtab)) return {file: "data/shipbuilding/equipment_state.json", label: "기자재 실적 갱신", workflow: "update-shipbuilding-equipment.yml"};
   if (id === "oil" && subtab === "offshore" && window.dashboard?.state?.oilOffshoreView === "valuations") return {file: "data/offshore/valuation/offshore_valuation_index.json", label: "시추 주가·밴드 갱신", workflow: "update-offshore-valuation.yml"};
