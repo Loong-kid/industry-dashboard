@@ -179,18 +179,18 @@ export function platformMetrics(platforms,id){
 const financialStatus = c => c.status==="ok"?"자동 수집 정상":c.status?.startsWith("reviewed public IR")?"공개 IR 원문 대조 · 수기 갱신":c.status?.includes("OpenDART key/index unavailable")?"자동 수집 미완료 · 기존 자료 유지":"일부 요청 실패 · 기존 성공 자료 유지";
 const calculationName = text => ({"reported annual":"연간 공시","reported quarter":"분기 공시","YTD minus previous YTD":"누적 차감","annual minus nine months":"연간−9개월","reported quarter · rounded official IR":"공식 발표 반올림"}[text]||text||"");
 
-export function mount(root,{view="overview",companyCountry="all",tabsRoot,createFinancialCard}={}){
-  const abort=new AbortController();let renderEvents=new AbortController(),alive=true, charts=[],financialCards=[],data=null;
+export function mount(root,{view="overview",companyCountry="all",tabsRoot,createFinancialCard,seriesColors=palette}={}){
+  const abort=new AbortController();let renderEvents=new AbortController(),alive=true, charts=[],financialCards=[],data=null,marketModule=null;
   const destroy=()=>{financialCards.forEach(c=>c.destroy());financialCards=[];charts.forEach(c=>c.destroy());charts=[];};
   const on=(selector,event,fn)=>root.querySelector(selector)?.addEventListener(event,fn,{signal:renderEvents.signal});
   const select=(selector,key)=>on(selector,"change",e=>{prefs[key]=e.target.value;prefs.page=0;render();});
   const status=document.createElement("p");status.className="page-loading";status.textContent="게임 공개 데이터 불러오는 중…";root.append(status);
   if(tabsRoot){tabsRoot.innerHTML=`<nav class="commodity-tabs gm-tabs" aria-label="게임 화면">${[["overview","시장 규모"],["steam","Steam 장르"],["steamhits","Steam 신작 흥행"],["recent","최근 신작 추이"],["viral","바이럴 해부"],["mobile","Google Play"],["apple","App Store 차트"],["revenue","게임별 매출"],["companies","게임사 실적"],["platforms","게임 플랫폼"],["sources","출처·범위"]].map(([id,name])=>`<a href="#/games/${id}" class="${view===id?"active":""}" ${view===id?'aria-current="page"':""}>${name}</a>`).join("")}</nav>`;}
-  const names=({overview:["market"],steam:["steam"],steamhits:["steam_trends","youtube_viral"],recent:["steam_recent","youtube_recent","youtube_viral"],viral:["viral_games","steam_trends","youtube_viral"],mobile:["mobile","download-estimates"],apple:["apple"],revenue:["revenue","fx"],companies:["companies","fx"],platforms:["companies","platforms","fx"]})[view]||["market","steam","mobile","apple","download-estimates","revenue","companies","platforms","fx","steam_trends","youtube_viral"];
-  Promise.all(names.map(async name=>{try{const r=await fetch(name.includes("/")?`${name}.json`:`data/games/${name}.json`,{signal:abort.signal});if(!r.ok)throw Error(`HTTP ${r.status}`);return [name.split("/").pop(),await r.json()];}catch(e){if(e.name==="AbortError")throw e;return[name.split("/").pop(),null];}})).then(entries=>{
-    if(!alive)return;data=Object.fromEntries(entries);render();
+  const names=({overview:["market","market-annual"],steam:["steam"],steamhits:["steam_trends","youtube_viral"],recent:["steam_recent","youtube_recent","youtube_viral"],viral:["viral_games","steam_trends","youtube_viral"],mobile:["mobile","download-estimates"],apple:["apple"],revenue:["revenue","fx"],companies:["companies","fx"],platforms:["companies","platforms","fx"]})[view]||["market","steam","mobile","apple","download-estimates","revenue","companies","platforms","fx","steam_trends","youtube_viral"];
+  Promise.all(names.map(async name=>{try{const r=await fetch(name.includes("/")?`${name}.json`:`data/games/${name}.json`,{signal:abort.signal});if(!r.ok)throw Error(`HTTP ${r.status}`);return [name.split("/").pop(),await r.json()];}catch(e){if(e.name==="AbortError")throw e;return[name.split("/").pop(),null];}})).then(async entries=>{
+    if(!alive)return;data=Object.fromEntries(entries);if(view==="overview")marketModule=await import('./games-tam.js');if(!alive)return;render();
     const dates=[data.steam?.fetched,data.steam_trends?.fetched?.slice(0,10),data.mobile?.fetched,data.apple?.fetched,data.companies?.checked,data.platforms?.steam?.fetched?.slice(0,10)].filter(Boolean);
-    document.getElementById("last-updated").textContent=dates.length?`게임 자료 조회 ${dates.sort().at(-1)} · 실적 기간은 각 행 표시`:data.revenue?`매출 표 원문 대조 ${data.revenue.reviewed} · 실적 기간은 각 행 표시`:data.market?`시장 규모 발표 ${data.market.latest.published} · 추정 범위는 본문 표시`:"게임 자료 기준일은 각 표·출처에 표시";
+    document.getElementById("last-updated").textContent=data['market-annual']?`시장 자료 원문 대조 ${data['market-annual'].verified_at} · 전망 기준 ${data['market-annual'].sources.newzoo_2026.updated}`:dates.length?`게임 자료 조회 ${dates.sort().at(-1)} · 실적 기간은 각 행 표시`:data.revenue?`매출 표 원문 대조 ${data.revenue.reviewed} · 실적 기간은 각 행 표시`:data.market?`시장 규모 발표 ${data.market.latest.published} · 추정 범위는 본문 표시`:"게임 자료 기준일은 각 표·출처에 표시";
   }).catch(e=>{if(alive)status.textContent=`데이터를 불러오지 못했습니다: ${e.message}`;});
   function chart(id,type,labels,datasets,{percentAxis=false,stacked=false,horizontal=false,signed=false,decimals=0}={}){
     const canvas=root.querySelector(`#${id}`);if(!canvas)return;
@@ -207,7 +207,7 @@ export function mount(root,{view="overview",companyCountry="all",tabsRoot,create
   function download(name,headers,rows){const blob=new Blob([csvText(headers,rows)],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function missing(name){return header("데이터 확인 필요",`${name} 자료를 불러오지 못했습니다. 새로고침 후 출처·범위에서 수집 상태를 확인해 주세요.`);}
   function render(){
-    if(!alive)return;renderEvents.abort();renderEvents=new AbortController();destroy();root.classList.add("gm-root");
+    if(!alive)return;renderEvents.abort();renderEvents=new AbortController();destroy();root.classList.add("gm-root");root.classList.toggle('gt-root',view==='overview');
     if(view==="overview")renderMarket();else if(view==="steam")renderSteam();else if(view==="steamhits")renderSteamHits();else if(view==="recent")renderRecent();else if(view==="viral")renderViral();else if(view==="mobile")renderMobile();else if(view==="apple")renderApple();else if(view==="revenue")renderRevenue();else if(view==="companies")renderCompanies();else if(view==="platforms")renderPlatforms();else renderSources();
     bindMoneyMemos();
   }
@@ -229,6 +229,7 @@ export function mount(root,{view="overview",companyCountry="all",tabsRoot,create
     window.addEventListener("resize",hide,{signal:renderEvents.signal,passive:true});
   }
   function renderMarket(){
+    if(marketModule){if(!data['market-annual']){root.innerHTML=missing('연도별 시장 규모');return;}marketModule.renderMarket(root,data['market-annual'],{header,panel,table,stats,note,on,chartRaw,chart,download,render,colors:seriesColors});return;}
     const market=data.market;if(!market){root.innerHTML=missing("시장 규모");return;}
     const latest=market.latest,history=market.history;
     root.innerHTML=header("게임 시장은 얼마나 커지고 있을까?","시장 전체의 지출 규모와, 사람들이 선택하는 장르의 변화를 나눠 봅니다. 공개 자료만 사용하며 플랫폼·표본마다 관측 범위가 다릅니다.")+
@@ -456,5 +457,5 @@ export function mount(root,{view="overview",companyCountry="all",tabsRoot,create
       panel("최근 자동 수집의 누락",table(["소스","실패 항목 수","처리"],[["SteamCharts",data.steam?.errors.length??"—","기존 성공값과 실제 수집일 유지"],["Google Play",data.mobile?.errors.length??"—","기존 값 유지 또는 미확보 표시"],["Apple RSS",data.apple?.errors.length??"—","국가·차트별 기존 성공값 유지"]]))+
       panel("게임사별 자료 상태",table(["게임사","최근 보유 실적","확인일","수집 상태"],(data.companies?.companies||[]).map(c=>[esc(c.name),esc(c.rows.at(-1)?.date||"미확보"),esc(c.checked),esc(financialStatus(c))])));
   }
-  return ()=>{alive=false;abort.abort();renderEvents.abort();destroy();root.classList.remove("gm-root");};
+  return ()=>{alive=false;abort.abort();renderEvents.abort();destroy();root.classList.remove("gm-root","gt-root");};
 }

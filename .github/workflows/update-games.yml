@@ -18,6 +18,15 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install requests 'beautifulsoup4>=4.12,<5'
+      - name: Validate reviewed annual market observations
+        id: market_annual_tests
+        continue-on-error: true
+        run: |
+          python -m unittest discover -s scripts -p test_game_market_annual.py -v
+          node scripts/test_games_tam.cjs
+      - name: Publish reviewed annual market observations
+        if: steps.market_annual_tests.outcome == 'success'
+        run: python scripts/build_game_market_annual.py
       - name: Validate calendar and observation rules
         run: |
           python -m unittest discover -s scripts -p test_games.py
@@ -81,3 +90,6 @@ jobs:
         run: |
           echo "Steam 신작 흥행 시험 또는 수집 실패 — 다른 게임 자료는 커밋됨, 기존 steam_trends.json 유지"
           exit 1
+      - name: Report annual market validation failure
+        if: steps.market_annual_tests.outcome == 'failure'
+        run: exit 1

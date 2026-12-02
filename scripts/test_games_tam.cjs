@@ -1,0 +1,20 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{
+ const source=fs.readFileSync('assets/games-tam.js','utf8');
+ const {annualRows,annualSeries}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+ const doc=JSON.parse(fs.readFileSync('data/games/market-annual.json','utf8'));
+ const rows=annualRows(doc,2023,2026);assert.deepEqual(rows.map(r=>r.year),[2023,2024,2025,2026]);
+ const lines=annualSeries(rows,'total',['a','b','c']);
+ assert.deepEqual(lines[0].data,[176.9,182.7,null,null]);
+ assert.deepEqual(lines[1].data,[null,null,201.6,null]);
+ assert.deepEqual(lines[2].data,[null,null,null,213.9]);
+ assert(lines.every(line=>line.spanGaps===false));
+ assert.equal(lines[2].pointStyle,'triangle');
+ assert.deepEqual(annualRows(doc,2030,2031),[]);
+ const game=fs.readFileSync('assets/games.js','utf8');
+ assert(game.includes('overview:["market","market-annual"]'));
+ assert(game.includes("import('./games-tam.js')"));
+ assert(source.includes('reported_yoy')&&!source.includes('r.total/'));
+ assert(source.includes('CSV')&&source.includes('Newzoo'));
+ console.log('PASS: annual market vintage isolation, forecast markers, no cross-edition growth, period filters and lazy integration');
+})().catch(error=>{console.error(error.message);process.exitCode=1;});

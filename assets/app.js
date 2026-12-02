@@ -353,7 +353,7 @@ async function renderIndustry(options = {}) {
     try {
       const games = await import("./games.js");
       if (mySeq !== renderSeq) return;
-      loading.remove(); gamesCleanup = games.mount(content, {view: state.subtab || "overview", companyCountry: state.gamesCompanyCountry, tabsRoot: pageTabs, createFinancialCard});
+      loading.remove(); gamesCleanup = games.mount(content, {view: state.subtab || "overview", companyCountry: state.gamesCompanyCountry, tabsRoot: pageTabs, createFinancialCard, seriesColors: SERIES_COLORS[isDark() ? "dark" : "light"]});
     } catch (e) { if (mySeq === renderSeq) loading.textContent = "게임을 불러오지 못했습니다. 새로고침해 주세요."; }
     return;
   }

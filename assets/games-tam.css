@@ -1,0 +1,20 @@
+.gt-root .gt-chart { height: 370px; }
+.gt-root .gm-intro h2,.gt-root .gm-stats dd { font-weight: 500; }
+.gt-root .gt-controls select,.gt-root .gt-controls button,.gt-root #gt-archive { border-radius: var(--pill); font-weight: 450; }
+.gt-root .gt-method-inputs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.gt-method-inputs > div { background: var(--surface); box-shadow: var(--shadow); border-radius: 12px; padding: 18px; min-width: 0; }
+.gt-root h4 { margin: 0 0 10px; font-size: 1rem; font-weight: 500; }
+.gt-root p,.gt-root li { font-size: .875rem; line-height: 1.8; overflow-wrap: anywhere; }
+.gt-root .gt-model { text-align: center; padding: 14px; border-radius: 12px; background: var(--tint); color: var(--accent-text); }
+.gt-root .gt-method-details { margin: 16px 0; padding: 14px 0; border-block-start: 1px solid var(--border); }
+.gt-method-details summary { cursor: pointer; font-size: .9375rem; font-weight: 450; }
+.gt-method-details li { margin-bottom: 8px; }
+.gt-root .gt-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.gt-root .gt-links a { padding: 8px 12px; border-radius: var(--pill); background: var(--tint); color: var(--accent-text); font-size: .875rem; }
+.gt-root .gt-controls select { min-width: 100px; }
+.gt-root #gt-range-status { color: var(--warn); }
+.gt-root #gt-range-status:empty { display: none; }
+.gt-root .gm-table { font-size: .875rem; }
+.gt-root .gm-table th { font-size: .8125rem; font-weight: 500; }
+.gt-root .gm-table td small { display: block; white-space: normal; min-width: 170px; }
+@media(max-width: 700px) { .gt-root .gt-method-inputs { grid-template-columns: 1fr; } .gt-root .gt-chart { height: 310px; } }
