@@ -34,6 +34,14 @@ jobs:
         if: steps.onchain_precheck.outcome == 'success'
         continue-on-error: true
         run: python -u scripts/fetch_bitcoin_patoshi.py
+      - name: Validate Strategy and El Salvador BTC holding metrics
+        id: treasury_precheck
+        continue-on-error: true
+        run: python -m unittest discover -s scripts -p test_bitcoin_treasury.py -v
+      - name: Collect Strategy holdings and El Salvador reserve
+        if: steps.treasury_precheck.outcome == 'success'
+        continue-on-error: true
+        run: python -u scripts/fetch_bitcoin_treasury.py
       - name: Collect UTC candles, stock prices and SEC company financials
         if: steps.precheck.outcome == 'success'
         run: python -u scripts/fetch_bitcoin.py

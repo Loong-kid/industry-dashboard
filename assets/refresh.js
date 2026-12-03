@@ -37,6 +37,7 @@ function currentTarget() {
   const id = window.dashboard && window.dashboard.state && window.dashboard.state.industry && window.dashboard.state.industry.id;
   const subtab = window.dashboard?.state?.subtab;
   if (id === "bitcoin" && subtab === "onchain") return {file: "data/bitcoin/onchain_summary.json", label: "비트코인 온체인 갱신", workflow: "update-bitcoin.yml"};
+  if (id === "bitcoin" && subtab === "sovereign") return {file: "data/bitcoin/el_salvador_btc_reserve.json", label: "국가 보유량 갱신", workflow: "update-bitcoin.yml"};
   if (id === "shipbuilding" && ["builders", "japan", "china"].includes(subtab)) return {file: "data/shipbuilding/shipbuilding_price_index.json", label: "조선 주가 갱신", workflow: "update-shipbuilding-prices.yml"};
   if (id === "datacenter" && subtab === "korea" && window.dashboard.state.datacenterKoreaView === "gnc") return {file: "data/datacenter/gnc_disclosures.json", label: "지엔씨에너지 갱신", workflow: "update-gnc-energy.yml"};
   if (id === "momentum") return {file: subtab === "kr" ? "data/momentum/momentum_kr.json" : "data/momentum/momentum_us.json", label: "모멘텀 갱신", workflow: "update-momentum.yml"};

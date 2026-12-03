@@ -7494,7 +7494,12 @@
         {
           "id": "treasury",
           "name": "코인 보유사",
-          "description": "비트코인·이더리움을 주요 자산으로 운용하는 상장사의 주가와 전사 실적을 봅니다."
+          "description": "스트래티지의 BTC 보유량과 코인 보유 상장사의 주가·전사 실적을 봅니다."
+        },
+        {
+          "id": "sovereign",
+          "name": "국가 보유",
+          "description": "엘살바도르 국가비트코인청이 공개한 준비금 지갑의 총 잔액과 추이입니다."
         },
         {
           "id": "platforms",
@@ -7572,6 +7577,16 @@
             "coin_link",
             "coin_avax"
           ]
+        },
+        {
+          "tab": "treasury",
+          "title": "스트래티지 BTC 보유 현황",
+          "indicators": ["strategy_btc_holdings"]
+        },
+        {
+          "tab": "sovereign",
+          "title": "엘살바도르 BTC 준비금",
+          "indicators": ["el_salvador_btc_reserve"]
         },
         {
           "tab": "treasury",
