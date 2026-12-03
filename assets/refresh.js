@@ -36,6 +36,7 @@ const DEFAULT_TARGET = { file: "data/shipbuilding/korea_orders.json", label: "�
 function currentTarget() {
   const id = window.dashboard && window.dashboard.state && window.dashboard.state.industry && window.dashboard.state.industry.id;
   const subtab = window.dashboard?.state?.subtab;
+  if (id === "bitcoin" && subtab === "onchain") return {file: "data/bitcoin/onchain_summary.json", label: "비트코인 온체인 갱신", workflow: "update-bitcoin.yml"};
   if (id === "shipbuilding" && ["builders", "japan", "china"].includes(subtab)) return {file: "data/shipbuilding/shipbuilding_price_index.json", label: "조선 주가 갱신", workflow: "update-shipbuilding-prices.yml"};
   if (id === "datacenter" && subtab === "korea" && window.dashboard.state.datacenterKoreaView === "gnc") return {file: "data/datacenter/gnc_disclosures.json", label: "지엔씨에너지 갱신", workflow: "update-gnc-energy.yml"};
   if (id === "momentum") return {file: subtab === "kr" ? "data/momentum/momentum_kr.json" : "data/momentum/momentum_us.json", label: "모멘텀 갱신", workflow: "update-momentum.yml"};
@@ -134,7 +135,7 @@ async function waitForRun(run) {
 }
 
 // 새 값이 없어도 수집하면 fetched는 바뀐다. 둘 중 하나라도 바뀌면 반영된 것으로 본다.
-const freshnessStamp = (j) => `${j.updated || ""}|${j.fetched || ""}`;
+const freshnessStamp = (j) => `${j.updated || ""}|${j.fetched_at || j.fetched || ""}`;
 
 // 커밋 후 Pages 재배포까지 시간이 걸리므로, 대상 JSON의 갱신 표시가 바뀔 때까지 확인
 async function waitForFreshData(prevUpdated, file) {

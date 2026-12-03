@@ -7477,6 +7477,11 @@
           "description": "BTC와 ETH의 달러 가격 및 공통 기준일 대비 흐름을 봅니다. 코인 일봉은 UTC 기준으로 마감합니다."
         },
         {
+          "id": "onchain",
+          "name": "온체인",
+          "description": "발행·채굴은 일별, 주소 잔액 분포와 대형 주소는 주간 스냅샷으로 확인합니다."
+        },
+        {
           "id": "altcoins",
           "name": "대표 알트코인",
           "description": "주요 알트코인의 USD 일봉입니다. 각 코인의 가격 이력은 데이터가 있는 날부터 표시합니다."
@@ -7512,6 +7517,34 @@
           "indicators": [
             "coin_comparison"
           ]
+        },
+        {
+          "tab": "onchain",
+          "title": "비트코인 발행·채굴 현황",
+          "type": "table",
+          "table_kind": "bitcoin_onchain",
+          "indicators": ["onchain_summary"]
+        },
+        {
+          "tab": "onchain",
+          "title": "발행량·채굴 속도 추이",
+          "indicators": ["onchain_supply", "onchain_issuance", "onchain_hashrate"]
+        },
+        {
+          "tab": "onchain",
+          "title": "주소 잔액 분포",
+          "anchor": "btc-balance-distribution",
+          "type": "table",
+          "table_kind": "bitcoin_onchain",
+          "indicators": ["address_distribution"]
+        },
+        {
+          "tab": "onchain",
+          "title": "BTC 잔액 상위 20개 주소",
+          "anchor": "btc-whale-addresses",
+          "type": "table",
+          "table_kind": "bitcoin_onchain",
+          "indicators": ["whale_addresses"]
         },
         {
           "tab": "altcoins",
