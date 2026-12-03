@@ -1,5 +1,6 @@
 const number = (value, digits = 0) => new Intl.NumberFormat("ko-KR", { maximumFractionDigits: digits }).format(value);
 const percent = (value) => value > 0 && value < 0.01 ? "<0.01%" : `${number(value, 2)}%`;
+const EARLY_BLOCK_SUBSIDY_SATS = 50 * 1e8;
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -65,7 +66,7 @@ function renderSupply(doc) {
     jumps.append(button);
   }
   const patoshi = node("a", "", "사토시 추정 주소");
-  patoshi.href = "#/bitcoin/patoshi";
+  patoshi.href = "#/bitcoin/onchain/patoshi";
   jumps.append(patoshi);
   card.append(header, progress, items, foot, jumps);
   return card;
@@ -173,9 +174,10 @@ function renderWhales(doc) {
 }
 
 function downloadPatoshi(doc) {
-  const lines = ["block,display_address,coinbase_btc,remaining_original_btc,spending_txid"];
+  const lines = ["block,display_address,coinbase_btc,remaining_original_btc,spending_txid,original_spend_date_utc"];
   for (const [height, address, reward, remaining] of doc.rows) {
-    lines.push(`${height},${address},${reward / 1e8},${remaining / 1e8},${doc.spends[height]?.txid || ""}`);
+    const spend = doc.spends[height];
+    lines.push(`${height},${address},${reward / 1e8},${remaining / 1e8},${spend?.txid || ""},${spend?.date || ""}`);
   }
   const url = URL.createObjectURL(new Blob([lines.join("\r\n")], {type: "text/csv;charset=utf-8"}));
   const a = node("a");
@@ -183,6 +185,55 @@ function downloadPatoshi(doc) {
   a.download = `patoshi-addresses-${doc.updated}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function patoshiNote(title, paragraphs, sources, expanded = false) {
+  const detail = node("details", "btc-patoshi-method");
+  detail.open = expanded;
+  detail.append(node("summary", "", title));
+  for (const text of paragraphs) detail.append(node("p", "btc-note", text));
+  const links = node("p", "btc-note");
+  sources.forEach(([label, url], index) => {
+    if (index) links.append(" · ");
+    links.append(link(label, url));
+  });
+  detail.append(links);
+  return detail;
+}
+
+function renderPatoshiMethod(doc) {
+  const methods = node("div", "btc-patoshi-methods");
+  const dateRange = Object.values(doc.spends).map(spend => spend.date).filter(Boolean).sort();
+  const span = dateRange.length === doc.spent_count && dateRange.length
+    ? ` 이 목록에서 확인된 사용일은 ${dateRange[0]}부터 ${dateRange.at(-1)}까지입니다.`
+    : "";
+  const feeCount = doc.rows.filter(row => row[2] > EARLY_BLOCK_SUBSIDY_SATS).length;
+  methods.append(
+    patoshiNote("왜 사토시 후보로 분류했나요?", [
+      "세르히오 레르네르는 초기 블록의 보상 거래에 남은 채굴 카운터(ExtraNonce)를 블록 번호 순으로 그렸을 때, 비슷한 기울기의 구간들이 이어지는 것을 발견했습니다. 블록 헤더의 nonce도 특정 범위에 몰렸습니다. 이 두 흔적으로 동일한 초기 채굴 시스템이 만든 것으로 보이는 블록들을 묶어 ‘파토시’라고 불렀습니다.",
+      "후보 중 9번 블록은 핼 피니에게 보낸 거래와, 5,326번 블록은 마이크 헌과 주고받은 거래와 연결됩니다. 전체 목록의 사토시 귀속은 파토시 패턴에 근거한 추정이며, 분류 방법에 따라 후보 목록과 합계가 달라집니다.",
+    ], [
+      ["레르네르의 파토시 분석", "https://bitslog.com/2019/04/16/the-return-of-the-deniers-and-the-revenge-of-patoshi/"],
+      ["핼 피니의 기록", "https://bitcointalk.org/index.php?topic=155054.0"],
+      ["마이크 헌의 이메일 기록", "https://plan99.net/~mike/satoshi-emails/thread1.html"],
+    ], true),
+    patoshiNote("‘사용됨’이면 사토시 후보에서 빠지나요?", [
+      `후보 여부는 블록을 채굴할 때 남긴 흔적으로 판단합니다. ‘사용됨’은 그 블록의 채굴 보상 출력이 후속 거래의 입력으로 쓰였다는 뜻입니다. 이 목록에서는 ${number(doc.spent_count)}개가 사용됐습니다.${span}`,
+      "9번 블록의 보상 50 BTC는 10 BTC를 핼 피니에게 보내고 40 BTC를 거스름돈으로 돌려받는 데 쓰였습니다. 기존 출력은 전부 소비되므로 표의 ‘미사용 원본 보상’은 0 BTC가 됩니다. 이후의 거스름돈과 재입금은 별도 출력입니다. 블록체인에서 이동과 사용 시점은 확인할 수 있으며, 매도 여부와 현재 소유권은 거래만으로 판단하기 어렵습니다.",
+      "2017년 12월 7일에 사용된 34,813번 블록도 이 목록에 있습니다. 비트쿼리는 이 블록의 파토시 분류 신뢰도를 낮게 평가했습니다. 사토시와의 연결 강도는 후보마다 다릅니다.",
+    ], [
+      ["9번 블록 보상을 사용한 거래", `https://mempool.space/tx/${doc.spends[9].txid}`],
+      ["비트쿼리의 블록별 검증", "https://bitquery.io/investigations/satoshi-nakamoto-net-worth"],
+    ]),
+    patoshiNote("왜 대부분 50 BTC인가요?", [
+      "비트코인은 첫 반감기인 블록 210,000 이전에 블록마다 50 BTC를 새로 발행했습니다. 이 표는 초기 블록 하나의 최초 보상 출력을 한 줄로 보여줍니다.",
+      `수수료가 더해진 예외도 ${number(feeCount)}건 있습니다. 예를 들어 2,817번 블록의 52.01 BTC에는 신규 발행 50 BTC와 거래 수수료 2.01 BTC가 들어 있습니다.`,
+    ], [
+      ["비트코인 블록 보상 규칙", "https://github.com/bitcoin/bips/blob/master/bip-0042.mediawiki"],
+      ["2,817번 블록", "https://mempool.space/block/2817"],
+    ]),
+  );
+  return methods;
 }
 
 function renderPatoshi(doc) {
@@ -194,7 +245,7 @@ function renderPatoshi(doc) {
     metric("최초 채굴 보상", `${btc(doc.original_sats)} BTC`, "당시 거래 수수료 포함"),
     metric("파토시 후보 주소", `${number(doc.rows.length)}개`, `미사용 ${number(doc.rows.length - doc.spent_count)}개 · 사용 ${number(doc.spent_count)}개`),
   );
-  const explanation = node("p", "btc-note", "초기 블록의 채굴 패턴으로 추정한 후보입니다. ‘남은 원본 보상’은 후보 블록에서 받은 첫 보상 중 미사용 금액이며, 이후 입금과 이동된 코인은 집계에서 제외합니다. 표의 주소는 초기 공개키에서 파생한 표시용 주소입니다.");
+  const explanation = node("p", "btc-note", "표의 주소는 초기 공개키에서 파생한 표시용 주소입니다. 미사용 금액은 각 블록의 최초 채굴 보상 출력만 집계합니다.");
   const toolbar = node("div", "btc-patoshi-toolbar");
   const search = node("input");
   search.type = "search";
@@ -212,11 +263,15 @@ function renderPatoshi(doc) {
   download.addEventListener("click", () => downloadPatoshi(doc));
   toolbar.append(search, status, download);
   const page = pagedTable("파토시 후보 주소별 원본 채굴 보상",
-    ["블록", "공개 주소", "원본 보상 (BTC)", "남은 원본 보상 (BTC)", "사용 상태"], doc.rows,
-    ([height, address, reward, remaining]) => [
-      link(number(height), `https://mempool.space/block/${height}`), node("span", "btc-address-code", address), btc(reward), btc(remaining),
-      remaining ? "미사용" : link("사용 · 거래 보기", `https://mempool.space/tx/${doc.spends[height].txid}`),
-    ], "btc-patoshi-table", 25);
+    ["채굴 블록", "공개 주소", "원본 보상 (BTC)", "미사용 원본 보상 (BTC)", "원본 보상 사용일 (UTC)"], doc.rows,
+    ([height, address, reward, remaining]) => {
+      const spend = doc.spends[height];
+      return [
+        link(number(height), `https://mempool.space/block/${height}`), node("span", "btc-address-code", address),
+        btc(reward), btc(remaining),
+        spend ? link(spend.date || "사용된 거래", `https://mempool.space/tx/${spend.txid}`) : "미사용",
+      ];
+    }, "btc-patoshi-table", 25);
   function filter() {
     const term = search.value.trim().toLowerCase().replace(/^(\d[\d,]*)$/, (_, digits) => digits.replaceAll(",", ""));
     page.setRows(doc.rows.filter(([height, address, , remaining]) =>
@@ -232,7 +287,7 @@ function renderPatoshi(doc) {
     "의 최초 50 BTC는 사용 불가. ",
     link("9번 블록의 첫 사용", `https://mempool.space/tx/${doc.spends[9].txid}`),
     ` 이후 같은 P2PK 스크립트의 별도 잔액은 ${btc(doc.spends[9].same_script_sats)} BTC입니다.`);
-  card.append(summary, explanation, toolbar, page.element, provenance, history);
+  card.append(summary, explanation, renderPatoshiMethod(doc), toolbar, page.element, provenance, history);
   return card;
 }
 

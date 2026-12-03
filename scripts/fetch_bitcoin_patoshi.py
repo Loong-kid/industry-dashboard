@@ -95,7 +95,9 @@ def verify_coinbase(coin, expected_spent):
         raise ValueError(f"Blockchain mismatch for Patoshi block {coin.height}")
     if not expected_spent:
         return None
-    result = dict(height=spent_tx["status"]["block_height"], txid=spent_tx["txid"])
+    confirmed = spent_tx["status"]
+    result = dict(height=confirmed["block_height"], txid=spent_tx["txid"],
+                  date=dt.datetime.fromtimestamp(confirmed["block_time"], dt.timezone.utc).date().isoformat())
     if coin.height == 9:
         result["same_script_sats"] = sum(
             out["value"] for out in esplora(f"scripthash/{script_hash}/utxo") if out["status"]["confirmed"])
@@ -119,10 +121,12 @@ def assemble(coins, spent, verified, dates):
 def collect():
     previous = load(DESTINATION, {})
     included, spent, oldest, latest, checked = spend_snapshot(fetch(SPEND_DATA).json())
-    if checked <= previous.get("source_updated", ""):
+    previous_snapshot = previous.get("source_updated", "")
+    previous_spends = previous.get("spends", {})
+    if checked < previous_snapshot or (checked == previous_snapshot and all(row.get("date") for row in previous_spends.values())):
         print("Patoshi spend snapshot unchanged:", checked, flush=True)
         return
-    if not set(map(int, previous.get("spends", {}))) <= spent:
+    if not set(map(int, previous_spends)) <= spent:
         raise ValueError("Previously confirmed spends missing from snapshot")
     coins = read_coinbases(fetch(KEY_CSV).text)
     if set(coins) != included:

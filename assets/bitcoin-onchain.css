@@ -20,7 +20,11 @@
 .btc-patoshi-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
 .btc-patoshi-toolbar input, .btc-patoshi-toolbar select { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: var(--pill); padding: 6px 12px; min-width: 0; }
 .btc-patoshi-toolbar input { flex: 1 1 180px; max-width: 380px; }
-#btc-balance-distribution, #btc-whale-addresses { scroll-margin-top: 18px; }
+#btc-balance-distribution, #btc-whale-addresses, #btc-patoshi { scroll-margin-top: 18px; }
+.btc-patoshi-methods { margin: 10px 0 16px; border-bottom: 1px solid var(--border); }
+.btc-patoshi-method { border-top: 1px solid var(--border); padding: 9px 0; }
+.btc-patoshi-method summary { color: var(--ink); font-size: 13px; font-weight: 500; cursor: pointer; }
+.btc-patoshi-method p { margin: 8px 0 0; max-width: 78ch; }
 .btc-distribution-summary { color: var(--ink); font-size: 14px; line-height: 1.65; }
 .btc-scroll { margin: 12px 0; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
 .btc-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

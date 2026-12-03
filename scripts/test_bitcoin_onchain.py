@@ -44,16 +44,21 @@ class BitcoinOnchainTests(unittest.TestCase):
         catalog = json.loads((ROOT / "data/catalog.json").read_text(encoding="utf-8"))
         bitcoin = next(row for row in catalog["industries"] if row["id"] == "bitcoin")
         self.assertIn("onchain", [row["id"] for row in bitcoin["tabs"]])
+        self.assertNotIn("patoshi", [row["id"] for row in bitcoin["tabs"]])
         docs = {}
         for section in bitcoin["sections"]:
             if section["tab"] == "onchain":
-                if any(key in {"onchain_summary", "address_distribution", "whale_addresses"} for key in section["indicators"]):
+                if any(key in {"onchain_summary", "address_distribution", "whale_addresses", "patoshi_addresses"} for key in section["indicators"]):
                     self.assertEqual((section["type"], section["table_kind"]), ("table", "bitcoin_onchain"))
+                if "patoshi_addresses" in section["indicators"]:
+                    self.assertEqual(section["anchor"], "btc-patoshi")
                 for key in section["indicators"]:
                     docs[key] = json.loads((ROOT / f"data/bitcoin/{key}.json").read_text(encoding="utf-8"))
         self.assertEqual(set(docs), {
             "onchain_summary", "onchain_supply", "onchain_issuance", "onchain_hashrate", "address_distribution", "whale_addresses",
+            "patoshi_addresses",
         })
+        self.assertEqual(next(reversed(docs)), "patoshi_addresses")
         dist = docs["address_distribution"]
         self.assertEqual(sum(row["addresses"] for row in dist["rows"]), dist["total_addresses"])
         self.assertEqual(sum(row["btc"] for row in dist["rows"]), dist["total_btc"])
@@ -74,6 +79,9 @@ class BitcoinOnchainTests(unittest.TestCase):
         self.assertEqual(doc["subsidy_remaining_sats"], (GROUP_SIZE - len(doc["spends"])) * 50 * SATOSHIS)
         self.assertEqual(doc["spent_count"], len(doc["spends"]))
         self.assertEqual(next(row for row in rows if row[0] == 9)[1:], ["12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S", 50 * SATOSHIS, 0])
+        self.assertEqual(doc["spends"]["9"]["date"], "2009-01-12")
+        self.assertTrue(all(dt.date.fromisoformat(spend["date"]) <= dt.date.fromisoformat(doc["checked_through"])
+                            for spend in doc["spends"].values()))
         self.assertTrue(all(height > 0 and remaining in (0, original) for height, _, original, remaining in rows))
 
     def test_legacy_pubkey_display_address(self):

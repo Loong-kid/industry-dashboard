@@ -7479,12 +7479,7 @@
         {
           "id": "onchain",
           "name": "온체인",
-          "description": "발행·채굴은 일별, 주소 잔액 분포와 대형 주소는 주간 스냅샷으로 확인합니다."
-        },
-        {
-          "id": "patoshi",
-          "name": "사토시 추정",
-          "description": "파토시 패턴에 해당하는 초기 채굴 보상의 사용 여부와 주소별 미사용 원본 보상입니다."
+          "description": "발행·채굴은 일별, 주소 잔액 분포와 대형 주소는 주간 스냅샷으로 확인합니다. 하단에서 사토시 추정 주소와 분류 근거를 볼 수 있습니다."
         },
         {
           "id": "altcoins",
@@ -7557,8 +7552,9 @@
           "indicators": ["whale_addresses"]
         },
         {
-          "tab": "patoshi",
+          "tab": "onchain",
           "title": "사토시 추정 주소와 미사용 채굴 보상",
+          "anchor": "btc-patoshi",
           "type": "table",
           "table_kind": "bitcoin_onchain",
           "indicators": ["patoshi_addresses"]
