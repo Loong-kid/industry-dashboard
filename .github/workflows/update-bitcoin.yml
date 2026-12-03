@@ -30,6 +30,10 @@ jobs:
         if: steps.onchain_precheck.outcome == 'success'
         continue-on-error: true
         run: python -u scripts/fetch_bitcoin_onchain.py
+      - name: Refresh Patoshi candidates and coinbase spend status
+        if: steps.onchain_precheck.outcome == 'success'
+        continue-on-error: true
+        run: python -u scripts/fetch_bitcoin_patoshi.py
       - name: Collect UTC candles, stock prices and SEC company financials
         if: steps.precheck.outcome == 'success'
         run: python -u scripts/fetch_bitcoin.py

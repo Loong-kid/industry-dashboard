@@ -4,8 +4,9 @@ from pathlib import Path
 import unittest
 
 from fetch_bitcoin_onchain import (
-    SATOSHIS, TOTAL_SUBSIDY_SATS, day_rows, network_docs, scheduled_sats, subsidy_sats,
+    RICH_LIMIT, SATOSHIS, TOTAL_SUBSIDY_SATS, day_rows, network_docs, scheduled_sats, subsidy_sats,
 )
+from fetch_bitcoin_patoshi import GROUP_SIZE, address_for_key
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -57,9 +58,28 @@ class BitcoinOnchainTests(unittest.TestCase):
         self.assertEqual(sum(row["addresses"] for row in dist["rows"]), dist["total_addresses"])
         self.assertEqual(sum(row["btc"] for row in dist["rows"]), dist["total_btc"])
         whales = docs["whale_addresses"]["rows"]
-        self.assertEqual([row["rank"] for row in whales], list(range(1, 21)))
-        self.assertEqual(len({row["address"] for row in whales}), 20)
+        self.assertEqual(RICH_LIMIT, 100)
+        self.assertEqual([row["rank"] for row in whales], list(range(1, RICH_LIMIT + 1)))
+        self.assertEqual(len({row["address"] for row in whales}), RICH_LIMIT)
         self.assertEqual([row["btc"] for row in whales], sorted((row["btc"] for row in whales), reverse=True))
+
+    def test_patoshi_snapshot_totals_exclude_spent_coinbases_and_genesis(self):
+        doc = json.loads((ROOT / "data/bitcoin/patoshi_addresses.json").read_text(encoding="utf-8"))
+        rows = doc["rows"]
+        self.assertEqual(len(rows), GROUP_SIZE)
+        self.assertEqual(len({row[1] for row in rows}), GROUP_SIZE)
+        self.assertEqual(doc["original_sats"], sum(row[2] for row in rows))
+        self.assertEqual(doc["remaining_sats"], sum(row[3] for row in rows))
+        self.assertEqual({str(row[0]) for row in rows if row[3] == 0}, set(doc["spends"]))
+        self.assertEqual(doc["subsidy_remaining_sats"], (GROUP_SIZE - len(doc["spends"])) * 50 * SATOSHIS)
+        self.assertEqual(doc["spent_count"], len(doc["spends"]))
+        self.assertEqual(next(row for row in rows if row[0] == 9)[1:], ["12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S", 50 * SATOSHIS, 0])
+        self.assertTrue(all(height > 0 and remaining in (0, original) for height, _, original, remaining in rows))
+
+    def test_legacy_pubkey_display_address(self):
+        key = ("0411db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5"
+               "cb2e0eaddfb84ccf9744464f82e160bfa9b8b64f9d4c03f999b8643f656b412a3")
+        self.assertEqual(address_for_key(key), "12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S")
 
 
 if __name__ == "__main__":
