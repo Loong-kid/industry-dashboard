@@ -42,6 +42,14 @@ jobs:
         if: steps.treasury_precheck.outcome == 'success'
         continue-on-error: true
         run: python -u scripts/fetch_bitcoin_treasury.py
+      - name: Validate Circle reserve and operating profit inputs
+        id: circle_precheck
+        continue-on-error: true
+        run: python -m unittest discover -s scripts -p test_circle_kpis.py -v
+      - name: Collect Circle operating KPIs, official USDC and fund yield
+        if: steps.circle_precheck.outcome == 'success'
+        continue-on-error: true
+        run: python -u scripts/fetch_circle_kpis.py
       - name: Collect UTC candles, stock prices and SEC company financials
         if: steps.precheck.outcome == 'success'
         run: python -u scripts/fetch_bitcoin.py

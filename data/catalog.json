@@ -7499,7 +7499,7 @@
         {
           "id": "platforms",
           "name": "거래소·스테이블코인",
-          "description": "거래소와 스테이블코인 발행사의 주가와 전사 실적을 봅니다."
+          "description": "거래소와 스테이블코인 발행사의 주가·실적, 서클의 USDC 유통량과 영업이익 추정 지표입니다."
         },
         {
           "id": "mining",
@@ -7643,6 +7643,17 @@
             "company_crcl_netincome",
             "price_crcl"
           ]
+        },
+        {
+          "tab": "platforms",
+          "title": "서클 · USDC 유통량과 준비금 수익률",
+          "indicators": ["circle_usdc_current", "circle_usdxx_yield", "circle_usdc_quarterly", "circle_reserve_rate"]
+        },
+        {
+          "tab": "platforms",
+          "title": "서클 · 영업이익 추정 지표",
+          "supply_note": "분기 준비금 수익 ≈ 분기 평균 USDC 유통량 × 연율 준비금 수익률 × 분기 일수 ÷ 365. 여기에 기타매출을 더하고, 유통·거래비용과 기타 직접비, GAAP 영업비용을 차감합니다.",
+          "indicators": ["circle_revenue_mix", "circle_cost_mix", "circle_retained_margins", "circle_operating_bridge"]
         },
         {
           "tab": "mining",
