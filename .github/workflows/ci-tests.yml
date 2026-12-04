@@ -44,4 +44,5 @@ jobs:
           python -m unittest discover -s scripts -p test_process_etch_specs.py -v
           python -m unittest discover -s scripts -p test_process_dep_specs.py -v
           python -m unittest discover -s scripts -p test_process_surface_specs.py -v
+          python -m unittest discover -s scripts -p test_mine_portfolios.py
           python scripts/run_ci_tests.py

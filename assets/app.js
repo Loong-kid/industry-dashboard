@@ -746,6 +746,7 @@ async function renderIndustry(options = {}) {
         : section.table_kind === "lng_capacity" ? renderLngCapacity
         : section.table_kind === "mining_companies" ? renderMiningCompanies
         : section.table_kind === "gold_miners" ? renderGoldMiners
+        : section.table_kind === "mine_portfolios" ? renderMinePortfolios
         : renderOrderTable;
       for (const indicatorId of section.indicators) {
         const sourceDoc = await loadDoc(dataIndustry, indicatorId);
