@@ -36,6 +36,7 @@ const DEFAULT_TARGET = { file: "data/shipbuilding/korea_orders.json", label: "�
 function currentTarget() {
   const id = window.dashboard && window.dashboard.state && window.dashboard.state.industry && window.dashboard.state.industry.id;
   const subtab = window.dashboard?.state?.subtab;
+  if (id === "commodities" && subtab === "gold") return {file: "data/commodities/gold_quote_gdx.json", label: "금 시장 지표·주가 갱신", workflow: "update-gold-market.yml"};
   if (id === "bitcoin" && subtab === "onchain") return {file: "data/bitcoin/onchain_summary.json", label: "비트코인 온체인 갱신", workflow: "update-bitcoin.yml"};
   if (id === "bitcoin" && subtab === "sovereign") return {file: "data/bitcoin/el_salvador_btc_reserve.json", label: "국가 보유량 갱신", workflow: "update-bitcoin.yml"};
   if (id === "bitcoin" && subtab === "platforms") return {file: "data/bitcoin/circle_usdc_current.json", label: "거래소·스테이블코인 갱신", workflow: "update-bitcoin.yml"};

@@ -1,0 +1,44 @@
+name: update-gold-market
+on:
+  schedule:
+    - cron: '45 0 * * *' # 09:45 KST
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+jobs:
+  market:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests beautifulsoup4
+      - name: Validate gold source adapters and snapshots
+        id: definitions
+        continue-on-error: true
+        run: python -m unittest discover -s scripts -p test_gold_market.py
+      - name: Refresh WGC, Treasury, Federal Reserve and US closes
+        id: collection
+        if: steps.definitions.outcome == 'success'
+        continue-on-error: true
+        run: python -u scripts/fetch_gold_market.py
+      - name: Report sources that retained their previous snapshots
+        if: steps.collection.outcome == 'failure'
+        run: echo "::warning::At least one gold source failed. See the collection step for the affected sources."
+      - name: Commit gold market series
+        if: steps.definitions.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/commodities/gold_quote_*.json data/commodities/gold_investment_demand.json data/commodities/gold_fabrication_demand.json data/commodities/gold_global_supply.json data/commodities/gold_us_real_yield.json data/commodities/gold_broad_dollar.json
+          git diff --cached --quiet || git commit -m "chore: refresh gold market data"
+          for attempt in 1 2 3; do
+            if git pull --rebase && git push; then break; fi
+            [ "$attempt" = 3 ] && exit 1
+            sleep $((attempt * 15))
+          done

@@ -1508,6 +1508,11 @@
           ]
         },
         {
+          "id": "gold",
+          "name": "금",
+          "description": "런던 현물 기준가와 COMEX 금 선물, 주요국 수급, 중앙은행 순매입과 금 ETF 자금 흐름을 확인합니다. 금 매출이 큰 상장 광산기업의 매출 비중·생산량·원가·주가를 비교합니다."
+        },
+        {
           "id": "mining",
           "name": "광산기업",
           "default_range": "all",
@@ -1557,15 +1562,55 @@
       ],
       "sections": [
         {
-          "title": "금",
-          "tab": "normal",
+          "title": "금 가격과 시장 지표",
+          "tab": "gold",
           "indicators": [
             "comm_gold",
-            "comm_komis_gold_701"
-          ],
+            "comm_komis_gold_701",
+            "comm_gold_silver_ratio",
+            "gold_us_real_yield",
+            "gold_broad_dollar"
+          ]
+        },
+        {
+          "title": "중앙은행·ETF 및 세계 수급",
+          "tab": "gold",
+          "indicators": [
+            "gold_investment_demand",
+            "gold_fabrication_demand",
+            "gold_global_supply"
+          ]
+        },
+        {
+          "title": "주요 금광 기업",
+          "tab": "gold",
+          "type": "table",
+          "table_kind": "gold_miners",
+          "indicators": [
+            "gold_miners"
+          ]
+        },
+        {
+          "title": "금광 기업·ETF 주가",
+          "tab": "gold",
+          "indicators": [
+            "gold_quote_gdx",
+            "gold_quote_nem",
+            "gold_quote_b",
+            "gold_quote_aem",
+            "gold_quote_au",
+            "gold_quote_gfi",
+            "gold_quote_kgc"
+          ]
+        },
+        {
+          "title": "국가별 금 생산량·매장량",
+          "tab": "gold",
+          "indicators": [],
           "minerals": [
             "MNRL0046"
-          ]
+          ],
+          "supply_note": "국가별 연간 수치는 KOMIS가 제공하는 USGS 자료입니다."
         },
         {
           "title": "은",
@@ -2234,13 +2279,6 @@
           "indicators": [],
           "minerals": [
             "MNRL0055"
-          ]
-        },
-        {
-          "title": "금 / 은 가격 비율",
-          "tab": "normal",
-          "indicators": [
-            "comm_gold_silver_ratio"
           ]
         },
         {

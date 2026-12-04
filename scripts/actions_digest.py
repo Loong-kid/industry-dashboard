@@ -25,7 +25,7 @@ AREAS = {
     '반도체': ['update-cleanroom', 'update-cpu', 'update-equipment', 'update-expansion', 'update-mocvd-guidance',
                'update-power-semicon', 'update-rings', 'update-semicon-cleaning', 'update-semicon-osat',
                'update-semicon-supplychain', 'update-semicon-valuation'],
-    '에너지·원자재': ['update-copper-valuation', 'update-mining', 'update-mining-valuation', 'update-specialty-minerals',
+    '에너지·원자재': ['update-copper-valuation', 'update-gold-market', 'update-mining', 'update-mining-valuation', 'update-specialty-minerals',
                  'update-natgas', 'update-lng-containment', 'update-oil', 'update-oil-market', 'update-refining', 'update-solar',
                  'update-offshore', 'update-offshore-valuation'],
     '데이터센터·IT': ['update-data', 'update-neocloud', 'update-us-datacenter', 'update-gnc-energy', 'update-telecom', 'update-quantum'],

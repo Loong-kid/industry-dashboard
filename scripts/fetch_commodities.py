@@ -20,7 +20,7 @@ P1 = int(time.mktime((2015, 1, 1, 0, 0, 0, 0, 0, 0)))
 
 # (id, 이름, 단위, Yahoo티커)
 YAHOO_CARDS = [
-    ("comm_gold", "금 (Gold)", "$/oz", "GC=F"),
+    ("comm_gold", "COMEX 금 선물 (GC)", "$/oz", "GC=F"),
     ("comm_silver", "은 (Silver)", "$/oz", "SI=F"),
     ("comm_copper", "구리 (Copper)", "$/lb", "HG=F"),
     ("comm_palladium", "팔라듐 (Palladium)", "$/oz", "PA=F"),

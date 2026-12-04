@@ -27,9 +27,9 @@ const renderCode = source.slice(source.indexOf('let renderSeq = 0;'), source.ind
   .replace('import(shippingValuation ? "./shipping-nav.js" : "./semicon-valuation.js")', 'Promise.resolve(valuationModule)');
 const routeCode = source.slice(source.indexOf('function route()'), source.indexOf('\nfunction setRange'));
 const api = new Function('state', 'document', 'window', 'location', 'loadDoc', 'docError', 'renderCard', 'staleDays',
-  'renderFootStatus', 'setRange', 'renderMineralSupply', 'renderKoreaMineralTrade', 'renderCopperMines', 'dismissFinancialMemo', 'renderMiningCompanies', 'valuationModule', renderCode + '\n' + routeCode + '\nreturn {route, renderIndustry};')(
+  'renderFootStatus', 'setRange', 'renderMineralSupply', 'renderKoreaMineralTrade', 'renderCopperMines', 'dismissFinancialMemo', 'renderMiningCompanies', 'renderGoldMiners', 'valuationModule', renderCode + '\n' + routeCode + '\nreturn {route, renderIndustry};')(
   state, document, {}, location, async (industry, id) => {loaded.push(id); return {name:id, updated:'2026-10-01'};},
-  () => undefined, () => new Element(), () => null, () => {}, () => {}, () => new Element(), () => new Element(), () => new Element(), () => {}, () => new Element(), valuationModule);
+  () => undefined, () => new Element(), () => null, () => {}, () => {}, () => new Element(), () => new Element(), () => new Element(), () => {}, () => new Element(), () => new Element(), valuationModule);
 (async () => {
   api.route();
   await api.renderIndustry();
@@ -44,8 +44,9 @@ const api = new Function('state', 'document', 'window', 'location', 'loadDoc', '
   await api.renderIndustry();
   assert.equal(state.subtab, 'normal');
   assert(!loaded.some(id => id.startsWith('comm_copper')));
-  assert(loaded.includes('comm_gold'));
-  for (const tab of ['normal', 'copper', 'mining', 'rare_earth', 'korea_trade', 'aluminum', 'tungsten', 'bismuth', 'antimony', 'tin']) {
+  assert(!loaded.some(id => id.startsWith('comm_gold') || id.startsWith('comm_komis_gold') || id.startsWith('gold_')));
+  assert(loaded.includes('comm_silver'));
+  for (const tab of ['normal', 'copper', 'gold', 'mining', 'rare_earth', 'korea_trade', 'aluminum', 'tungsten', 'bismuth', 'antimony', 'tin']) {
     loaded.length = 0;
     location.hash = '#/commodities/' + tab;
     api.route();
@@ -56,6 +57,13 @@ const api = new Function('state', 'document', 'window', 'location', 'loadDoc', '
     assert.deepEqual([...new Set(loaded)], [...new Set(expected)], 'Each tab must load only its own prices and supply');
     assert(expected.length > 0);
     assert(elements.get('content').children.some(child => child.className === 'tab-description'));
+    if (tab === 'gold') {
+      for (const id of ['comm_gold', 'comm_komis_gold_701', 'comm_gold_silver_ratio', 'comm_mineral_supply', 'gold_miners', 'gold_quote_kgc']) {
+        assert(loaded.includes(id), `Gold tab must load ${id}`);
+      }
+      const goldSupply = catalog.industries.find(i => i.id === 'commodities').sections.filter(s => s.minerals?.includes('MNRL0046'));
+      assert.deepEqual(goldSupply.map(s => s.tab), ['gold']);
+    }
   }
   loaded.length=0;valuations.length=0;
   location.hash='#/commodities/copper/miners';api.route();await api.renderIndustry();
@@ -105,5 +113,5 @@ const api = new Function('state', 'document', 'window', 'location', 'loadDoc', '
   assert.equal(errorApi.docError('telecom', ktId), 'HTTP 503');
   assert.equal((await errorApi.loadDoc('quantum', ktId)).unit, '백만 KRW');
   assert.equal(errorApi.docError('quantum', ktId), undefined);
-  console.log('PASS: ten commodity tabs, separate copper market/miners, Ero, old links and data isolation');
+  console.log('PASS: commodity tabs, isolated gold and copper views, Ero and old links');
 })().catch(e => { console.error(e); process.exitCode = 1; });
