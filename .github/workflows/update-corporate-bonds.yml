@@ -1,0 +1,57 @@
+name: update-corporate-bonds
+
+on:
+  schedule:
+    - cron: '40 23 * * *' # 08:40 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests beautifulsoup4 xlrd
+      - uses: actions/cache@v4
+        with:
+          path: .cache/corporate-bonds
+          key: corporate-bonds-${{ github.run_id }}
+          restore-keys: corporate-bonds-
+      - name: Check parsing and market conventions
+        id: check
+        continue-on-error: true
+        run: python -m unittest discover -s scripts -p test_corporate_bonds.py -v
+      - name: Collect benchmark yields and disclosures
+        id: collect
+        if: steps.check.outcome == 'success'
+        continue-on-error: true
+        env:
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
+        run: python -u scripts/fetch_corporate_bonds.py
+      - name: Commit corporate bond data
+        if: steps.collect.outcome == 'success'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/macro/corporate_market.json data/macro/corporate_issuance.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'chore: refresh corporate bond yields and issuance'
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
+      - name: Report collection failure
+        if: steps.check.outcome == 'failure' || steps.collect.outcome == 'failure'
+        run: exit 1

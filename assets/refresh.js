@@ -46,6 +46,7 @@ function currentTarget() {
   if (id === "solar" && subtab === "market") return {file: "data/energy-market/eia_solar_small_scale_capacity.json", label: "태양광 시장 갱신", workflow: "update-energy-market.yml"};
   if (id === "semicon" && subtab === "materials_overview") return {file: "data/semicon/valuation/valuation_index.json", label: "기업 주가 확인", workflow: "update-semicon-valuation.yml"};
   if (id === "macro" && subtab === "us_treasury") return {file: "data/us-treasury/state.json", label: "미국 국채 갱신", workflow: "update-us-treasury.yml"};
+  if (id === "macro" && subtab === "corporate_bonds") return {file: "data/macro/corporate_issuance.json", label: "회사채 갱신", workflow: "update-corporate-bonds.yml"};
   if (id === "datacenter" && subtab === "us") return window.dashboard?.state?.datacenterView === "neocloud"
     ? {file: "data/datacenter/us_neocloud_state.json", label: "네오클라우드 갱신", workflow: "update-neocloud.yml"}
     : {file: "data/datacenter/us_hyperscalers_state.json", label: "하이퍼스케일러 갱신", workflow: "update-us-datacenter.yml"};

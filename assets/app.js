@@ -321,6 +321,7 @@ async function renderIndustry(options = {}) {
   const copperView = ind.id === "commodities" && state.subtab === "copper" ? selectedTab.views?.find(view => view.id === state.copperView) : null;
   const datacenterView = ind.id === "datacenter" && ["us", "korea"].includes(state.subtab) ? selectedTab.views?.find(view => view.id === (state.subtab === "us" ? state.datacenterView : state.datacenterKoreaView)) : null;
   const treasuryView = ind.id === "macro" && state.subtab === "us_treasury" ? selectedTab.views?.find(view => view.id === state.treasuryView) : null;
+  const corporateBonds = ind.id === "macro" && state.subtab === "corporate_bonds";
   const nestedView = gasView || oilView || copperView || datacenterView || treasuryView;
   const photomask = ind.id === "semicon" && state.subtab === "snstech";
   const irLibrary = photomask && state.photomaskView === "ir";
@@ -331,6 +332,7 @@ async function renderIndustry(options = {}) {
   const tableTab = (ind.id === "semicon" && state.subtab === "materials_overview") || ind.id === "gifts" || ind.id === "expansion" || ind.id === "buybacks" || (ind.id === "movies" && state.subtab === "slate") || (ind.id === "institution" && (!state.subtab || state.subtab === "domestic"));
   document.querySelector(".refresh-wrap").style.display = (ind.id === "momentum" || ind.id === "shipbuilding" || ind.id === "institution" || ind.id === "ppi" || ind.id === "oil" || ind.id === "games" || ind.id === "telecom" || ind.id === "quantum" || ind.id === "bitcoin" || ind.id === "drone" || ind.id === "solar" || ind.id === "cosmetics" || ind.id === "entertainment" || ind.id === "movies" || ind.id === "vrar" || ind.id === "national_budget" || treasuryView || (ind.id === "datacenter" && (state.subtab === "us" || (state.subtab === "korea" && state.datacenterKoreaView === "gnc"))) || ind.id === "natgas" || (ind.id === "semicon" && (state.subtab === "cpu" || ["cleaning_summary", "cleanroom_summary", "process_chemicals", "specialty_gases", "test_components", "package_substrates", "plasma_components", "pcb_boards"].includes(state.subtab) || state.subtab?.startsWith("osat_") || state.subtab?.startsWith("equipment_"))) || tableTab) ? "" : "none";
   document.getElementById("range-picker").style.display = tableTab || irLibrary || aixtronLibrary || (ind.id === "datacenter" && ["ai_overview", "ai_overview2", "ai_companies"].includes(state.subtab)) || ind.id === "ppi" || ind.id === "games" || ind.id === "globe" || ind.id === "darpa" || ind.id === "national_budget" || treasuryView || (ind.id === "semicon" && ["gpu", "ai_asic"].includes(state.subtab)) || (oilView && ["fleet", "contracts"].includes(oilView.id)) ? "none" : "";
+  if (corporateBonds) document.querySelector(".refresh-wrap").style.display = "";
   if (window.setRefreshLabel) window.setRefreshLabel();
   state.charts.forEach((c) => c.destroy());
   state.charts = [];
@@ -528,6 +530,33 @@ async function renderIndustry(options = {}) {
     intro.className = "tab-description";
     intro.textContent = nestedView?.description || selectedTab.description;
     content.appendChild(intro);
+  }
+
+  if (corporateBonds) {
+    const loading = document.createElement("p");
+    loading.className = "page-loading";
+    loading.textContent = "회사채 자료를 불러오는 중…";
+    content.append(loading);
+    try {
+      const [market, issues, bonds] = await Promise.all([
+        loadDoc("macro", "corporate_market"), loadDoc("macro", "corporate_issuance"), import("./corporate-bonds.js"),
+      ]);
+      if (mySeq !== renderSeq) return;
+      content.append(bonds.render(market, issues, {
+        colors: SERIES_COLORS[isDark() ? "dark" : "light"],
+        from: rangeCutoff(), to: state.range === "custom" ? state.rangeTo : null, charts: state.charts,
+      }));
+      loading.remove();
+      const sources = [["시장 대표 금리", market], ["SEC 신규 발행", issues]];
+      const collected = sources.filter(([, doc]) => doc).map(([name, doc]) => ({name, fetched: doc.checked}));
+      renderFootStatus(collected.map(item => item.fetched).sort().at(-1) || "", collected, ind);
+    } catch (e) {
+      if (mySeq === renderSeq) {
+        loading.textContent = "회사채 자료를 불러오지 못했습니다. 새로고침해 주세요.";
+        if (!loading.isConnected) content.append(loading);
+      }
+    }
+    return;
   }
 
   if (treasuryView) {
