@@ -1,36 +1,35 @@
 .cycles { grid-column: 1 / -1; min-width: 0; display: grid; gap: 14px; }
-.cycle-card { background: var(--surface); box-shadow: var(--shadow); border-radius: 12px; padding: 18px; min-width: 0; }
-.cycle-card h2 { margin: 0 0 8px; font-size: 17px; font-weight: 500; }
-.cycle-note { color: var(--muted); font-size: 13px; line-height: 1.65; margin: 6px 0 12px; }
-.cycle-map { display: grid; grid-template-columns: 105px minmax(0,1fr); gap: 10px; align-items: center; }
-.cycle-track-button { background: var(--surface-2); color: var(--ink); font: inherit; font-size: 12px; border: 0; border-radius: var(--pill); padding: 7px 8px; cursor: pointer; }
-.cycle-track-button[aria-pressed=true] { background: var(--tint); color: var(--accent-text); }
-.cycle-bar { height: 25px; position: relative; border-radius: 4px; background: var(--surface-2); overflow: hidden; cursor: crosshair; }
-.cycle-block { position: absolute; inset: 0 auto 0 0; opacity: .7; }
-.cycle-event { position: absolute; width: 2px; background: var(--ink); height: 100%; pointer-events: none; }
-.cycle-midterm { height: 48%; }
-.cycle-cursor { border-left: 2px solid var(--ink); height: 100%; position: absolute; top: 0; pointer-events: none; }
-.cycle-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
-.cycle-time-controls { display: flex; align-items: center; gap: 18px; margin: 18px 0 12px; font-size: 12px; }
+.cycle-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.cycle-card { background: var(--surface); box-shadow: var(--shadow); border-radius: 12px; padding: 16px; min-width: 0; display: grid; grid-template-rows: auto auto minmax(58px, auto) minmax(24px, auto) 1fr auto; }
+.cycle-card h2 { margin: 0; font-size: 17px; font-weight: 500; }
+.cycle-subtitle { margin: 3px 0 8px; color: var(--muted); font-size: 13px; }
+.cycle-note { color: var(--muted); font-size: 12px; line-height: 1.65; margin: 0; }
+.cycle-time-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 12px; }
+.cycle-time-controls label { display: flex; align-items: center; gap: 8px; }
 .cycle-time-controls input[type=date] { font: inherit; padding: 6px; border: 1px solid var(--border); border-radius: var(--pill); background: var(--surface); color: var(--ink); }
-.cycle-time-controls input[type=range] { min-width: 0; flex: 1; accent-color: var(--accent); }
-.cycle-readout { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; margin: 0; }
-.cycle-readout > div { border-radius: 8px; min-width: 0; padding: 10px; background: var(--surface-2); }
-.cycle-readout dt { color: var(--muted); font-size: 12px; }
-.cycle-readout dd { margin: 4px 0 0; display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+.cycle-time-controls input[type=range] { min-width: 50px; max-width: 320px; flex: 1; accent-color: var(--accent); }
+.cycle-readout { display: grid; align-content: start; gap: 3px; font-variant-numeric: tabular-nums; }
 .cycle-readout strong { font-weight: 500; font-size: 14px; }
-.cycle-readout dd span { font-size: 12px; line-height: 1.5; color: var(--muted); }
-.cycle-legend, .cycle-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 12px; }
+.cycle-readout span { font-size: 12px; line-height: 1.45; color: var(--muted); }
+.cycle-readout .cycle-recession { color: var(--err); }
+.cycle-legend, .cycle-links { display: flex; flex-wrap: wrap; gap: 5px 10px; font-size: 11px; }
 .cycle-key { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
-.cycle-key i { width: 8px; height: 8px; border-radius: 50%; }
-.cycle-plot { position: relative; height: 250px; margin-top: 10px; }
+.cycle-key i { width: 12px; border-top: 2px solid currentColor; }
+.cycle-key .cycle-key-dash { border-top-style: dashed; }
+.cycle-key .cycle-key-shade { height: 9px; border: 0; background: currentColor; opacity: .24; }
+.cycle-plot { position: relative; height: 205px; margin-top: 5px; }
+.cycle-plot canvas { cursor: crosshair; }
+.cycle-method { margin-top: 7px; font-size: 12px; }
+.cycle-method summary { cursor: pointer; color: var(--muted); }
+.cycle-method .cycle-note, .cycle-links { margin-top: 6px; }
 .cycle-links a { color: var(--accent-text); }
-.cycle-vintage { margin: 0 0 10px; }
+.cycle-vintage { margin-block-end: 10px; }
+@media(max-width: 820px) {
+  .cycle-charts { grid-template-columns: minmax(0, 1fr); }
+}
 @media(max-width: 640px) {
-  .cycle-card { padding: 13px; }
-  .cycle-map { grid-template-columns: 66px minmax(0,1fr); gap: 7px; }
-  .cycle-track-button { font-size: 11px; padding: 6px 2px; }
-  .cycle-readout { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .cycle-time-controls { gap: 7px; }
-  .cycle-plot { height: 185px; }
+  .cycle-card { padding: 13px; grid-template-rows: auto auto minmax(48px, auto) minmax(24px, auto) 1fr auto; }
+  .cycle-time-controls { gap: 6px 10px; }
+  .cycle-time-controls > .cycle-note { flex-basis: 100%; }
+  .cycle-plot { height: 178px; }
 }
