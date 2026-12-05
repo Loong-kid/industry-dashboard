@@ -23,6 +23,7 @@ const REFRESH_TARGETS = {
   institution: { file: "data/institution/major_holdings.json", label: "수급 갱신" },
   gifts: { file: "data/gifts/gift_plans.json", label: "증여 / 계획 갱신" },
   buybacks: { file: "data/buybacks/tracker.json", label: "자사주 매입 갱신", workflow: "update-buybacks.yml" },
+  cycles: { file: "data/cycles/history.json", label: "사이클 갱신", workflow: "update-cycles.yml" },
   expansion: { file: "data/expansion/investments.json", label: "증설 투자 갱신", workflow: "update-expansion.yml" },
   semicon: { file: "data/semicon/blank_semi_amount.json", label: "무역통계 갱신" },
   ppi: { file: "data/ppi/catalog.json", label: "PPI 갱신", workflow: "update-ppi.yml" },

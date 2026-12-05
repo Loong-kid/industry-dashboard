@@ -15,6 +15,6 @@ const fs = require('node:fs');
   assert.equal(m.selectRows(doc,{date:'2026-12-03',view:'all',query:'다른'}).length,1);
   assert.equal(m.selectRows(doc,{date:'2026-12-03',view:'all',sort:'executed'})[0].id,'b');
   assert.ok(m.csvText([{...r,corp_name:'=1+1'}],'2026-12-03').includes("'=1+1"));
-  assert.ok(fs.readFileSync('assets/app.js','utf8').includes('"momentum", "buybacks", "commodities"'));
+assert.match(fs.readFileSync('assets/app.js','utf8'), /name: "시장", ids: \[[^\]]*"buybacks"/);
   console.log('Buyback selection, progress, expiry and CSV rules passed');
 })().catch(e=>{console.error(e);process.exit(1);});
