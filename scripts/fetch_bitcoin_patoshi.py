@@ -22,6 +22,8 @@ SPEND_DATA = "https://bitcoinyears.com/data/patoshi.json"
 DESTINATION = OUT / "patoshi_addresses.json"
 GROUP_SIZE = 21_953
 REWARD_SATS = 50 * SATOSHIS
+# Known candidate spends to check independently while the rotating source catches up.
+DIRECT_SPEND_HEIGHTS = {30_178}
 BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 Coinbase = namedtuple("Coinbase", "height vout pubkey sats")
 
@@ -96,7 +98,7 @@ def verify_coinbase(coin, expected_spent):
     if not expected_spent:
         return None
     confirmed = spent_tx["status"]
-    result = dict(height=confirmed["block_height"], txid=spent_tx["txid"],
+    result = dict(height=confirmed["block_height"], txid=spent_tx["txid"], block_time=confirmed["block_time"],
                   date=dt.datetime.fromtimestamp(confirmed["block_time"], dt.timezone.utc).date().isoformat())
     if coin.height == 9:
         result["same_script_sats"] = sum(
@@ -104,14 +106,16 @@ def verify_coinbase(coin, expected_spent):
     return result
 
 
-def assemble(coins, spent, verified, dates):
+def assemble(coins, spent, verified, dates, supplemental):
     oldest, latest, checked = dates
     rows = [[coin.height, address_for_key(coin.pubkey), coin.sats, 0 if coin.height in spent else coin.sats]
             for coin in sorted(coins.values())]
+    updated = max([latest, *(verified[height]["date"] for height in supplemental)])
+    fetched = dt.datetime.now(dt.timezone.utc).date().isoformat() if supplemental else checked[:10]
     return dict(
-        id="patoshi_addresses", name="사토시 추정 주소", updated=latest, fetched=checked[:10], stale_days=35,
+        id="patoshi_addresses", name="사토시 추정 주소", updated=updated, fetched=fetched, stale_days=35,
         source="Bitcoin Years", source_url=SPEND_SOURCE, key_source_url=KEY_SOURCE,
-        checked_from=oldest, checked_through=latest, source_updated=checked, rows=rows,
+        checked_from=oldest, checked_through=latest, source_updated=checked, supplemental_spends=sorted(supplemental), rows=rows,
         original_sats=sum(row[2] for row in rows), remaining_sats=sum(row[3] for row in rows),
         subsidy_remaining_sats=(len(rows) - len(spent)) * REWARD_SATS, spent_count=len(spent),
         spends={str(height): verified[height] for height in sorted(spent)},
@@ -120,13 +124,18 @@ def assemble(coins, spent, verified, dates):
 
 def collect():
     previous = load(DESTINATION, {})
-    included, spent, oldest, latest, checked = spend_snapshot(fetch(SPEND_DATA).json())
+    included, source_spent, oldest, latest, checked = spend_snapshot(fetch(SPEND_DATA).json())
+    if not DIRECT_SPEND_HEIGHTS <= included:
+        raise ValueError("Direct spend is outside the Patoshi candidate list")
+    spent = source_spent | DIRECT_SPEND_HEIGHTS
     previous_snapshot = previous.get("source_updated", "")
     previous_spends = previous.get("spends", {})
-    if checked < previous_snapshot or (checked == previous_snapshot and all(row.get("date") for row in previous_spends.values())):
+    previous_heights = set(map(int, previous_spends))
+    if checked < previous_snapshot or (checked == previous_snapshot and spent == previous_heights
+                                       and all(row.get("block_time") for row in previous_spends.values())):
         print("Patoshi spend snapshot unchanged:", checked, flush=True)
         return
-    if not set(map(int, previous_spends)) <= spent:
+    if not previous_heights <= spent:
         raise ValueError("Previously confirmed spends missing from snapshot")
     coins = read_coinbases(fetch(KEY_CSV).text)
     if set(coins) != included:
@@ -139,9 +148,10 @@ def collect():
         for height, result in zip(sorted(checks), pool.map(lambda h: verify_coinbase(coins[h], h in spent), sorted(checks))):
             if result is not None:
                 verified[height] = result
-    doc = assemble(coins, spent, verified, (oldest, latest, checked))
+    doc = assemble(coins, spent, verified, (oldest, latest, checked), DIRECT_SPEND_HEIGHTS - source_spent)
     save(DESTINATION, doc)
-    print(doc["id"], latest, len(doc["rows"]), doc["remaining_sats"] / SATOSHIS, "BTC unspent", flush=True)
+    print(doc["id"], doc["updated"], len(doc["rows"]), doc["spent_count"], "spent;",
+          doc["remaining_sats"] / SATOSHIS, "BTC unspent", flush=True)
 
 
 if __name__ == "__main__":

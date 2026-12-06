@@ -2,11 +2,13 @@ import datetime as dt
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from fetch_bitcoin_onchain import (
     RICH_LIMIT, SATOSHIS, TOTAL_SUBSIDY_SATS, day_rows, network_docs, scheduled_sats, subsidy_sats,
 )
 from fetch_bitcoin_patoshi import GROUP_SIZE, address_for_key
+import fetch_bitcoin_patoshi as patoshi
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -80,9 +82,53 @@ class BitcoinOnchainTests(unittest.TestCase):
         self.assertEqual(doc["spent_count"], len(doc["spends"]))
         self.assertEqual(next(row for row in rows if row[0] == 9)[1:], ["12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S", 50 * SATOSHIS, 0])
         self.assertEqual(doc["spends"]["9"]["date"], "2009-01-12")
-        self.assertTrue(all(dt.date.fromisoformat(spend["date"]) <= dt.date.fromisoformat(doc["checked_through"])
-                            for spend in doc["spends"].values()))
+        supplemental = set(doc["supplemental_spends"])
+        for height, spend in doc["spends"].items():
+            limit = doc["updated"] if int(height) in supplemental else doc["checked_through"]
+            self.assertLessEqual(dt.date.fromisoformat(spend["date"]), dt.date.fromisoformat(limit))
+        self.assertEqual(next(row for row in rows if row[0] == 30178)[2:], [50 * SATOSHIS, 0])
+        self.assertEqual(doc["spends"]["30178"]["txid"], "31fa458a6a5abf63a74c832ca904f2207a56cfa6fa1c8f73ff486e1f2dd93140")
+        self.assertEqual(doc["spends"]["30178"]["block_time"], 1796468031)
         self.assertTrue(all(height > 0 and remaining in (0, original) for height, _, original, remaining in rows))
+
+    def test_separately_verified_spend_survives_until_source_catches_up(self):
+        doc = json.loads((ROOT / "data/bitcoin/patoshi_addresses.json").read_bytes())
+        key = "04" + "aa" * 64
+        heights = {9, 30178}
+        coins = {height: patoshi.Coinbase(height, 0, key, patoshi.REWARD_SATS) for height in heights}
+        spends = {height: doc["spends"][str(height)] for height in heights}
+        previous = {"source_updated": "2026-12-02T04:47:00+00:00", "spends": {"9": spends[9]}}
+        with (patch.object(patoshi, "load", return_value=previous) as load,
+              patch.object(patoshi, "fetch"),
+              patch.object(patoshi, "spend_snapshot", return_value=(
+                  heights, {9}, "2026-11-06", "2026-12-02", previous["source_updated"])) as snapshot,
+              patch.object(patoshi, "read_coinbases", return_value=coins),
+              patch.object(patoshi, "verify_coinbase", side_effect=lambda coin, spent: spends[coin.height] if spent else None) as verify,
+              patch.object(patoshi, "save") as save):
+            patoshi.collect()
+            published = save.call_args.args[1]
+            self.assertEqual((published["checked_through"], published["updated"]), ("2026-12-02", "2026-12-05"))
+            self.assertEqual(published["supplemental_spends"], [30178])
+            self.assertEqual(published["remaining_sats"], 0)
+            self.assertEqual(verify.call_count, 2)
+            self.assertIn((coins[30178], True), [c.args for c in verify.call_args_list])
+
+            load.return_value = published
+            save.reset_mock()
+            patoshi.collect()
+            save.assert_not_called()
+
+            snapshot.return_value = (heights, {9}, "2026-11-10", "2026-12-06", "2026-12-06T03:00:00+00:00")
+            patoshi.collect()
+            published = save.call_args.args[1]
+            self.assertEqual(published["supplemental_spends"], [30178])
+
+            load.return_value = published
+            snapshot.return_value = (heights, heights, "2026-11-12", "2026-12-08", "2026-12-08T03:00:00+00:00")
+            patoshi.collect()
+            published = save.call_args.args[1]
+            self.assertEqual(published["supplemental_spends"], [])
+            self.assertEqual(set(published["spends"]), {"9", "30178"})
 
     def test_legacy_pubkey_display_address(self):
         key = ("0411db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5"

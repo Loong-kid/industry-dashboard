@@ -246,6 +246,17 @@ function renderPatoshi(doc) {
     metric("파토시 후보 주소", `${number(doc.rows.length)}개`, `미사용 ${number(doc.rows.length - doc.spent_count)}개 · 사용 ${number(doc.spent_count)}개`),
   );
   const explanation = node("p", "btc-note", "표의 주소는 초기 공개키에서 파생한 표시용 주소입니다. 미사용 금액은 각 블록의 최초 채굴 보상 출력만 집계합니다.");
+  card.append(summary, explanation);
+  const recent = doc.spends[30178];
+  if (recent?.block_time) {
+    const confirmed = new Intl.DateTimeFormat("ko-KR", {
+      dateStyle: "long", timeStyle: "short", timeZone: "Asia/Seoul",
+    }).format(new Date(recent.block_time * 1000));
+    const movement = node("p", "btc-note", `블록 30,178의 채굴 보상 50 BTC 지출 확인 · ${confirmed} (한국시간). 아캄은 다른 초기 채굴자가 옮겼을 가능성이 높다고 분석했습니다. `);
+    movement.append(link("이체 기록", `https://mempool.space/tx/${recent.txid}`), " · ",
+      link("아캄 분석", "https://arkm.com/research/early-patoshi-bitcoin-address-moves-50-btc-likely-not-satoshi-on-chain-data"));
+    card.append(movement);
+  }
   const toolbar = node("div", "btc-patoshi-toolbar");
   const search = node("input");
   search.type = "search";
@@ -280,14 +291,17 @@ function renderPatoshi(doc) {
   }
   search.addEventListener("input", filter);
   status.addEventListener("change", filter);
-  const provenance = source(doc, `사용 여부 확인 ${doc.checked_from} ~ ${doc.checked_through} UTC`);
+  const provenance = source(doc, `후보 목록 일괄 확인 ${doc.checked_from} ~ ${doc.checked_through} UTC`);
+  if (doc.supplemental_spends?.length) {
+    provenance.append(` · 별도 온체인 확인 ${number(doc.supplemental_spends.length)}건 반영`);
+  }
   provenance.append(" · ", link("후보 공개키 목록", doc.key_source_url));
   const history = node("p", "btc-note", "직접 연관된 기록 ");
   history.append(link("제네시스 블록", "https://mempool.space/block/0"),
     "의 최초 50 BTC는 사용 불가. ",
     link("9번 블록의 첫 사용", `https://mempool.space/tx/${doc.spends[9].txid}`),
     ` 이후 같은 P2PK 스크립트의 별도 잔액은 ${btc(doc.spends[9].same_script_sats)} BTC입니다.`);
-  card.append(summary, explanation, renderPatoshiMethod(doc), toolbar, page.element, provenance, history);
+  card.append(renderPatoshiMethod(doc), toolbar, page.element, provenance, history);
   return card;
 }
 
