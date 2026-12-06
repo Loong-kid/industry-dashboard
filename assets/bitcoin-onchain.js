@@ -247,15 +247,24 @@ function renderPatoshi(doc) {
   );
   const explanation = node("p", "btc-note", "표의 주소는 초기 공개키에서 파생한 표시용 주소입니다. 미사용 금액은 각 블록의 최초 채굴 보상 출력만 집계합니다.");
   card.append(summary, explanation);
-  const recent = doc.spends[30178];
-  if (recent?.block_time) {
-    const confirmed = new Intl.DateTimeFormat("ko-KR", {
+  const highlights = new Set(doc.highlighted_spends || []);
+  if (highlights.size) {
+    const koreaTime = new Intl.DateTimeFormat("ko-KR", {
       dateStyle: "long", timeStyle: "short", timeZone: "Asia/Seoul",
-    }).format(new Date(recent.block_time * 1000));
-    const movement = node("p", "btc-note", `블록 30,178의 채굴 보상 50 BTC 지출 확인 · ${confirmed} (한국시간). 아캄은 다른 초기 채굴자가 옮겼을 가능성이 높다고 분석했습니다. `);
-    movement.append(link("이체 기록", `https://mempool.space/tx/${recent.txid}`), " · ",
-      link("아캄 분석", "https://arkm.com/research/early-patoshi-bitcoin-address-moves-50-btc-likely-not-satoshi-on-chain-data"));
-    card.append(movement);
+    });
+    const movements = doc.rows.filter(([height]) => highlights.has(height) && doc.spends[height]?.block_time)
+      .sort(([a], [b]) => doc.spends[b].block_time - doc.spends[a].block_time);
+    for (const [height, , reward] of movements) {
+      const spend = doc.spends[height];
+      const confirmed = koreaTime.format(new Date(spend.block_time * 1000));
+      const movement = node("p", "btc-note", `블록 ${number(height)}의 채굴 보상 ${btc(reward)} BTC 지출 확인 · ${confirmed} (한국시간) · `);
+      movement.append(link("이체 기록", `https://mempool.space/tx/${spend.txid}`));
+      if (height === 30178) {
+        movement.append(" · ", link("아캄의 채굴자 추정 분석",
+          "https://arkm.com/research/early-patoshi-bitcoin-address-moves-50-btc-likely-not-satoshi-on-chain-data"));
+      }
+      card.append(movement);
+    }
   }
   const toolbar = node("div", "btc-patoshi-toolbar");
   const search = node("input");
