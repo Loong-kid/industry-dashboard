@@ -1,0 +1,27 @@
+.btc-protocol { display: grid; gap: 14px; min-width: 0; }
+.btc-protocol .card { margin: 0; min-width: 0; }
+.btc-protocol a { color: var(--accent-text); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.btc-protocol time, .btc-protocol-stages dd { font-variant-numeric: tabular-nums; }
+.btc-protocol-info > p + p { margin-top: 5px; }
+.btc-protocol-topic-head, .btc-protocol-pr-head, .btc-protocol-spec { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.btc-protocol-topic-head h3 { margin: 0; font-size: 17px; font-weight: 500; }
+.btc-protocol-description { margin-top: 6px; color: var(--ink-2); font-size: 14px; }
+.btc-protocol-spec { margin-top: 10px; font-size: 13px; }
+.btc-protocol-meta { color: var(--ink-2); font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; }
+.btc-protocol-status { padding: 2px 9px; border-radius: var(--pill); background: var(--neutral-tint); color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+.btc-protocol-status.spec, .btc-protocol-status.open { background: var(--tint); color: var(--accent-text); }
+.btc-protocol-status.merged { color: var(--ok); }
+.btc-protocol-commit { margin-top: 4px; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.btc-protocol-sha { font-family: ui-monospace, monospace; }
+.btc-protocol-commit time { color: var(--ink-2); font-size: 12px; }
+.btc-protocol-stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 8px; margin: 14px 0; }
+.btc-protocol-stages > div { background: var(--surface-2); padding: 8px 12px; border-radius: 8px; }
+.btc-protocol-stages dt { color: var(--ink-2); font-size: 12px; }
+.btc-protocol-stages dd { margin: 3px 0 0; font-size: 13px; }
+.btc-protocol-list { list-style: none; padding: 0; margin: 0; }
+.btc-protocol-pr { border-top: 1px solid var(--border); padding: 10px 0; }
+.btc-protocol-pr:last-child { padding-bottom: 0; }
+.btc-protocol-pr-title { font-size: 14px; }
+.btc-protocol-archive { margin-top: 10px; }
+.btc-protocol-archive summary { cursor: pointer; color: var(--accent-text); font-size: 13px; }
+.btc-protocol-archive[open] summary { margin-bottom: 8px; }

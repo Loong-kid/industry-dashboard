@@ -1,0 +1,51 @@
+name: update-bitcoin-protocol
+
+on:
+  schedule:
+    - cron: '45 0 * * *' # 09:45 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests beautifulsoup4
+      - name: Validate protocol tracking and navigation
+        id: check
+        continue-on-error: true
+        run: python -m unittest discover -s scripts -p test_bitcoin_protocol.py -v
+      - name: Collect BIP revisions, Core PRs and release status
+        id: collect
+        if: steps.check.outcome == 'success'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -u scripts/fetch_bitcoin_protocol.py
+      - name: Commit Bitcoin protocol snapshot
+        if: steps.collect.outcome == 'success'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/bitcoin/protocol_updates.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'chore: refresh Bitcoin protocol tracker'
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+          done
+          exit 1
+      - name: Report collection failure
+        if: steps.check.outcome == 'failure' || steps.collect.outcome == 'failure'
+        run: exit 1

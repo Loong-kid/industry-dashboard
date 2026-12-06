@@ -1,0 +1,296 @@
+{
+ "id": "protocol_updates",
+ "name": "비트코인 양자내성 업데이트",
+ "updated": "2026-12-07",
+ "fetched": "2026-12-07",
+ "fetched_at": "2026-12-06T17:57:54.787875+00:00",
+ "stale_days": 3,
+ "latest_core_release": {
+  "tag": "v32.1",
+  "url": "https://github.com/bitcoin/bitcoin/releases/tag/v32.1",
+  "published_at": "2026-10-28T14:23:53Z"
+ },
+ "topics": [
+  {
+   "id": "p2mr",
+   "title": "BIP 360 · P2MR",
+   "description": "공개키가 장기간 노출되는 위험을 줄이기 위한 새 출력 형식입니다.",
+   "spec": {
+    "number": 360,
+    "status": "Draft",
+    "url": "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki",
+    "history_url": "https://github.com/bitcoin/bips/commits/master/bip-0360.mediawiki",
+    "sha": "5fd96e901f0e92c94ed22d6f8e38222384fede09",
+    "commit_url": "https://github.com/bitcoin/bips/commit/5fd96e901f0e92c94ed22d6f8e38222384fede09",
+    "commit_at": "2026-12-02T22:19:34Z",
+    "commit_title": "bip360: fix P2PK example, BIP 350 reference and typos"
+   },
+   "pull_requests": [
+    {
+     "repo": "bitcoin/bips",
+     "number": 2388,
+     "kind": "spec",
+     "title": "BIP 360: restore depth-zero Script execution",
+     "state": "open",
+     "draft": false,
+     "url": "https://github.com/bitcoin/bips/pull/2388",
+     "head": "59520473c15be207f36155a0c83f0351de260436",
+     "head_url": "https://github.com/bitcoin/bips/pull/2388/commits/59520473c15be207f36155a0c83f0351de260436",
+     "commits_url": "https://github.com/bitcoin/bips/pull/2388/commits",
+     "head_title": "bip360: clarify tree roots and depth-zero rationale",
+     "head_at": "2026-12-05T21:21:29Z",
+     "commits": 3,
+     "comments": 18,
+     "updated_at": "2026-12-06T15:44:53Z",
+     "merged_at": null,
+     "reviews": {
+      "head_approvals": 0,
+      "older_approvals": 0,
+      "changes_requested": 0
+     },
+     "latest_release_includes_merge": null
+    },
+    {
+     "repo": "bitcoin/bitcoin",
+     "number": 33163,
+     "kind": "implementation",
+     "title": "BIP360: Includes the following:",
+     "state": "closed",
+     "draft": false,
+     "url": "https://github.com/bitcoin/bitcoin/pull/33163",
+     "head": "e8eac40cc063f1e49561c7c92626179a0f673105",
+     "head_url": "https://github.com/bitcoin/bitcoin/pull/33163/commits/e8eac40cc063f1e49561c7c92626179a0f673105",
+     "commits_url": "https://github.com/bitcoin/bitcoin/pull/33163/commits",
+     "head_title": "BIP360: Includes the following:",
+     "head_at": "2025-08-09T11:42:03Z",
+     "commits": 1,
+     "comments": 5,
+     "updated_at": "2026-08-18T19:03:52Z",
+     "merged_at": null,
+     "reviews": {
+      "head_approvals": 0,
+      "older_approvals": 0,
+      "changes_requested": 0
+     },
+     "latest_release_includes_merge": null
+    },
+    {
+     "repo": "bitcoin/bitcoin",
+     "number": 35109,
+     "kind": "implementation",
+     "title": "script: add BIP360 P2MR validation, policy plumbing, and tests",
+     "state": "closed",
+     "draft": true,
+     "url": "https://github.com/bitcoin/bitcoin/pull/35109",
+     "head": "dec10103979df9973af8556dd7589609b746a85c",
+     "head_url": "https://github.com/bitcoin/bitcoin/pull/35109/commits/dec10103979df9973af8556dd7589609b746a85c",
+     "commits_url": "https://github.com/bitcoin/bitcoin/pull/35109/commits",
+     "head_title": "test: restore AddCoins calls in transaction_tests",
+     "head_at": "2026-04-18T15:21:27Z",
+     "commits": 2,
+     "comments": 2,
+     "updated_at": "2026-04-18T15:57:26Z",
+     "merged_at": null,
+     "reviews": {
+      "head_approvals": 0,
+      "older_approvals": 0,
+      "changes_requested": 0
+     },
+     "latest_release_includes_merge": null
+    },
+    {
+     "repo": "bitcoin/bitcoin",
+     "number": 35107,
+     "kind": "implementation",
+     "title": "script: Add BIP360 P2MR validation, policy plumbing, and tests",
+     "state": "closed",
+     "draft": false,
+     "url": "https://github.com/bitcoin/bitcoin/pull/35107",
+     "head": "72eeb9e0ca48ccb246952cafd8b36cf038c7b31b",
+     "head_url": "https://github.com/bitcoin/bitcoin/pull/35107/commits/72eeb9e0ca48ccb246952cafd8b36cf038c7b31b",
+     "commits_url": "https://github.com/bitcoin/bitcoin/pull/35107/commits",
+     "head_title": "test: use assert_equal in feature_p2mr reject check",
+     "head_at": "2026-04-18T14:30:32Z",
+     "commits": 2,
+     "comments": 2,
+     "updated_at": "2026-04-18T15:25:25Z",
+     "merged_at": null,
+     "reviews": {
+      "head_approvals": 0,
+      "older_approvals": 0,
+      "changes_requested": 0
+     },
+     "latest_release_includes_merge": null
+    },
+    {
+     "repo": "bitcoin/bitcoin",
+     "number": 35106,
+     "kind": "implementation",
+     "title": "BIP360 P2MR for Quantum-Resistance Migration: Validation, Policy, and Functional Tests",
+     "state": "closed",
+     "draft": false,
+     "url": "https://github.com/bitcoin/bitcoin/pull/35106",
+     "head": "45a557c9ea1963df894c380edd761bf2ac057877",
+     "head_url": "https://github.com/bitcoin/bitcoin/pull/35106/commits/45a557c9ea1963df894c380edd761bf2ac057877",
+     "commits_url": "https://github.com/bitcoin/bitcoin/pull/35106/commits",
+     "head_title": "Add BIP360 P2MR validation, policy, and functional coverage",
+     "head_at": "2026-04-18T14:23:41Z",
+     "commits": 1,
+     "comments": 2,
+     "updated_at": "2026-04-18T15:25:15Z",
+     "merged_at": null,
+     "reviews": {
+      "head_approvals": 0,
+      "older_approvals": 0,
+      "changes_requested": 0
+     },
+     "latest_release_includes_merge": null
+    },
+    {
+     "repo": "bitcoin/bitcoin",
+     "number": 35108,
+     "kind": "implementation",
+     "title": "script: add BIP360 P2MR validation, policy plumbing, and tests",
+     "state": "closed",
+     "draft": false,
+     "url": "https://github.com/bitcoin/bitcoin/pull/35108",
+     "head": "e131b709222feb134e573666a776db97a02201ce",
+     "head_url": "https://github.com/bitcoin/bitcoin/pull/35108/commits/e131b709222feb134e573666a776db97a02201ce",
+     "commits_url": "https://github.com/bitcoin/bitcoin/pull/35108/commits",
+     "head_title": "script: add BIP360 P2MR validation, policy plumbing, and tests",
+     "head_at": "2026-04-18T14:36:23Z",
+     "commits": 1,
+     "comments": 3,
+     "updated_at": "2026-04-18T14:38:44Z",
+     "merged_at": null,
+     "reviews": {
+      "head_approvals": 0,
+      "older_approvals": 0,
+      "changes_requested": 0
+     },
+     "latest_release_includes_merge": null
+    }
+   ]
+  },
+  {
+   "id": "mldsa",
+   "title": "ML-DSA-65 · 양자내성 서명",
+   "description": "P2MR에서 양자내성 서명으로 거래를 승인하는 별도 제안입니다.",
+   "spec": null,
+   "pull_requests": [
+    {
+     "repo": "bitcoin/bips",
+     "number": 2398,
+     "kind": "spec",
+     "title": "Draft: P2MR ML-DSA-65 Transaction Authorization",
+     "state": "open",
+     "draft": false,
+     "url": "https://github.com/bitcoin/bips/pull/2398",
+     "head": "65722eafdf7ca42a8461d1df0c7367169da86ff9",
+     "head_url": "https://github.com/bitcoin/bips/pull/2398/commits/65722eafdf7ca42a8461d1df0c7367169da86ff9",
+     "commits_url": "https://github.com/bitcoin/bips/pull/2398/commits",
+     "head_title": "Add BIP for P2MR ML-DSA-65 Transaction Authorization",
+     "head_at": "2026-12-06T13:12:59Z",
+     "commits": 1,
+     "comments": 0,
+     "updated_at": "2026-12-06T13:15:28Z",
+     "merged_at": null,
+     "reviews": {
+      "head_approvals": 0,
+      "older_approvals": 0,
+      "changes_requested": 0
+     },
+     "latest_release_includes_merge": null
+    },
+    {
+     "repo": "bitcoin/bitcoin",
+     "number": 37129,
+     "kind": "implementation",
+     "title": "proto: ML-DSA-65 witness v2 (P2PQ) spend path — prototype for discussion",
+     "state": "closed",
+     "draft": true,
+     "url": "https://github.com/bitcoin/bitcoin/pull/37129",
+     "head": "79d2573f3a3627f544bf27e70e23801896be2ebc",
+     "head_url": "https://github.com/bitcoin/bitcoin/pull/37129/commits/79d2573f3a3627f544bf27e70e23801896be2ebc",
+     "commits_url": "https://github.com/bitcoin/bitcoin/pull/37129/commits",
+     "head_title": "proto: add ML-DSA-65 witness v2 (P2PQ) spend path",
+     "head_at": "2026-12-06T13:02:42Z",
+     "commits": 1,
+     "comments": 2,
+     "updated_at": "2026-12-06T13:24:30Z",
+     "merged_at": null,
+     "reviews": {
+      "head_approvals": 0,
+      "older_approvals": 0,
+      "changes_requested": 0
+     },
+     "latest_release_includes_merge": null
+    },
+    {
+     "repo": "bitcoin/bitcoin",
+     "number": 37107,
+     "kind": "experiment",
+     "title": "Research/post quantum benchmarks",
+     "state": "closed",
+     "draft": false,
+     "url": "https://github.com/bitcoin/bitcoin/pull/37107",
+     "head": "1fd16ede1a01676085a723c523dcd25763ee7c10",
+     "head_url": "https://github.com/bitcoin/bitcoin/pull/37107/commits/1fd16ede1a01676085a723c523dcd25763ee7c10",
+     "commits_url": "https://github.com/bitcoin/bitcoin/pull/37107/commits",
+     "head_title": "test: preserve executable script modes",
+     "head_at": "2026-12-04T20:48:02Z",
+     "commits": 8,
+     "comments": 2,
+     "updated_at": "2026-12-04T21:10:22Z",
+     "merged_at": null,
+     "reviews": {
+      "head_approvals": 0,
+      "older_approvals": 0,
+      "changes_requested": 0
+     },
+     "latest_release_includes_merge": null
+    },
+    {
+     "repo": "bitcoin/bitcoin",
+     "number": 36654,
+     "kind": "implementation",
+     "title": "contrib: add post-quantum signature tool (ML-DSA-65, liboqs)",
+     "state": "closed",
+     "draft": false,
+     "url": "https://github.com/bitcoin/bitcoin/pull/36654",
+     "head": "5d03479e9919f9a07ec0a48b336401ec4ac3317d",
+     "head_url": "https://github.com/bitcoin/bitcoin/pull/36654/commits/5d03479e9919f9a07ec0a48b336401ec4ac3317d",
+     "commits_url": "https://github.com/bitcoin/bitcoin/pull/36654/commits",
+     "head_title": "contrib: add post-quantum signature tool (ML-DSA-65, liboqs)",
+     "head_at": "2026-10-24T22:22:17Z",
+     "commits": 1,
+     "comments": 6,
+     "updated_at": "2026-10-25T11:16:29Z",
+     "merged_at": null,
+     "reviews": {
+      "head_approvals": 0,
+      "older_approvals": 0,
+      "changes_requested": 0
+     },
+     "latest_release_includes_merge": null
+    }
+   ]
+  },
+  {
+   "id": "migration",
+   "title": "BIP 361 · 기존 서명에서 전환",
+   "description": "양자내성 방식 도입 후 기존 ECDSA·Schnorr 서명을 단계적으로 제한하는 제안입니다.",
+   "spec": {
+    "number": 361,
+    "status": "Draft",
+    "url": "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki",
+    "history_url": "https://github.com/bitcoin/bips/commits/master/bip-0361.mediawiki",
+    "sha": "da7cc678d522c7ff09d3d4e3b5de1a1ccc1e90c9",
+    "commit_url": "https://github.com/bitcoin/bips/commit/da7cc678d522c7ff09d3d4e3b5de1a1ccc1e90c9",
+    "commit_at": "2026-04-17T16:44:09Z",
+    "commit_title": "Fix BIP32 links and consistency"
+   },
+   "pull_requests": []
+  }
+ ]
+}

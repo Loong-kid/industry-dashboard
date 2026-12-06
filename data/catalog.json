@@ -7554,6 +7554,11 @@
           "description": "발행·채굴은 일별, 주소 잔액 분포와 대형 주소는 주간 스냅샷으로 확인합니다. 하단에서 사토시 추정 주소와 분류 근거를 볼 수 있습니다."
         },
         {
+          "id": "protocol",
+          "name": "프로토콜 업데이트",
+          "description": "비트코인의 양자내성 제안, 구현 커밋, 검토와 배포 상태를 추적합니다."
+        },
+        {
           "id": "altcoins",
           "name": "대표 알트코인",
           "description": "주요 알트코인의 USD 일봉입니다. 각 코인의 가격 이력은 데이터가 있는 날부터 표시합니다."
@@ -7630,6 +7635,13 @@
           "type": "table",
           "table_kind": "bitcoin_onchain",
           "indicators": ["patoshi_addresses"]
+        },
+        {
+          "tab": "protocol",
+          "title": "양자내성 업데이트 추적",
+          "type": "table",
+          "table_kind": "bitcoin_protocol",
+          "indicators": ["protocol_updates"]
         },
         {
           "tab": "altcoins",
