@@ -293,15 +293,16 @@ function governanceWatchCard(watch, marketData, quoteByCode) {
   query.setAttribute("aria-label", "승계 관찰 기업 검색");
   const ageFilter = select("기존 경영진 만 나이", [["", "전체 연령"], ["70", "만 70세 이상"],
     ["75", "만 75세 이상"], ["80", "만 80세 이상"]]);
+  const ageSort = select("경영진 나이 정렬", [["desc", "나이 내림차순"], ["asc", "나이 오름차순"]]);
   const count = el("span", "cmt-muted");
   count.setAttribute("aria-live", "polite");
-  controls.append(query, ageFilter, count);
+  controls.append(query, ageFilter, ageSort, count);
   const rows = watch.rows.map((row) => ({
     row,
     age: Math.max(-1, ...row.owners.map((person) => ageAt(person.birth_date, watch.updated) ?? -1)),
     search: [row.name, row.code, ...row.owners.map((person) => person.name),
       ...row.successors.map((person) => person.name)].join(" ").replace(/\s/g, "").toLowerCase(),
-  })).sort((a, b) => b.age - a.age || a.row.name.localeCompare(b.row.name, "ko"));
+  }));
   const scroller = el("div", "cmt-scroll");
   scroller.tabIndex = 0;
   scroller.setAttribute("role", "region");
@@ -339,9 +340,15 @@ function governanceWatchCard(watch, marketData, quoteByCode) {
   function render() {
     const term = query.value.replace(/\s/g, "").toLowerCase();
     const found = rows.filter(({ age, search }) => (!ageFilter.value || age >= Number(ageFilter.value)) && search.includes(term));
+    const direction = ageSort.value === "asc" ? 1 : -1;
+    found.sort((a, b) => {
+      // Keep undisclosed ages at the end in both directions.
+      if (a.age !== b.age && (a.age === -1 || b.age === -1)) return b.age - a.age;
+      return direction * (a.age - b.age) || a.row.name.localeCompare(b.row.name, "ko");
+    });
     body.replaceChildren();
     for (const { row } of found) appendRow(row);
-    count.textContent = `${found.length}개 기업 · 기존 경영진 고령순`;
+    count.textContent = `${found.length}개 기업`;
     if (!found.length) {
       const empty = body.insertRow().insertCell();
       empty.colSpan = table.tHead.rows[0].cells.length;
@@ -350,6 +357,7 @@ function governanceWatchCard(watch, marketData, quoteByCode) {
   }
   query.addEventListener("input", render);
   ageFilter.addEventListener("change", render);
+  ageSort.addEventListener("change", render);
   render();
   const method = el("details", "cmt-succession-method");
   const criteria = el("ol");
