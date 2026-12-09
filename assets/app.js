@@ -261,7 +261,7 @@ function renderNav() {
   const groups = [
     {name: "지도", ids: ["globe"]},
     {name: "산업", ids: ["semicon", "datacenter", "power", "ess", "solar", "natgas", "oil", "shipbuilding", "shipping", "telecom", "games", "cosmetics", "entertainment", "movies", "quantum", "drone", "vrar", "bitcoin"]},
-    {name: "시장", ids: ["momentum", "cycles", "buybacks", "commodities", "macro", "ppi"]},
+    {name: "시장", ids: ["momentum", "cycles", "buybacks", "capital_market", "commodities", "macro", "ppi"]},
     {name: "수급·공시", ids: ["institution", "gifts", "expansion"]},
     {name: "정책·예산", ids: ["national_budget", "darpa"]},
   ];
@@ -329,7 +329,7 @@ async function renderIndustry(options = {}) {
   document.getElementById("page-title").textContent = `${ind.name}${selectedGroup && selectedGroup !== selectedTab ? " · " + selectedGroup.name : ""}${selectedCategory ? " · " + selectedCategory.name : ""}${selectedTab ? " · " + selectedTab.name : ""}${nestedView ? " · " + nestedView.name : ""}`;
   // 탭별 수집 워크플로와 갱신 버튼 라벨은 refresh.js에서 정한다.
   // 테이블 전용 탭은 자체 기간 필터를 사용하므로 전역 차트 기간필터를 뺀다.
-  const tableTab = (ind.id === "semicon" && state.subtab === "materials_overview") || ind.id === "gifts" || ind.id === "expansion" || ind.id === "buybacks" || (ind.id === "movies" && state.subtab === "slate") || (ind.id === "institution" && (!state.subtab || state.subtab === "domestic"));
+  const tableTab = (ind.id === "semicon" && state.subtab === "materials_overview") || ind.id === "gifts" || ind.id === "expansion" || ind.id === "buybacks" || ind.id === "capital_market" || (ind.id === "movies" && state.subtab === "slate") || (ind.id === "institution" && (!state.subtab || state.subtab === "domestic"));
   document.querySelector(".refresh-wrap").style.display = (ind.id === "momentum" || ind.id === "shipbuilding" || ind.id === "institution" || ind.id === "ppi" || ind.id === "oil" || ind.id === "games" || ind.id === "telecom" || ind.id === "quantum" || ind.id === "bitcoin" || ind.id === "drone" || ind.id === "solar" || ind.id === "cosmetics" || ind.id === "entertainment" || ind.id === "movies" || ind.id === "vrar" || ind.id === "national_budget" || treasuryView || (ind.id === "datacenter" && (state.subtab === "us" || (state.subtab === "korea" && state.datacenterKoreaView === "gnc"))) || ind.id === "natgas" || (ind.id === "semicon" && (state.subtab === "cpu" || ["cleaning_summary", "cleanroom_summary", "process_chemicals", "specialty_gases", "test_components", "package_substrates", "plasma_components", "pcb_boards"].includes(state.subtab) || state.subtab?.startsWith("osat_") || state.subtab?.startsWith("equipment_"))) || tableTab) ? "" : "none";
   document.getElementById("range-picker").style.display = tableTab || irLibrary || aixtronLibrary || (ind.id === "datacenter" && ["ai_overview", "ai_overview2", "ai_companies"].includes(state.subtab)) || ind.id === "ppi" || ind.id === "games" || ind.id === "globe" || ind.id === "darpa" || ind.id === "national_budget" || treasuryView || (ind.id === "semicon" && ["gpu", "ai_asic"].includes(state.subtab)) || (oilView && ["fleet", "contracts"].includes(oilView.id)) ? "none" : "";
   if (corporateBonds || ind.id === "cycles") document.querySelector(".refresh-wrap").style.display = "";
@@ -762,6 +762,7 @@ async function renderIndustry(options = {}) {
         : section.table_kind === "momentum_breadth" ? doc => renderBreadth(doc, {state, colors: SERIES_COLORS[isDark() ? "dark" : "light"], rangeBounds: {from: rangeCutoff(), to: state.range === "custom" ? state.rangeTo : null}})
         : section.table_kind === "bitcoin_onchain" ? (await import("./bitcoin-onchain.js")).renderBitcoinOnchain
         : section.table_kind === "bitcoin_protocol" ? (await import("./bitcoin-protocol.js")).renderBitcoinProtocol
+        : section.table_kind === "capital_market" ? (await import("./capital-market.js")).renderCapitalMarket
         : section.table_kind === "oil_futures_curves" ? doc => oilFuturesRenderer(doc, {state, colors: SERIES_COLORS[isDark() ? "dark" : "light"], from: rangeCutoff(), to: state.range === "custom" ? state.rangeTo : null})
         : section.table_kind === "gnc_disclosures" ? gncRenderer
         : section.table_kind === "cpu_specs" ? renderCPUSpecs

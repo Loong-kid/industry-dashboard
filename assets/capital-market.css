@@ -1,0 +1,60 @@
+.cmt-card { min-width: 0; font-size: 14px; }
+.cmt-card a { color: var(--accent-text); text-underline-offset: 3px; }
+.cmt-muted { color: var(--ink-2); font-size: 12px; line-height: 1.55; }
+.cmt-up { color: var(--up); }
+.cmt-down { color: var(--down); }
+.cmt-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+.cmt-metrics > div { min-width: 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
+.cmt-metrics dt { color: var(--ink-2); font-size: 12px; }
+.cmt-metrics dd { margin: 3px 0 0; }
+.cmt-metric-value { font-size: 21px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.cmt-top, .cmt-tools, .cmt-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cmt-top { justify-content: space-between; margin-bottom: 12px; }
+.cmt-top a { white-space: nowrap; }
+.cmt-tools { margin-bottom: 10px; }
+.cmt-tools input, .cmt-tools select, .cmt-top button, .cmt-pagination button {
+  font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--pill); padding: 6px 10px; min-width: 0; min-height: 32px;
+}
+.cmt-tools input { flex: 0 1 205px; }
+.cmt-top button, .cmt-pagination button { cursor: pointer; color: var(--accent-text); }
+.cmt-pagination button:disabled { cursor: default; color: var(--muted); }
+.cmt-scroll { overflow-x: auto; margin-bottom: 9px; border: 1px solid var(--border); border-radius: 10px; }
+.cmt-scroll:focus-visible, .cmt-card button:focus-visible, .cmt-card input:focus-visible, .cmt-card select:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.cmt-table { width: 100%; min-width: 820px; border-spacing: 0; font-size: 13px; }
+.cmt-table th, .cmt-table td { padding: 8px 11px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.cmt-table th { font-weight: 500; text-align: left; }
+.cmt-table thead th { background: var(--surface-2); }
+.cmt-table tbody tr:last-child > * { border-bottom: 0; }
+.cmt-table th:first-child { position: sticky; left: 0; z-index: 1; min-width: 140px; background: var(--surface); border-right: 1px solid var(--border); }
+.cmt-table thead th:first-child { background: var(--surface-2); }
+.cmt-table th.cmt-number, .cmt-table td.cmt-number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cmt-table th button { padding: 0; border: 0; color: inherit; background: transparent; font: inherit; cursor: pointer; }
+.cmt-table th[aria-sort] button { color: var(--accent-text); }
+.cmt-table th button::after { content: " ↕"; color: var(--muted); }
+.cmt-table th[aria-sort="ascending"] button::after { content: " ▲"; color: currentColor; }
+.cmt-table th[aria-sort="descending"] button::after { content: " ▼"; color: currentColor; }
+.cmt-table small { display: block; margin-top: 2px; color: var(--ink-2); font-size: 11px; }
+.cmt-pagination { justify-content: flex-end; }
+.cmt-note { margin: 10px 0 0; }
+#capital-market-policy { scroll-margin-top: 18px; }
+.cmt-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0 16px; }
+.cmt-rules > div { background: var(--surface-2); border-radius: 10px; padding: 12px; }
+.cmt-policy h3 { font-size: 15px; font-weight: 500; margin: 0; }
+.cmt-rules h3 { margin-bottom: 6px; }
+.cmt-rules p, .cmt-event-content p { margin: 6px 0; color: var(--ink-2); line-height: 1.55; }
+.cmt-rules .cmt-status, .cmt-event-content .cmt-status { color: var(--accent-text); background: var(--tint); border-radius: var(--pill); padding: 2px 8px; font-size: 12px; }
+.cmt-events { margin: 0; padding: 0; list-style: none; }
+.cmt-events li { display: grid; grid-template-columns: 102px minmax(0, 1fr); gap: 8px 14px; border-top: 1px solid var(--border); padding: 12px 0; }
+.cmt-events time { color: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cmt-event-head, .cmt-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.cmt-links { font-size: 12px; }
+@media (max-width: 650px) {
+  .cmt-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .cmt-metric-value { font-size: 17px; }
+  .cmt-rules, .cmt-events li { grid-template-columns: minmax(0, 1fr); }
+  .cmt-table th:first-child { min-width: 117px; max-width: 127px; }
+  .cmt-tools input { flex: 1 1 100%; }
+}

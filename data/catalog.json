@@ -1498,6 +1498,28 @@
       ]
     },
     {
+      "id": "capital_market",
+      "name": "자본시장활성화 TF",
+      "default_range": "all",
+      "auto_collect_time": "18:55",
+      "cadence": "한국시간 매일 18:55에 국내 정규장 종가와 네이버페이 증권의 BPS를 수집하고, 거래소 KIND 공표 명단을 확인합니다. 제도·입법 연혁은 공식 자료를 확인해 업데이트합니다.",
+      "sections": [
+        {
+          "title": "국내 지주사·저PBR 모니터",
+          "type": "table",
+          "table_kind": "capital_market",
+          "indicators": ["watchlist"]
+        },
+        {
+          "title": "위원회·자본시장 제도 및 입법 연혁",
+          "anchor": "capital-market-policy",
+          "type": "table",
+          "table_kind": "capital_market",
+          "indicators": ["policy"]
+        }
+      ]
+    },
+    {
       "id": "commodities",
       "name": "원자재",
       "icon": "🪨",

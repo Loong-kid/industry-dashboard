@@ -1,0 +1,87 @@
+from datetime import date, datetime, timezone
+import json
+import unittest
+from unittest.mock import patch
+
+from fetch_capital_market import (EVENT_BASE, OUT, ROOT, WATCHLIST, allowed_date, closing_prices,
+                                  naver_facts, official_list, parse_kind, quote_stats)
+
+
+class CapitalMarketTests(unittest.TestCase):
+    def test_official_publication_keeps_codes_dates_and_latest_cohort(self):
+        html = """<table class="bbs_tb"><tr><th>번호</th><th>시장구분</th><th>종목코드</th><th>회사명</th>
+        <th>공표일자</th><th>PBR</th><th>GICS업종</th><th>PBR기준일</th><th>결산월</th></tr>
+        <tr><td>1</td><td>유가</td><td>000070</td><td>삼양홀딩스</td><td>2026-11-02</td><td>0.22</td>
+        <td>소재</td><td>2026-10-22</td><td>12</td></tr>
+        <tr><td>2</td><td>코스닥</td><td>000000</td><td>예시</td><td>2026-10-01</td><td>0.40</td>
+        <td>정보기술</td><td>2026-09-20</td><td>12</td></tr></table>"""
+        published, rows = parse_kind(html)
+        self.assertEqual(published, "2026-11-02")
+        self.assertEqual(rows, [{"code": "000070", "name": "삼양홀딩스", "market": "KOSPI", "sector": "소재",
+                                 "published": published, "pbr": 0.22, "basis": "2026-10-22"}])
+        with self.assertRaises(ValueError):
+            parse_kind("<title>Service unavailable</title>")
+
+    @patch("fetch_capital_market.fetch")
+    def test_kind_failure_preserves_official_cohort(self, fetch):
+        fetch.return_value.text = "<html>Service unavailable</html>"
+        previous = {"published": "2026-11-02", "rows": [{"code": "000070"}], "retained": False}
+        self.assertEqual(official_list(previous), {**previous, "retained": True})
+
+    def test_completed_close_and_event_return_require_actual_trading_dates(self):
+        morning = datetime(2026, 12, 4, 8, 59, tzinfo=timezone.utc)
+        limit = allowed_date(morning)
+        self.assertEqual(limit, date(2026, 12, 3))
+        xml = """<protocol><chartdata symbol="123456" timeframe="day">
+          <item data="20261201|80|80|80|80|200"/>
+          <item data="20261202|100|100|100|100|250"/>
+          <item data="20261203|125|125|125|125|300"/>
+          <item data="20261204|160|160|160|160|400"/>
+          <item data="20261205|160|160|160|160|0"/>
+          </chartdata></protocol>"""
+        prices = closing_prices(xml, "123456", limit)
+        self.assertEqual(quote_stats(prices, sorted(prices)), {
+            "date": "2026-12-03", "close": 125, "event_pct": 25, "day_pct": 25, "month_pct": None,
+        })
+        del prices[EVENT_BASE]
+        self.assertIsNone(quote_stats(prices, [date(2026, 12, 1), EVENT_BASE, limit])["event_pct"])
+        self.assertNotIn(date(2026, 12, 5), closing_prices(xml, "123456", date(2026, 12, 6)))
+        with self.assertRaises(ValueError):
+            closing_prices(xml, "654321", limit)
+
+    def test_bps_requires_issuer_and_report_period(self):
+        item = {"itemCode": "000070", "stockEndType": "stock",
+                "totalInfos": [{"code": "bps", "value": "125,000원", "valueDesc": "2026.09."}]}
+        self.assertEqual(naver_facts(item, "000070"), (125000, "2026-09"))
+        item["totalInfos"][0]["value"] = "-5,000원"
+        self.assertEqual(naver_facts(item, "000070"), (-5000, "2026-09"))
+        item["totalInfos"][0]["valueDesc"] = None
+        self.assertEqual(naver_facts(item, "000070"), (None, None))
+        with self.assertRaises(ValueError):
+            naver_facts(item, "123456")
+
+    def test_published_snapshots_cover_watchlist_and_keep_valuation_bases_separate(self):
+        catalog = json.loads((ROOT / "data/catalog.json").read_bytes())
+        industry = next(ind for ind in catalog["industries"] if ind["id"] == "capital_market")
+        self.assertEqual(industry["name"], "자본시장활성화 TF")
+        self.assertEqual([section["indicators"] for section in industry["sections"]], [["watchlist"], ["policy"]])
+        doc = json.loads(OUT.read_bytes())
+        registry = json.loads(WATCHLIST.read_bytes())
+        by_code = {row["code"]: row for row in doc["rows"]}
+        self.assertEqual(len(by_code), len(doc["rows"]))
+        self.assertEqual({row["code"] for row in doc["official"]["rows"]}, {r["code"] for r in doc["rows"] if "krx" in r})
+        for group, companies in registry.items():
+            self.assertEqual({code for code, row in by_code.items() if row.get("holding") == group}, set(companies))
+        for row in doc["rows"]:
+            q = row["quote"]
+            if q and q["pbr"] is not None:
+                self.assertAlmostEqual(q["pbr"], q["close"] / q["bps"], places=6)
+                self.assertLessEqual(q["date"], doc["updated"])
+        policy = json.loads(OUT.with_name("policy.json").read_bytes())
+        self.assertTrue(policy["manual"])
+        self.assertEqual(len(policy["low_pbr_rules"]), 2)
+        self.assertTrue(all(item["sources"] for item in policy["events"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
