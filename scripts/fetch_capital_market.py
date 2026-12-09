@@ -208,7 +208,8 @@ def collect(now, previous):
             if not CODE.fullmatch(code) or "holding" in stocks.get(code, {}):
                 raise ValueError(f"Invalid holding-company registry entry: {code}")
             stocks.setdefault(code, {"name": name})["holding"] = category
-    for row in load(SUCCESSION, {})["rows"]:
+    succession = load(SUCCESSION, {})
+    for row in succession["rows"] + succession["governance_watch"]["rows"]:
         code, market = row["code"], row["market"]
         if not CODE.fullmatch(code) or market not in NAVER_MARKETS.values():
             raise ValueError(f"Invalid succession watchlist entry: {code}")

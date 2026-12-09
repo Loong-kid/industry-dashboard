@@ -151,6 +151,25 @@ class CapitalMarketTests(unittest.TestCase):
                     self.assertEqual(parsed.scheme, "https")
                     self.assertIn(parsed.hostname, {"dart.fss.or.kr", "kind.krx.co.kr"})
 
+    def test_governance_watch_reuses_quotes_and_cites_stake_filings(self):
+        watch = json.loads(SUCCESSION.read_bytes())["governance_watch"]
+        quotes = {row["code"]: row for row in json.loads(OUT.read_bytes())["rows"]}
+        checked = date.fromisoformat(watch["updated"])
+        codes = {row["code"] for row in watch["rows"]}
+        self.assertTrue({"027410", "002020", "095570"} <= codes)
+        self.assertEqual(len(codes), len(watch["rows"]))
+        for row in watch["rows"]:
+            with self.subTest(code=row["code"]):
+                self.assertEqual(row["market"], quotes[row["code"]]["market"])
+                self.assertLessEqual(date.fromisoformat(row["stake_filed"]), checked)
+                self.assertTrue(row["owners"] and row["successors"] and row["follow_up"])
+                for person in row["owners"] + row["successors"]:
+                    self.assertTrue(person["role"])
+                    if person["stake_pct"] is not None:
+                        self.assertTrue(0 <= person["stake_pct"] <= 100)
+                self.assertTrue(any(urlsplit(source["url"]).hostname in {"dart.fss.or.kr", "kind.krx.co.kr"}
+                                    for source in row["sources"]))
+
 
 if __name__ == "__main__":
     unittest.main()

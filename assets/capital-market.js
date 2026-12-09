@@ -241,6 +241,72 @@ function policyCard(doc) {
   return card;
 }
 
+function successionQuoteCells(tr, row, marketData, quoteByCode) {
+  const price = quoteByCode.get(row.code);
+  const quote = price?.quote;
+  const latest = !price?.retained && quote?.date === marketData?.benchmarks[row.market]?.date;
+  const per = quote?.eps != null && quote.eps <= 0 ? "N/M" : fmtMultiple(quote?.per);
+  const values = [
+    [quote ? number.format(quote.close) : "—", quote && !latest ? `${quote.date} · 이전 종가` : ""],
+    [formatMarketCap(quote?.market_cap_krw)], [fmtMultiple(quote?.pbr)], [per],
+  ];
+  for (const [value, caption] of values) {
+    const cell = tr.insertCell();
+    cell.className = "cmt-number";
+    cell.append(value);
+    if (caption) cell.append(el("small", "", caption));
+  }
+}
+
+function governanceWatchCard(watch, marketData, quoteByCode) {
+  const card = el("section", "card cmt-card cmt-succession cmt-governance-watch");
+  card.id = "capital-market-governance-watch";
+  const scope = el("p", "cmt-muted cmt-source",
+    `공개 자료 검토 ${watch.updated}${marketData ? ` · 정규장 종가 ${marketData.updated}` : " · 시세를 불러오지 못했습니다."}`);
+  const scroller = el("div", "cmt-scroll");
+  scroller.tabIndex = 0;
+  scroller.setAttribute("role", "region");
+  scroller.setAttribute("aria-label", "경영권 승계 관찰 기업 비교표 가로 스크롤 가능");
+  const table = el("table", "cmt-table");
+  table.createTHead().insertRow();
+  for (const title of ["종목", "기존 경영진·지분", "자녀 보직·지분", "지분 이전·관찰 사항"]) tableHeader(table, title);
+  for (const title of ["종가 (원)", "시가총액", "PBR", "PER"]) tableHeader(table, title, { numerical: true });
+  const body = table.createTBody();
+  scroller.append(table);
+  for (const row of watch.rows) {
+    const tr = body.insertRow();
+    const stock = el("th");
+    stock.scope = "row";
+    stock.append(external(row.name, quoteUrl(row.code)), el("small", "", `${row.market} · ${row.code}`),
+      el("small", "", `지분 공시 ${row.stake_filed}`));
+    tr.append(stock);
+    for (const people of [row.owners, row.successors]) {
+      const cell = tr.insertCell();
+      const entries = el("ul", "cmt-watch-people");
+      for (const person of people) {
+        const item = el("li");
+        const stake = person.stake_pct == null ? "지주사 지분 미확인" : `${ratio.format(person.stake_pct)}%`;
+        const identity = el("div", "", `${person.name} · ${stake}`);
+        if (person.age != null) identity.append(" · ", el("span", "cmt-watch-age", `만 ${person.age}세`));
+        item.append(identity, el("small", "", person.role));
+        entries.append(item);
+      }
+      cell.append(entries);
+    }
+    const disclosure = tr.insertCell();
+    disclosure.className = "cmt-succession-disclosure";
+    disclosure.append(el("div", "cmt-watch-stage", row.stage), el("div", "", row.detail),
+      el("small", "", row.follow_up), sources(row.sources));
+    successionQuoteCells(tr, row, marketData, quoteByCode);
+  }
+  const method = el("details", "cmt-succession-method");
+  const criteria = el("ol");
+  for (const item of watch.method) criteria.append(el("li", "", item));
+  method.append(el("summary", "", "관찰 기업 선정 기준"), criteria);
+  card.append(el("h3", "cmt-watch-heading", "경영권 승계 관찰"), el("p", "cmt-muted", watch.scope), scope, scroller, method);
+  return card;
+}
+
 function successionCard(doc, marketData) {
   const statuses = {
     pending: ["상속 미확정", "최신 확인 공시에서 지분 귀속 또는 명의개서가 미확정"],
@@ -318,20 +384,7 @@ function successionCard(doc, marketData) {
       disclosure.className = "cmt-succession-disclosure";
       disclosure.append(el("div", "", row.detail), el("small", "", row.follow_up), sources(row.sources));
 
-      const price = quoteByCode.get(row.code);
-      const quote = price?.quote;
-      const latest = !price?.retained && quote?.date === marketData?.benchmarks[row.market]?.date;
-      const per = quote?.eps != null && quote.eps <= 0 ? "N/M" : fmtMultiple(quote?.per);
-      const values = [
-        [quote ? number.format(quote.close) : "—", quote && !latest ? `${quote.date} · 이전 종가` : ""],
-        [formatMarketCap(quote?.market_cap_krw)], [fmtMultiple(quote?.pbr)], [per],
-      ];
-      for (const [value, caption] of values) {
-        const cell = tr.insertCell();
-        cell.className = "cmt-number";
-        cell.append(value);
-        if (caption) cell.append(el("small", "", caption));
-      }
+      successionQuoteCells(tr, row, marketData, quoteByCode);
     }
     if (!filtered.length) {
       const empty = body.insertRow().insertCell();
@@ -352,8 +405,11 @@ function successionCard(doc, marketData) {
   researchLinks.append(giftMonitor);
   method.append(el("summary", "", "상속·승계 공시 조사 기준"), steps, researchLinks);
   const note = el("p", "cmt-muted cmt-note", "공시 지분율은 각 공시의 산정 기준을 따릅니다. 시가총액은 해당 종목의 종가와 상장주식수로 계산하고, PBR·PER은 BPS·실적 EPS 기준입니다. EPS가 0 이하면 PER을 N/M으로 표시합니다.");
-  card.append(summary, scope, controls, wrapper, note, method);
-  return card;
+  card.append(el("h3", "cmt-watch-heading", "상속·증여 공시"), summary, scope, controls, wrapper, note, method);
+  const content = document.createDocumentFragment();
+  if (doc.governance_watch) content.append(governanceWatchCard(doc.governance_watch, marketData, quoteByCode));
+  content.append(card);
+  return content;
 }
 
 export function renderCapitalMarket(doc, tab, marketData) {
