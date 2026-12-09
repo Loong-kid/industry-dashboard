@@ -258,6 +258,21 @@ function successionQuoteCells(tr, row, marketData, quoteByCode) {
   }
 }
 
+function birthDetails(person, asOf) {
+  if (!person.birth_date) return el("small", "cmt-birth", "생년월일 공시 미확인");
+  const birth = person.birth_date;
+  const exact = birth.length === 10;
+  const date = el("small", "cmt-birth", exact ? "생년월일 " : "출생연월 ");
+  const source = external(birth, person.birth_source);
+  source.setAttribute("aria-label", `${person.name} ${exact ? "생년월일" : "출생연월"} ${birth} 공시 원문`);
+  date.append(source);
+  if (asOf && exact) {
+    const age = Number(asOf.slice(0, 4)) - Number(birth.slice(0, 4)) - Number(asOf.slice(5) < birth.slice(5));
+    date.append(el("span", "cmt-watch-age", ` · 만 ${age}세`));
+  }
+  return date;
+}
+
 function governanceWatchCard(watch, marketData, quoteByCode) {
   const card = el("section", "card cmt-card cmt-succession cmt-governance-watch");
   card.id = "capital-market-governance-watch";
@@ -286,9 +301,7 @@ function governanceWatchCard(watch, marketData, quoteByCode) {
       for (const person of people) {
         const item = el("li");
         const stake = person.stake_pct == null ? "지주사 지분 미확인" : `${ratio.format(person.stake_pct)}%`;
-        const identity = el("div", "", `${person.name} · ${stake}`);
-        if (person.age != null) identity.append(" · ", el("span", "cmt-watch-age", `만 ${person.age}세`));
-        item.append(identity, el("small", "", person.role));
+        item.append(el("div", "", `${person.name} · ${stake}`), birthDetails(person, watch.updated), el("small", "", person.role));
         entries.append(item);
       }
       cell.append(entries);
@@ -382,7 +395,17 @@ function successionCard(doc, marketData) {
         el("small", "", [row.stake_pct == null ? null : `${ratio.format(row.stake_pct)}%`, row.stake_basis].filter(Boolean).join(" · ")));
       const disclosure = tr.insertCell();
       disclosure.className = "cmt-succession-disclosure";
-      disclosure.append(el("div", "", row.detail), el("small", "", row.follow_up), sources(row.sources));
+      disclosure.append(el("div", "", row.detail), el("small", "", row.follow_up));
+      if (row.inheritance_participants) {
+        const participants = el("ul", "cmt-inheritance-people");
+        for (const person of row.inheritance_participants) {
+          const item = el("li");
+          item.append(el("span", "", `${person.name} · ${person.role}`), birthDetails(person));
+          participants.append(item);
+        }
+        disclosure.append(participants);
+      }
+      disclosure.append(sources(row.sources));
 
       successionQuoteCells(tr, row, marketData, quoteByCode);
     }

@@ -170,6 +170,28 @@ class CapitalMarketTests(unittest.TestCase):
                 self.assertTrue(any(urlsplit(source["url"]).hostname in {"dart.fss.or.kr", "kind.krx.co.kr"}
                                     for source in row["sources"]))
 
+    def test_succession_birth_dates_preserve_precision_and_link_to_filings(self):
+        doc = json.loads(SUCCESSION.read_bytes())
+        watch = doc["governance_watch"]
+        cases = [row for row in doc["rows"] if row["status"] == "inherited"]
+        people = [person for row in watch["rows"] for person in row["owners"] + row["successors"]]
+        for row in cases:
+            participants = row["inheritance_participants"]
+            self.assertEqual({person["role"] for person in participants}, {"상속인", "피상속인"})
+            people.extend(participants)
+        for person in people:
+            with self.subTest(person=person["name"]):
+                birth = person.get("birth_date")
+                if birth is None:
+                    self.assertNotIn("birth_source", person)
+                    continue
+                self.assertRegex(birth, r"^\d{4}-\d{2}(-\d{2})?$")
+                parsed = date.fromisoformat(birth if len(birth) == 10 else birth + "-01")
+                self.assertLessEqual(parsed, date.fromisoformat(doc["updated"]))
+                source = urlsplit(person["birth_source"])
+                self.assertEqual(source.scheme, "https")
+                self.assertIn(source.hostname, {"dart.fss.or.kr", "kind.krx.co.kr"})
+
 
 if __name__ == "__main__":
     unittest.main()
