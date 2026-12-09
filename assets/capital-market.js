@@ -60,46 +60,44 @@ function tableHeader(table, title, { numerical = false, sort = false } = {}) {
   return [th, content];
 }
 
-function priceTable(doc) {
-  const card = el("div", "card cmt-card cmt-market");
+function priceTable(doc, tab) {
+  const disclosed = tab === "low_pbr";
+  const title = disclosed ? "KRX 저PBR 공표기업" : "관심 지주사";
+  const cohort = doc.rows.filter((row) => disclosed ? row.krx : row.holding);
+  const card = el("div", `card cmt-card cmt-market cmt-${tab}`);
   const latest = (row) => row.quote && !row.retained && row.quote.date === doc.benchmarks[row.market]?.date;
   const below = (row, limit) => latest(row) && row.quote.pbr != null && row.quote.pbr < limit;
   const summary = el("dl", "cmt-metrics");
-  const holdingCount = doc.rows.filter((row) => row.holding).length;
-  summary.append(metric("비교 종목", `${number.format(doc.rows.length)}개`, `관심 지주사 ${holdingCount}개 · KRX 공표 ${doc.official.rows.length}개 · 중복 제거`),
-    metric("최신 PBR 0.8배 미만", `${doc.rows.filter((row) => below(row, 0.8)).length}개`, "표의 최신 종가 기준"),
+  const countBy = (key, value) => cohort.filter((row) => row[key] === value).length;
+  const breakdown = disclosed ? `코스피 ${countBy("market", "KOSPI")}개 · 코스닥 ${countBy("market", "KOSDAQ")}개`
+    : `비금융 ${countBy("holding", "nonfinancial")}개 · 금융 ${countBy("holding", "financial")}개`;
+  summary.append(metric(title, `${number.format(cohort.length)}개`, breakdown),
+    metric("최신 PBR 0.8배 미만", `${cohort.filter((row) => below(row, 0.8)).length}개`, "표의 최신 종가 기준"),
     ...Object.entries(doc.benchmarks).map(([index, quote]) =>
       metric(`${index} · 출범 이후`, trend(quote.event_pct), `${quote.date} 종가 ${ratio.format(quote.close)}`)));
 
-  const top = el("div", "cmt-top");
-  const source = el("p", "cmt-muted", `정규장 종가 ${doc.updated} · KRX 공표일 ${doc.official.published} · `);
-  source.append(external("KRX 원문", doc.source_url));
-  if (doc.official.retained) source.append(" · 마지막 확인 명단 사용 중");
-  const policy = button("제도·입법 연혁 보기");
-  policy.addEventListener("click", () => {
-    const target = document.getElementById("capital-market-policy");
-    if (target) {
-      target.tabIndex = -1;
-      target.focus({ preventScroll: true });
-      target.scrollIntoView({ block: "start" });
-    }
-  });
-  top.append(source, policy);
+  const source = el("p", "cmt-muted cmt-source", `정규장 종가 ${doc.updated}`);
+  if (disclosed) {
+    source.append(` · KRX 공표일 ${doc.official.published} · `, external("KRX 원문", doc.source_url));
+    if (doc.official.retained) source.append(" · 마지막 확인 명단 사용 중");
+  }
 
   const tools = el("div", "cmt-tools");
   const query = el("input");
   query.type = "search";
   query.setAttribute("aria-label", "종목명 또는 코드 검색");
   query.placeholder = "종목명·코드 검색";
-  const universe = select("종목 구분", [["", "전체 종목"], ["holding", "지주사 전체"], ["nonfinancial", "비금융 지주"], ["financial", "금융지주"], ["krx", "KRX 저PBR 공표"], ["both", "지주사·KRX 공표 교집합"]]);
+  const sectors = [...new Set(cohort.map((row) => row.krx?.sector).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko"));
+  const group = disclosed ? select("업종", [["", "전체 업종"], ...sectors.map(sector => [sector, sector])])
+    : select("지주사 구분", [["", "지주사 전체"], ["nonfinancial", "비금융 지주"], ["financial", "금융지주"], ["krx", "KRX 공표 지주사"]]);
   const market = select("시장", [["", "전체 시장"], ["KOSPI", "코스피"], ["KOSDAQ", "코스닥"]]);
   const pbr = select("최신 PBR", [["", "PBR 전체"], ["0.5", "0.5배 미만"], ["0.8", "0.8배 미만"], ["1", "1.0배 미만"]]);
-  tools.append(query, universe, market, pbr);
+  tools.append(query, group, market, pbr);
 
   const wrapper = el("div", "cmt-scroll");
   wrapper.tabIndex = 0;
   wrapper.setAttribute("role", "region");
-  wrapper.setAttribute("aria-label", "지주사와 저PBR 종목 비교표, 가로 스크롤 가능");
+  wrapper.setAttribute("aria-label", `${title} 비교표, 가로 스크롤 가능`);
   const table = el("table", "cmt-table");
   table.createTHead().insertRow();
   tableHeader(table, "종목");
@@ -109,8 +107,8 @@ function priceTable(doc) {
     ["day_pct", "일간", (row) => row.quote?.day_pct],
     ["month_pct", "20거래일", (row) => row.quote?.month_pct],
     ["event_pct", "출범 이후", (row) => row.quote?.event_pct],
-    ["krx_pbr", "KRX 공표 PBR", (row) => row.krx?.pbr],
   ];
+  if (disclosed) sortable.push(["krx_pbr", "KRX 공표 PBR", (row) => row.krx?.pbr]);
   const headers = new Map();
   let sort = sortable[1], ascending = true, page = 0;
   sortable.forEach((column) => {
@@ -122,7 +120,7 @@ function priceTable(doc) {
       reset();
     });
   });
-  tableHeader(table, "시장·분류");
+  tableHeader(table, disclosed ? "시장·업종" : "시장·분류");
   const body = table.createTBody();
   wrapper.append(table);
 
@@ -144,8 +142,8 @@ function priceTable(doc) {
       [quote ? number.format(quote.close) : "—", quote ? `${quote.date}${latest(row) ? "" : " · 이전 종가"}` : "시세 미확보"],
       [fmtPbr(quote?.pbr), quote?.bps_month && quote.bps > 0 ? `BPS ${quote.bps_month}` : ""],
       [trend(quote?.day_pct)], [trend(quote?.month_pct)], [trend(quote?.event_pct)],
-      [fmtPbr(row.krx?.pbr), row.krx?.basis],
     ];
+    if (disclosed) cells.push([fmtPbr(row.krx.pbr), row.krx.basis]);
     for (const [value, caption] of cells) {
       const td = tr.insertCell();
       td.className = "cmt-number";
@@ -153,16 +151,18 @@ function priceTable(doc) {
       if (caption) td.append(el("small", "", caption));
     }
     const group = tr.insertCell();
-    group.append([row.market, holdingNames[row.holding]].filter(Boolean).join(" · ") || "—");
-    if (row.krx) group.append(el("small", "", `KRX 공표 · ${row.krx.sector}`));
+    const holding = holdingNames[row.holding];
+    group.append([row.market, disclosed ? row.krx.sector : holding].filter(Boolean).join(" · ") || "—");
+    const label = disclosed ? holding : row.krx && "KRX 공표";
+    if (label) group.append(el("small", "", label));
   }
 
   function render() {
     const term = query.value.trim().replace(/\s/g, "").toLowerCase();
-    const group = universe.value;
-    const rows = doc.rows.filter((row) => {
-      const matchGroup = !group || (group === "holding" && row.holding) || row.holding === group ||
-        (group === "krx" && row.krx) || (group === "both" && row.krx && row.holding);
+    const selection = group.value;
+    const rows = cohort.filter((row) => {
+      const matchGroup = !selection || (disclosed ? row.krx.sector === selection
+        : selection === "krx" ? row.krx : row.holding === selection);
       const matchTerm = !term || `${row.name}${row.code}`.replace(/\s/g, "").toLowerCase().includes(term);
       return matchGroup && matchTerm && (!market.value || row.market === market.value) && (!pbr.value || below(row, Number(pbr.value)));
     });
@@ -191,11 +191,12 @@ function priceTable(doc) {
 
   function reset() { page = 0; render(); }
   query.addEventListener("input", reset);
-  for (const control of [universe, market, pbr]) control.addEventListener("change", reset);
+  for (const control of [group, market, pbr]) control.addEventListener("change", reset);
   render();
 
-  const note = el("p", "cmt-muted cmt-note", `최신 PBR은 네이버페이 증권 종가 ÷ 양의 BPS입니다. 출범 이후 수익률은 ${doc.event_base} 종가 대비이며 배당은 포함하지 않습니다. 관심 지주사는 대시보드에서 선정했습니다. PBR 필터는 기준일 종가가 확인된 종목에 적용합니다.`);
-  card.append(summary, top, tools, wrapper, pagination, note);
+  const note = el("p", "cmt-muted cmt-note", `최신 PBR은 네이버페이 증권 종가 ÷ 양의 BPS입니다. 출범 이후 수익률은 ${doc.event_base} 종가 대비이며 배당은 포함하지 않습니다. PBR 필터는 기준일 종가가 확인된 종목에 적용합니다.`);
+  if (!disclosed) note.append(" 관심 지주사는 대시보드에서 선정했습니다.");
+  card.append(summary, source, tools, wrapper, pagination, note);
   return card;
 }
 
@@ -230,7 +231,7 @@ function policyCard(doc) {
   return card;
 }
 
-export function renderCapitalMarket(doc) {
+export function renderCapitalMarket(doc, tab) {
   if (!doc) return el("div", "card cmt-card", "표시할 데이터가 아직 없습니다.");
-  return doc.id === "policy" ? policyCard(doc) : priceTable(doc);
+  return doc.id === "policy" ? policyCard(doc) : priceTable(doc, tab);
 }

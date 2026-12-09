@@ -333,6 +333,7 @@ async function renderIndustry(options = {}) {
   document.querySelector(".refresh-wrap").style.display = (ind.id === "momentum" || ind.id === "shipbuilding" || ind.id === "institution" || ind.id === "ppi" || ind.id === "oil" || ind.id === "games" || ind.id === "telecom" || ind.id === "quantum" || ind.id === "bitcoin" || ind.id === "drone" || ind.id === "solar" || ind.id === "cosmetics" || ind.id === "entertainment" || ind.id === "movies" || ind.id === "vrar" || ind.id === "national_budget" || treasuryView || (ind.id === "datacenter" && (state.subtab === "us" || (state.subtab === "korea" && state.datacenterKoreaView === "gnc"))) || ind.id === "natgas" || (ind.id === "semicon" && (state.subtab === "cpu" || ["cleaning_summary", "cleanroom_summary", "process_chemicals", "specialty_gases", "test_components", "package_substrates", "plasma_components", "pcb_boards"].includes(state.subtab) || state.subtab?.startsWith("osat_") || state.subtab?.startsWith("equipment_"))) || tableTab) ? "" : "none";
   document.getElementById("range-picker").style.display = tableTab || irLibrary || aixtronLibrary || (ind.id === "datacenter" && ["ai_overview", "ai_overview2", "ai_companies"].includes(state.subtab)) || ind.id === "ppi" || ind.id === "games" || ind.id === "globe" || ind.id === "darpa" || ind.id === "national_budget" || treasuryView || (ind.id === "semicon" && ["gpu", "ai_asic"].includes(state.subtab)) || (oilView && ["fleet", "contracts"].includes(oilView.id)) ? "none" : "";
   if (corporateBonds || ind.id === "cycles") document.querySelector(".refresh-wrap").style.display = "";
+  if (ind.id === "capital_market" && state.subtab === "policy") document.querySelector(".refresh-wrap").style.display = "none";
   if (window.setRefreshLabel) window.setRefreshLabel();
   state.charts.forEach((c) => c.destroy());
   state.charts = [];
@@ -744,6 +745,7 @@ async function renderIndustry(options = {}) {
       const materialsOverviewRenderer = section.table_kind === "materials_overview" ? (await import("./materials-overview.js")).renderMaterialsOverview : null;
       const momentumRenderer = section.table_kind === "industry_momentum" ? (await import("./momentum.js")).renderMomentum : null;
       const renderBreadth = section.table_kind === "momentum_breadth" ? (await import("./momentum-breadth.js")).renderMomentumBreadth : null;
+      const capitalMarketRenderer = section.table_kind === "capital_market" ? (await import("./capital-market.js")).renderCapitalMarket : null;
       const gncRenderer = section.table_kind === "gnc_disclosures" ? (await import("./gnc-energy.js")).renderGNCDisclosures : null;
       const oilFuturesRenderer = section.table_kind === "oil_futures_curves" ? (await import("./oil-futures.js")).renderOilFutures : null;
       const processFamily = section.process_family ? (await import("./process-matrix.js")).filterProcessFamily : null;
@@ -762,7 +764,7 @@ async function renderIndustry(options = {}) {
         : section.table_kind === "momentum_breadth" ? doc => renderBreadth(doc, {state, colors: SERIES_COLORS[isDark() ? "dark" : "light"], rangeBounds: {from: rangeCutoff(), to: state.range === "custom" ? state.rangeTo : null}})
         : section.table_kind === "bitcoin_onchain" ? (await import("./bitcoin-onchain.js")).renderBitcoinOnchain
         : section.table_kind === "bitcoin_protocol" ? (await import("./bitcoin-protocol.js")).renderBitcoinProtocol
-        : section.table_kind === "capital_market" ? (await import("./capital-market.js")).renderCapitalMarket
+        : section.table_kind === "capital_market" ? doc => capitalMarketRenderer(doc, section.tab)
         : section.table_kind === "oil_futures_curves" ? doc => oilFuturesRenderer(doc, {state, colors: SERIES_COLORS[isDark() ? "dark" : "light"], from: rangeCutoff(), to: state.range === "custom" ? state.rangeTo : null})
         : section.table_kind === "gnc_disclosures" ? gncRenderer
         : section.table_kind === "cpu_specs" ? renderCPUSpecs

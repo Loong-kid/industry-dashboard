@@ -8,22 +8,23 @@
 .cmt-metrics dt { color: var(--ink-2); font-size: 12px; }
 .cmt-metrics dd { margin: 3px 0 0; }
 .cmt-metric-value { font-size: 21px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.cmt-top, .cmt-tools, .cmt-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.cmt-top { justify-content: space-between; margin-bottom: 12px; }
-.cmt-top a { white-space: nowrap; }
+.cmt-tools, .cmt-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cmt-source { margin-bottom: 12px; }
+.cmt-source a { white-space: nowrap; }
 .cmt-tools { margin-bottom: 10px; }
-.cmt-tools input, .cmt-tools select, .cmt-top button, .cmt-pagination button {
+.cmt-tools input, .cmt-tools select, .cmt-pagination button {
   font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--pill); padding: 6px 10px; min-width: 0; min-height: 32px;
 }
 .cmt-tools input { flex: 0 1 205px; }
-.cmt-top button, .cmt-pagination button { cursor: pointer; color: var(--accent-text); }
+.cmt-pagination button { cursor: pointer; color: var(--accent-text); }
 .cmt-pagination button:disabled { cursor: default; color: var(--muted); }
 .cmt-scroll { overflow-x: auto; margin-bottom: 9px; border: 1px solid var(--border); border-radius: 10px; }
 .cmt-scroll:focus-visible, .cmt-card button:focus-visible, .cmt-card input:focus-visible, .cmt-card select:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 2px;
 }
 .cmt-table { width: 100%; min-width: 820px; border-spacing: 0; font-size: 13px; }
+.cmt-holdings .cmt-table { min-width: 720px; }
 .cmt-table th, .cmt-table td { padding: 8px 11px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .cmt-table th { font-weight: 500; text-align: left; }
 .cmt-table thead th { background: var(--surface-2); }
