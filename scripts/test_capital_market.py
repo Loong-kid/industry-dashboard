@@ -4,7 +4,8 @@ import unittest
 from unittest.mock import patch
 
 from fetch_capital_market import (EVENT_BASE, OUT, ROOT, WATCHLIST, allowed_date, closing_prices,
-                                  naver_facts, official_list, parse_kind, quote_stats)
+                                  listed_shares, naver_facts, official_list, parse_kind, quote_stats,
+                                  stock_quote)
 
 
 class CapitalMarketTests(unittest.TestCase):
@@ -49,16 +50,47 @@ class CapitalMarketTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             closing_prices(xml, "654321", limit)
 
-    def test_bps_requires_issuer_and_report_period(self):
+    def test_fundamentals_require_issuer_and_report_period(self):
         item = {"itemCode": "000070", "stockEndType": "stock",
-                "totalInfos": [{"code": "bps", "value": "125,000원", "valueDesc": "2026.09."}]}
-        self.assertEqual(naver_facts(item, "000070"), (125000, "2026-09"))
-        item["totalInfos"][0]["value"] = "-5,000원"
-        self.assertEqual(naver_facts(item, "000070"), (-5000, "2026-09"))
+                "totalInfos": [{"code": "bps", "value": "125,000원", "valueDesc": "2026.09."},
+                               {"code": "eps", "value": "-5,000원", "valueDesc": "2026.09."},
+                               {"code": "cnsEps", "value": "9,000원"}]}
+        self.assertEqual(naver_facts(item, "000070"), {
+            "bps": 125000, "bps_month": "2026-09", "eps": -5000, "eps_month": "2026-09",
+        })
         item["totalInfos"][0]["valueDesc"] = None
-        self.assertEqual(naver_facts(item, "000070"), (None, None))
+        self.assertIsNone(naver_facts(item, "000070")["bps"])
         with self.assertRaises(ValueError):
             naver_facts(item, "123456")
+
+    @patch("fetch_capital_market.fetch")
+    def test_listed_shares_require_the_matching_snapshot_date_and_security(self, fetch):
+        stamp = datetime(2026, 12, 9, 12, tzinfo=timezone.utc).timestamp() * 1000
+        fetch.return_value.json.return_value = {
+            "resultCode": "success", "result": {"time": stamp, "areas": [{"name": "SERVICE_ITEM", "datas": [
+                {"cd": "000070", "countOfListedStock": 12345}, {"cd": "000080", "countOfListedStock": 0},
+                {"cd": "111111", "countOfListedStock": 67890},
+            ]}]},
+        }
+        codes = ["000070", "000080"]
+        self.assertEqual(listed_shares(codes, "2026-12-09"), {"000070": 12345})
+        self.assertEqual(listed_shares(codes, "2026-12-08"), {})
+
+    @patch("fetch_capital_market.fetch_prices")
+    @patch("fetch_capital_market.fetch")
+    def test_valuations_use_completed_close_and_same_day_share_count(self, fetch, fetch_prices):
+        day = date(2026, 12, 9)
+        fetch_prices.return_value = {day: 16000}
+        eps = {"code": "eps", "value": "800원", "valueDesc": "2026.09."}
+        fetch.return_value.json.return_value = {"itemCode": "000070", "stockEndType": "stock", "totalInfos": [eps]}
+        params = ("000070", {"market": "KOSPI"}, day, {"KOSPI": [day]})
+        quote = stock_quote(*params, {}, {"000070": 1000}, "2026-12-09")["quote"]
+        self.assertEqual((quote["per"], quote["market_cap_krw"]), (20, 16000000))
+        eps["value"] = "0원"
+        retry = stock_quote(*params, {"quote": quote}, {}, "2026-12-10")["quote"]
+        self.assertEqual((retry["eps"], retry["per"], retry["market_cap_krw"]), (0, None, 16000000))
+        quote = stock_quote(*params, {}, {"000070": 3000}, "2026-12-10")["quote"]
+        self.assertIsNone(quote["market_cap_krw"])
 
     def test_published_snapshots_cover_watchlist_and_keep_valuation_bases_separate(self):
         catalog = json.loads((ROOT / "data/catalog.json").read_bytes())
@@ -76,9 +108,15 @@ class CapitalMarketTests(unittest.TestCase):
             self.assertEqual({code for code, row in by_code.items() if row.get("holding") == group}, set(companies))
         for row in doc["rows"]:
             q = row["quote"]
-            if q and q["pbr"] is not None:
-                self.assertAlmostEqual(q["pbr"], q["close"] / q["bps"], places=6)
-                self.assertLessEqual(q["date"], doc["updated"])
+            if not q:
+                continue
+            self.assertLessEqual(q["date"], doc["updated"])
+            for multiple, denominator in (("pbr", "bps"), ("per", "eps")):
+                if q.get(multiple) is not None:
+                    self.assertGreater(q[denominator], 0)
+                    self.assertAlmostEqual(q[multiple], q["close"] / q[denominator], places=6)
+            if q.get("market_cap_krw") is not None:
+                self.assertEqual(q["market_cap_krw"], round(q["close"] * q["listed_shares"]))
         policy = json.loads(OUT.with_name("policy.json").read_bytes())
         self.assertTrue(policy["manual"])
         self.assertEqual(len(policy["low_pbr_rules"]), 2)

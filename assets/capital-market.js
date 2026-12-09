@@ -1,7 +1,7 @@
 const number = new Intl.NumberFormat("ko-KR");
 const ratio = new Intl.NumberFormat("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const signed = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2, signDisplay: "exceptZero" });
-const fmtPbr = (value) => value == null ? "—" : `${ratio.format(value)}배`;
+const fmtMultiple = (value) => value == null ? "—" : `${ratio.format(value)}배`;
 const fmtPct = (value) => value == null ? "—" : `${signed.format(value)}%`;
 const holdingNames = { nonfinancial: "비금융 지주", financial: "금융지주" };
 const quoteUrl = (code) => `https://finance.naver.com/item/main.naver?code=${encodeURIComponent(code)}`;
@@ -30,6 +30,11 @@ function button(label) {
 
 function trend(value) {
   return el("span", value > 0 ? "cmt-up" : value < 0 ? "cmt-down" : "", fmtPct(value));
+}
+
+function formatMarketCap(value) {
+  if (value == null) return "—";
+  return value >= 1e12 ? `${ratio.format(value / 1e12)}조원` : `${number.format(Math.round(value / 1e8))}억원`;
 }
 
 function select(label, options) {
@@ -104,6 +109,8 @@ function priceTable(doc, tab) {
   const sortable = [
     ["close", "종가 (원)", (row) => row.quote?.close],
     ["pbr", "최신 PBR", (row) => row.quote?.pbr],
+    ["per", "PER", (row) => row.quote?.per],
+    ["market_cap", "시가총액", (row) => row.quote?.market_cap_krw],
     ["day_pct", "일간", (row) => row.quote?.day_pct],
     ["month_pct", "20거래일", (row) => row.quote?.month_pct],
     ["event_pct", "출범 이후", (row) => row.quote?.event_pct],
@@ -115,7 +122,7 @@ function priceTable(doc, tab) {
     const [head, control] = tableHeader(table, column[1], { numerical: true, sort: true });
     headers.set(column[0], head);
     control.addEventListener("click", () => {
-      ascending = sort === column ? !ascending : ["pbr", "krx_pbr"].includes(column[0]);
+      ascending = sort === column ? !ascending : ["per", "pbr", "krx_pbr"].includes(column[0]);
       sort = column;
       reset();
     });
@@ -138,12 +145,15 @@ function priceTable(doc, tab) {
     stock.append(row.quote ? external(row.name, quoteUrl(row.code)) : el("span", "", row.name), el("small", "", row.code));
     tr.append(stock);
     const quote = row.quote;
+    const per = quote?.eps != null && quote.eps <= 0 ? "N/M" : fmtMultiple(quote?.per);
     const cells = [
       [quote ? number.format(quote.close) : "—", quote ? `${quote.date}${latest(row) ? "" : " · 이전 종가"}` : "시세 미확보"],
-      [fmtPbr(quote?.pbr), quote?.bps_month && quote.bps > 0 ? `BPS ${quote.bps_month}` : ""],
+      [fmtMultiple(quote?.pbr), quote?.bps_month && quote.bps > 0 ? `BPS ${quote.bps_month}` : ""],
+      [per, quote?.eps != null && quote.eps_month ? `EPS ${quote.eps_month}` : ""],
+      [formatMarketCap(quote?.market_cap_krw)],
       [trend(quote?.day_pct)], [trend(quote?.month_pct)], [trend(quote?.event_pct)],
     ];
-    if (disclosed) cells.push([fmtPbr(row.krx.pbr), row.krx.basis]);
+    if (disclosed) cells.push([fmtMultiple(row.krx.pbr), row.krx.basis]);
     for (const [value, caption] of cells) {
       const td = tr.insertCell();
       td.className = "cmt-number";
@@ -194,7 +204,7 @@ function priceTable(doc, tab) {
   for (const control of [group, market, pbr]) control.addEventListener("change", reset);
   render();
 
-  const note = el("p", "cmt-muted cmt-note", `최신 PBR은 네이버페이 증권 종가 ÷ 양의 BPS입니다. 출범 이후 수익률은 ${doc.event_base} 종가 대비이며 배당은 포함하지 않습니다. PBR 필터는 기준일 종가가 확인된 종목에 적용합니다.`);
+  const note = el("p", "cmt-muted cmt-note", `시가총액은 종가 × 해당 종목 상장주식수입니다. PER은 종가 ÷ 실적 EPS, PBR은 종가 ÷ BPS입니다. 시세·상장주식수·EPS·BPS는 네이버페이 증권 기준이며, PER은 EPS가 0 이하일 때 N/M, 미확인일 때 —로 표시합니다. 출범 이후 수익률은 ${doc.event_base} 종가 대비이며 배당은 포함하지 않습니다. PBR 필터는 기준일 종가가 확인된 종목에 적용합니다.`);
   if (!disclosed) note.append(" 관심 지주사는 대시보드에서 선정했습니다.");
   card.append(summary, source, tools, wrapper, pagination, note);
   return card;

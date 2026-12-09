@@ -1,4 +1,4 @@
-"""Daily KRX low-PBR publications and completed closes for the capital-market watchlist."""
+"""Daily KRX low-PBR publications, completed prices and valuations for the watchlist."""
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
@@ -20,6 +20,7 @@ KIND = "https://kind.krx.co.kr/valueup/lowpbr.do"
 KIND_PAGE = KIND + "?method=valueupLowpbrMain"
 STOCK = "https://m.stock.naver.com/api/stock"
 CHART = "https://fchart.stock.naver.com/sise.nhn"
+POLLING = "https://polling.finance.naver.com/api/realtime"
 KST = ZoneInfo("Asia/Seoul")
 EVENT_BASE = date(2026, 12, 2)  # Closing price before the committee kickoff.
 MARKETS = {"유가": "KOSPI", "유가증권": "KOSPI", "코스닥": "KOSDAQ"}
@@ -130,17 +131,41 @@ def quote_stats(prices, sessions):
 def naver_facts(data, code):
     if data["itemCode"] != code or data["stockEndType"] != "stock":
         raise ValueError("Naver did not return the expected listed stock")
-    bps = next((item for item in data["totalInfos"] if item["code"] == "bps"), {})
-    amount = bps.get("value", "").replace(",", "").removesuffix("원").strip()
-    month = re.fullmatch(r"(\d{4})\.(0[1-9]|1[0-2])\.?", bps.get("valueDesc") or "")
-    return (int(amount) if re.fullmatch(r"-?\d+", amount) and month else None), (
-        f"{month[1]}-{month[2]}" if month else None
-    )
+    facts = {item["code"]: item for item in data["totalInfos"]}
+    values = {}
+    for key in ("bps", "eps"):
+        item = facts.get(key, {})
+        amount = str(item.get("value", "")).replace(",", "").removesuffix("원").strip()
+        month = re.fullmatch(r"(\d{4})\.(0[1-9]|1[0-2])\.?", item.get("valueDesc") or "")
+        values[key] = int(amount) if re.fullmatch(r"-?\d+", amount) and month else None
+        values[f"{key}_month"] = f"{month[1]}-{month[2]}" if month else None
+    return values
 
 
-def stock_quote(code, meta, limit, sessions, old):
+def listed_shares(codes, asof):
+    counts = {}
+    for start in range(0, len(codes), 80):
+        batch = codes[start:start + 80]
+        try:
+            data = fetch(POLLING, query="SERVICE_ITEM:" + ",".join(batch)).json()
+            result = data["result"]
+            if data["resultCode"] != "success" or datetime.fromtimestamp(result["time"] / 1000, KST).date().isoformat() != asof:
+                raise ValueError("Naver listed-share snapshot has the wrong date")
+            for area in result["areas"]:
+                if area["name"] != "SERVICE_ITEM":
+                    continue
+                for stock in area["datas"]:
+                    count = stock.get("countOfListedStock")
+                    if stock["cd"] in batch and type(count) is int and count > 0:
+                        counts[stock["cd"]] = count
+        except EXPECTED_ERRORS as error:
+            print(f"Listed shares unavailable for batch starting with {batch[0]}: {error}", flush=True)
+    return counts
+
+
+def stock_quote(code, meta, limit, sessions, old, shares_by_code, shares_asof):
     try:
-        bps, bps_month = naver_facts(fetch(f"{STOCK}/{code}/integration").json(), code)
+        facts = naver_facts(fetch(f"{STOCK}/{code}/integration").json(), code)
         market = meta.get("market")
         if not market:
             basic = fetch(f"{STOCK}/{code}/basic").json()
@@ -148,12 +173,23 @@ def stock_quote(code, meta, limit, sessions, old):
                 raise ValueError("Naver quote identity mismatch")
             market = NAVER_MARKETS[basic["stockExchangeType"]["code"]]
         stats = quote_stats(fetch_prices(code, limit), sessions[market])
-        if stats["date"] < (old.get("quote") or {}).get("date", ""):
+        previous_quote = old.get("quote") or {}
+        if stats["date"] < previous_quote.get("date", ""):
             raise ValueError("Regressed trading date")
+        bps, bps_month = facts["bps"], facts["bps_month"]
         if bps_month and bps_month > limit.strftime("%Y-%m"):
             raise ValueError("Invalid future BPS report period")
+        if facts["eps_month"] and facts["eps_month"] > stats["date"][:7]:
+            facts.update(eps=None, eps_month=None)
+        eps = facts["eps"]
         pbr = round(stats["close"] / bps, 6) if bps is not None and bps > 0 else None
-        return {"market": market, "quote": {**stats, "pbr": pbr, "bps": bps, "bps_month": bps_month},
+        per = round(stats["close"] / eps, 6) if eps is not None and eps > 0 else None
+        shares = shares_by_code.get(code) if stats["date"] == shares_asof else None
+        if shares is None and stats["date"] == previous_quote.get("date"):
+            shares = previous_quote.get("listed_shares")
+        market_cap = round(stats["close"] * shares) if shares else None
+        return {"market": market, "quote": {**stats, **facts, "pbr": pbr, "per": per, "listed_shares": shares,
+                                            "market_cap_krw": market_cap},
                 "retained": False}
     except EXPECTED_ERRORS as error:
         print(f"{code} retained the last available quote: {error}", flush=True)
@@ -179,11 +215,13 @@ def collect(now, previous):
     if last_close < previous.get("updated", "") or (limit - date.fromisoformat(last_close)).days > 7:
         raise ValueError("Reference index feed is stale or regressed")
     old_rows = {row["code"]: row for row in previous.get("rows", [])}
+    asof = now.astimezone(KST).date().isoformat()
+    shares = listed_shares(sorted(stocks), asof) if last_close == asof else {}
 
     def build(item):
         code, meta = item
         old = old_rows.get(code, {})
-        result = stock_quote(code, meta, limit, sessions, old)
+        result = stock_quote(code, meta, limit, sessions, old, shares, asof)
         return {"code": code, **meta, **result}
 
     with ThreadPoolExecutor(max_workers=8) as pool:
@@ -192,7 +230,7 @@ def collect(now, previous):
         raise ValueError("Fewer than 80% of quotes were verified. The last snapshot is preserved.")
     return {
         "id": OUT.stem, "name": "국내 지주사·저PBR", "updated": last_close,
-        "fetched": now.astimezone(KST).date().isoformat(), "fetched_at": now.isoformat(), "stale_days": 5,
+        "fetched": asof, "fetched_at": now.isoformat(), "stale_days": 5,
         "source": "네이버페이 증권 · 한국거래소 KIND", "source_url": KIND_PAGE,
         "event_base": EVENT_BASE.isoformat(), "benchmarks": benchmarks, "official": official, "rows": rows,
     }
