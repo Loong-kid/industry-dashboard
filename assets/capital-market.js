@@ -258,6 +258,14 @@ function successionQuoteCells(tr, row, marketData, quoteByCode) {
   }
 }
 
+function ageAt(birth, asOf) {
+  if (!birth || !asOf) return null;
+  const sameMonth = asOf.slice(5, 7) === birth.slice(5, 7);
+  if (birth.length === 7 && sameMonth) return null;
+  return Number(asOf.slice(0, 4)) - Number(birth.slice(0, 4)) -
+    Number(asOf.slice(5, birth.length) < birth.slice(5));
+}
+
 function birthDetails(person, asOf) {
   if (!person.birth_date) return el("small", "cmt-birth", "생년월일 공시 미확인");
   const birth = person.birth_date;
@@ -266,8 +274,8 @@ function birthDetails(person, asOf) {
   const source = external(birth, person.birth_source);
   source.setAttribute("aria-label", `${person.name} ${exact ? "생년월일" : "출생연월"} ${birth} 공시 원문`);
   date.append(source);
-  if (asOf && exact) {
-    const age = Number(asOf.slice(0, 4)) - Number(birth.slice(0, 4)) - Number(asOf.slice(5) < birth.slice(5));
+  const age = ageAt(birth, asOf);
+  if (age != null) {
     date.append(el("span", "cmt-watch-age", ` · 만 ${age}세`));
   }
   return date;
@@ -278,17 +286,33 @@ function governanceWatchCard(watch, marketData, quoteByCode) {
   card.id = "capital-market-governance-watch";
   const scope = el("p", "cmt-muted cmt-source",
     `공개 자료 검토 ${watch.updated}${marketData ? ` · 정규장 종가 ${marketData.updated}` : " · 시세를 불러오지 못했습니다."}`);
+  const controls = el("div", "cmt-tools");
+  const query = el("input");
+  query.type = "search";
+  query.placeholder = "종목명·코드·인물 검색";
+  query.setAttribute("aria-label", "승계 관찰 기업 검색");
+  const ageFilter = select("기존 경영진 만 나이", [["", "전체 연령"], ["70", "만 70세 이상"],
+    ["75", "만 75세 이상"], ["80", "만 80세 이상"]]);
+  const count = el("span", "cmt-muted");
+  count.setAttribute("aria-live", "polite");
+  controls.append(query, ageFilter, count);
+  const rows = watch.rows.map((row) => ({
+    row,
+    age: Math.max(-1, ...row.owners.map((person) => ageAt(person.birth_date, watch.updated) ?? -1)),
+    search: [row.name, row.code, ...row.owners.map((person) => person.name),
+      ...row.successors.map((person) => person.name)].join(" ").replace(/\s/g, "").toLowerCase(),
+  })).sort((a, b) => b.age - a.age || a.row.name.localeCompare(b.row.name, "ko"));
   const scroller = el("div", "cmt-scroll");
   scroller.tabIndex = 0;
   scroller.setAttribute("role", "region");
   scroller.setAttribute("aria-label", "경영권 승계 관찰 기업 비교표 가로 스크롤 가능");
   const table = el("table", "cmt-table");
   table.createTHead().insertRow();
-  for (const title of ["종목", "기존 경영진·지분", "자녀 보직·지분", "지분 이전·관찰 사항"]) tableHeader(table, title);
+  for (const title of ["종목", "기존 경영진·지분", "차세대 보직·지분", "지분 이전·관찰 사항"]) tableHeader(table, title);
   for (const title of ["종가 (원)", "시가총액", "PBR", "PER"]) tableHeader(table, title, { numerical: true });
   const body = table.createTBody();
   scroller.append(table);
-  for (const row of watch.rows) {
+  function appendRow(row) {
     const tr = body.insertRow();
     const stock = el("th");
     stock.scope = "row";
@@ -300,7 +324,7 @@ function governanceWatchCard(watch, marketData, quoteByCode) {
       const entries = el("ul", "cmt-watch-people");
       for (const person of people) {
         const item = el("li");
-        const stake = person.stake_pct == null ? "지주사 지분 미확인" : `${ratio.format(person.stake_pct)}%`;
+        const stake = person.stake_pct == null ? "직접 지분 미확인" : `${ratio.format(person.stake_pct)}%`;
         item.append(el("div", "", `${person.name} · ${stake}`), birthDetails(person, watch.updated), el("small", "", person.role));
         entries.append(item);
       }
@@ -312,11 +336,26 @@ function governanceWatchCard(watch, marketData, quoteByCode) {
       el("small", "", row.follow_up), sources(row.sources));
     successionQuoteCells(tr, row, marketData, quoteByCode);
   }
+  function render() {
+    const term = query.value.replace(/\s/g, "").toLowerCase();
+    const found = rows.filter(({ age, search }) => (!ageFilter.value || age >= Number(ageFilter.value)) && search.includes(term));
+    body.replaceChildren();
+    for (const { row } of found) appendRow(row);
+    count.textContent = `${found.length}개 기업 · 기존 경영진 고령순`;
+    if (!found.length) {
+      const empty = body.insertRow().insertCell();
+      empty.colSpan = table.tHead.rows[0].cells.length;
+      empty.textContent = "조건에 해당하는 관찰 기업이 없습니다.";
+    }
+  }
+  query.addEventListener("input", render);
+  ageFilter.addEventListener("change", render);
+  render();
   const method = el("details", "cmt-succession-method");
   const criteria = el("ol");
   for (const item of watch.method) criteria.append(el("li", "", item));
   method.append(el("summary", "", "관찰 기업 선정 기준"), criteria);
-  card.append(el("h3", "cmt-watch-heading", "경영권 승계 관찰"), el("p", "cmt-muted", watch.scope), scope, scroller, method);
+  card.append(el("h3", "cmt-watch-heading", "경영권 승계 관찰"), el("p", "cmt-muted", watch.scope), scope, controls, scroller, method);
   return card;
 }
 

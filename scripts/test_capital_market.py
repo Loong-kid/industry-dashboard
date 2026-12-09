@@ -116,7 +116,7 @@ class CapitalMarketTests(unittest.TestCase):
             for multiple, denominator in (("pbr", "bps"), ("per", "eps")):
                 if q.get(multiple) is not None:
                     self.assertGreater(q[denominator], 0)
-                    self.assertAlmostEqual(q[multiple], q["close"] / q[denominator], places=6)
+                    self.assertEqual(q[multiple], round(q["close"] / q[denominator], 6))
             if q.get("market_cap_krw") is not None:
                 self.assertEqual(q["market_cap_krw"], round(q["close"] * q["listed_shares"]))
         policy = json.loads(OUT.with_name("policy.json").read_bytes())
@@ -156,7 +156,7 @@ class CapitalMarketTests(unittest.TestCase):
         quotes = {row["code"]: row for row in json.loads(OUT.read_bytes())["rows"]}
         checked = date.fromisoformat(watch["updated"])
         codes = {row["code"] for row in watch["rows"]}
-        self.assertTrue({"027410", "002020", "095570"} <= codes)
+        self.assertTrue({"027410", "002020", "095570", "004690", "003100", "001720"} <= codes)
         self.assertEqual(len(codes), len(watch["rows"]))
         for row in watch["rows"]:
             with self.subTest(code=row["code"]):

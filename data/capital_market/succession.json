@@ -16,13 +16,330 @@
   ],
   "governance_watch": {
     "updated": "2026-12-09",
-    "scope": "공시된 생년월일과 임원 보직, 지주사 보통주 지분을 비교합니다. 만 나이는 검토일 기준이며 날짜를 누르면 원문이 열립니다.",
+    "scope": "기존 경영진의 만 나이와 상장사 직접 지분, 차세대 보직과 보유 지분을 비교합니다. 나이는 공개 자료 검토일 기준입니다. 확인된 증여 계획과 실제 이전 내역은 아래 공시 표에서 볼 수 있습니다.",
     "method": [
-      "기존 경영진이 만 70세 전후이고 자녀가 상장 지주사나 주요 계열사의 대표·사장·전략 책임자로 일하는 회사를 우선 검토했습니다. 이미 최대주주가 바뀐 AJ네트웍스를 비교 사례로 포함했습니다.",
-      "정기보고서 임원 현황과 회사 인사를 비교해 지주사와 계열사 보직을 구분합니다. 지주사 개인별 보통주 지분은 최신 확인 지분 공시로 교차검증합니다. 교환사채 등 잠재 지분과 특수관계인 합산 지분은 따로 해석합니다.",
-      "과거 장외·시간외 매매와 증여에는 실제 이전 기록을, 자사주 소각·주식분할·담보에는 각각 해당 사유를 기록합니다. 나이는 확인할 기업을 찾는 기준으로 활용합니다."
+      "만 75세 이상 기존 경영진이 직접 지분을 보유하고 자녀 등 차세대가 경영에 참여하는 기업을 우선 확인했습니다. 직접 지분 이전이 이뤄진 기업과 기존 관찰 기업도 포함했습니다.",
+      "정기보고서와 인사 발표로 상장사와 계열사 보직을 확인하고, 해당 종목의 개인별 보통주 지분을 최신 확인 공시와 대조합니다. 법인을 통한 간접 보유와 특수관계인 합산은 별도로 기록합니다.",
+      "나이는 관찰할 기업을 찾는 기준입니다. 증여 일정은 거래계획 공시로 확인하며, 증여·매매·소각·담보는 공시에 나온 사유를 각각 기록합니다."
     ],
     "rows": [
+      {
+        "code": "012330",
+        "name": "현대모비스",
+        "market": "KOSPI",
+        "stake_filed": "2026-12-02",
+        "owners": [
+          {"name": "정몽구", "role": "현대차그룹 명예회장", "stake_pct": 7.55, "birth_date": "1938-03-19", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202800253"}
+        ],
+        "successors": [
+          {"name": "정의선", "role": "장남 · 현대모비스 대표이사 회장", "stake_pct": 0.34, "birth_date": "1970-10-18", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202800253"}
+        ],
+        "stage": "경영 승계 후 명예회장 지분 보유",
+        "detail": "정몽구 명예회장이 보통주 6,778,966주를 보유합니다. 정의선 회장은 2026년 3월 현대모비스 대표이사에 취임했습니다.",
+        "follow_up": "정몽구 명예회장의 현대모비스 직접 지분 변동을 확인합니다.",
+        "sources": [
+          {"name": "12월 소유주식변동신고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202800253"},
+          {"name": "현대모비스 분기보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002191"}
+        ]
+      },
+      {
+        "code": "000480",
+        "name": "시알홀딩스",
+        "market": "KOSPI",
+        "stake_filed": "2026-11-13",
+        "owners": [
+          {"name": "이화일", "role": "조선내화그룹 명예회장", "stake_pct": 14.01, "birth_date": "1942-09-15", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260921800485"}
+        ],
+        "successors": [
+          {"name": "이인옥", "role": "아들 · 시알홀딩스 회장·최대주주", "stake_pct": 23.95, "birth_date": "1971-04-26", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260921800485"}
+        ],
+        "stage": "자녀 최대주주 · 부친 지분 보유",
+        "detail": "이인옥 회장이 최대주주이고, 부친 이화일은 보통주 6,570,064주를 보유합니다. 3분기 보고서 기준 이화일 지분은 기초 14.44%에서 14.01%로 줄었습니다.",
+        "follow_up": "후속 보유 보고의 거래 사유와 잔여 보통주를 확인합니다.",
+        "sources": [
+          {"name": "시알홀딩스 분기보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000540"},
+          {"name": "9월 소유주식변동신고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260921800485"}
+        ]
+      },
+      {
+        "code": "012030",
+        "name": "DB",
+        "market": "KOSPI",
+        "stake_filed": "2026-11-19",
+        "owners": [
+          {"name": "김준기", "role": "DB그룹 창업회장", "stake_pct": 15.91, "birth_date": "1944-12-04", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000280"}
+        ],
+        "successors": [
+          {"name": "김남호", "role": "아들 · DB그룹 회장·㈜DB 최대주주", "stake_pct": 16.83, "birth_date": "1975-08-23", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000280"},
+          {"name": "김주원", "role": "딸 · DB그룹 부회장", "stake_pct": 16.78, "birth_date": "1973-02-05", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000280"}
+        ],
+        "stage": "자녀 최대주주 · 창업회장 지분 보유",
+        "detail": "11월 대량보유보고서 기준 김준기와 김남호의 직접 지분은 각각 15.91%와 16.83%입니다. 이 신고의 보유 증가 사유는 특별관계자 김주원의 시간외매수입니다.",
+        "follow_up": "창업회장 직접 보유분과 자녀 개별 지분을 확인합니다.",
+        "sources": [
+          {"name": "11월 대량보유보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119000280"},
+          {"name": "DB 분기보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001407"}
+        ]
+      },
+      {
+        "code": "005740",
+        "name": "크라운해태홀딩스",
+        "market": "KOSPI",
+        "stake_filed": "2026-11-13",
+        "owners": [
+          {"name": "윤영달", "role": "크라운해태홀딩스 회장", "stake_pct": 10.51, "birth_date": "1945-04", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001331"}
+        ],
+        "successors": [
+          {"name": "윤석빈", "role": "장남 · 크라운해태홀딩스 대표이사 사장", "stake_pct": 4.57, "birth_date": "1971-12", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001331"}
+        ],
+        "stage": "지주사 대표 선임 · 개인·법인 지분 관찰",
+        "detail": "두라푸드가 보통주 38.08%를 갖고 있고, 반기보고서상 윤석빈은 두라푸드 지분 59.60%를 보유합니다. 윤영달과 윤석빈 개인의 상장사 지분은 각각 10.51%, 4.57%입니다.",
+        "follow_up": "두라푸드 보유분과 윤영달 회장의 개인 지분 변동을 함께 확인합니다.",
+        "sources": [
+          {"name": "크라운해태홀딩스 분기보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001331"},
+          {"name": "두라푸드 출자 관계", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814002963"}
+        ]
+      },
+      {
+        "code": "003030",
+        "name": "세아제강지주",
+        "market": "KOSPI",
+        "stake_filed": "2026-10-22",
+        "owners": [
+          {"name": "이순형", "role": "세아그룹 회장", "stake_pct": 12.56, "birth_date": "1949-02-10", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022800503"}
+        ],
+        "successors": [
+          {"name": "이주성", "role": "아들 · 세아제강지주 대표이사 사장", "stake_pct": 21.8, "birth_date": "1978-10-23", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022800503"}
+        ],
+        "stage": "자녀 개인 지분 확대 · 부친 지분 보유",
+        "detail": "10월 신고에서 이주성이 장내에서 2,114주를 더 사 보통주 21.80%를 보유합니다. 에이팩인베스터스의 보유 지분은 22.82%입니다.",
+        "follow_up": "이순형 회장의 12.56%와 이주성 개인·에이팩인베스터스의 보유 변동을 확인합니다.",
+        "sources": [
+          {"name": "10월 소유주식변동신고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022800503"},
+          {"name": "세아제강지주 분기보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001565"}
+        ]
+      },
+      {
+        "code": "002240",
+        "name": "고려제강",
+        "market": "KOSPI",
+        "stake_filed": "2026-11-20",
+        "owners": [
+          {"name": "홍영철", "role": "고려제강 회장", "stake_pct": 13.24, "birth_date": "1948-05-29", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016800896"}
+        ],
+        "successors": [
+          {"name": "홍석표", "role": "아들 · 고려제강 부회장·최대주주", "stake_pct": 20.57, "birth_date": "1979-11-03", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016800896"}
+        ],
+        "stage": "증여 일정 공시 · 지배주주 개인 지분 변동",
+        "detail": "홍영철 회장은 2026년 12월 21일부터 2027년 1월 19일까지 97만 2,000주를 개인 2인과 문화재단·포항공대에 증여할 계획입니다.",
+        "follow_up": "거래계획 기간 종료 후 증여 수량과 홍영철의 실제 보유 지분을 확인합니다.",
+        "sources": [
+          {"name": "11월 증여 거래계획", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120000257"},
+          {"name": "10월 소유주식변동신고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016800896"},
+          {"name": "고려제강 분기보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001464"}
+        ]
+      },
+      {
+        "code": "036530",
+        "name": "SNT홀딩스",
+        "market": "KOSPI",
+        "stake_filed": "2026-11-30",
+        "owners": [
+          {"name": "최평규", "role": "SNT홀딩스 회장", "stake_pct": 48.91, "birth_date": "1952-09-05", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030801203"}
+        ],
+        "successors": [
+          {"name": "최은혜", "role": "딸 · 수증 예정 주주", "stake_pct": 4.45, "birth_date": "1979-08-26", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030801203"},
+          {"name": "최다혜", "role": "딸 · 수증 예정 주주", "stake_pct": 3.24, "birth_date": "1983-05-18", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030801203"}
+        ],
+        "stage": "증여 일정 공시 · 이행 대기",
+        "detail": "최평규 회장이 12월 30일 최은혜 824,151주, 최다혜 1,003,033주를 증여할 계획이라고 신고했습니다. 신고상 본인 지분은 이행 후 36.64%입니다.",
+        "follow_up": "예정일 뒤 소유상황보고서와 두 수증인의 실제 지분을 확인합니다.",
+        "sources": [
+          {"name": "11월 증여 거래계획", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130000807"},
+          {"name": "10월 소유주식변동신고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030801203"}
+        ]
+      },
+      {
+        "code": "003100",
+        "name": "선광",
+        "market": "KOSDAQ",
+        "stake_filed": "2026-11-16",
+        "owners": [
+          {"name": "심정구", "role": "명예회장 · 증여자", "stake_pct": 0, "birth_date": "1931-10-14", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260730000501"},
+          {"name": "심장식", "role": "기존 사실상 지배주주 · 증여자", "stake_pct": 0, "birth_date": "1953-08-17", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260730000501"}
+        ],
+        "successors": [
+          {"name": "심우연", "role": "수증 주주", "stake_pct": 1.53, "birth_date": "1994-01-04", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260916000399"},
+          {"name": "심우준", "role": "수증 주주", "stake_pct": 1.53, "birth_date": "2004-04-13", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260916000399"}
+        ],
+        "stage": "증여·매매 반영 · 법인 최대주주 변경",
+        "detail": "3분기 말 심정구·심장식·심충식의 직접 지분은 모두 0%입니다. 심장식은 선광홀딩스에 55만 1,000주를 증여했고, 최대주주는 화인파트너스(13.39%)로 바뀌었습니다.",
+        "follow_up": "개인 증여와 별도로 선광홀딩스(10.62%)·화인파트너스의 출자 관계와 지분 변동을 확인합니다.",
+        "sources": [
+          {"name": "선광 분기보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000352"},
+          {"name": "7월 증여·매매 공시", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260730000501"},
+          {"name": "9월 최대주주 측 대량보유보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260916000399"}
+        ]
+      },
+      {
+        "code": "004690",
+        "name": "삼천리",
+        "market": "KOSPI",
+        "stake_filed": "2026-11-12",
+        "owners": [
+          {"name": "이만득", "role": "삼천리 명예회장·기업집단 동일인", "stake_pct": 9.33, "birth_date": "1956-04-21", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260629800817"}
+        ],
+        "successors": [
+          {"name": "이은백", "role": "조카 · 삼천리 전략총괄 사장", "stake_pct": 10.26, "birth_date": "1973-08-13", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260629800817"},
+          {"name": "이은선", "role": "딸 · 삼천리 미래사업총괄 부사장", "stake_pct": 0.75, "birth_date": "1982-02-02", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260629800817"}
+        ],
+        "stage": "창업가 3세 경영 참여 · 가족 지분 관찰",
+        "detail": "이은백은 이만득 명예회장의 조카입니다. 분기보고서에서 양가 주요주주 이은백과 유용욱(Yoo Robert Yong Wook)의 보통주 지분은 각각 10.26%, 이만득은 9.33%, 유상덕은 7.23%로 확인됩니다.",
+        "follow_up": "두 창업가의 지분 변동과 그룹 임원 보직을 확인합니다. 주요주주별 보유주식수도 함께 비교합니다.",
+        "sources": [
+          {"name": "삼천리 분기보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261112000514"},
+          {"name": "6월 소유주식변동신고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260629800817"},
+          {"name": "창업가 관계와 보직 보도", "url": "https://m.businesspost.co.kr/news/articleView.html?num=449111"}
+        ]
+      },
+      {
+        "code": "000240",
+        "name": "한국앤컴퍼니",
+        "market": "KOSPI",
+        "stake_filed": "2026-11-25",
+        "owners": [
+          {"name": "조양래", "role": "한국앤컴퍼니 명예회장", "stake_pct": 4.41, "birth_date": "1937-10-19", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000589"}
+        ],
+        "successors": [
+          {"name": "조현범", "role": "아들 · 한국앤컴퍼니그룹 회장·최대주주", "stake_pct": 42.03, "birth_date": "1972-01-07", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000589"}
+        ],
+        "stage": "자녀 최대주주 · 명예회장 지분 보유",
+        "detail": "11월 보고에서 조현범 42.03%, 조양래 4.41%입니다. 해당 신고의 사유는 조현범의 주식 담보계약 변경입니다.",
+        "follow_up": "조양래 명예회장의 잔여 4.41% 실제 변동과 조현범의 담보 공시를 확인합니다.",
+        "sources": [
+          {"name": "11월 대량보유보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000589"},
+          {"name": "한국앤컴퍼니 분기보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000696"}
+        ]
+      },
+      {
+        "code": "024720",
+        "name": "콜마홀딩스",
+        "market": "KOSPI",
+        "stake_filed": "2026-11-26",
+        "owners": [
+          {"name": "윤동한", "role": "콜마그룹 회장·창업주", "stake_pct": 5.59, "birth_date": "1947-12-30", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000685"}
+        ],
+        "successors": [
+          {"name": "윤상현", "role": "아들 · 콜마홀딩스 대표이사 부회장", "stake_pct": 31.9, "birth_date": "1974-12-18", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000685"}
+        ],
+        "stage": "자녀 최대주주 · 창업주 지분 보유",
+        "detail": "11월 보고에서 윤상현 31.90%, 윤동한 5.59%, 윤여원 7.60%입니다. 해당 신고에서 공개된 주된 변동은 윤여원의 담보계약입니다.",
+        "follow_up": "가족 구성원별 직접 지분과 담보, 최대주주 변경을 확인합니다.",
+        "sources": [
+          {"name": "11월 대량보유보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261126000685"},
+          {"name": "콜마홀딩스 분기보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002016"}
+        ]
+      },
+      {
+        "code": "000140",
+        "name": "하이트진로홀딩스",
+        "market": "KOSPI",
+        "stake_filed": "2026-11-13",
+        "owners": [
+          {"name": "박문덕", "role": "하이트진로그룹 회장", "stake_pct": 29.49, "birth_date": "1950-10-22", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260113800365"}
+        ],
+        "successors": [
+          {"name": "박태영", "role": "아들 · 하이트진로 사장", "stake_pct": 0, "birth_date": "1978-07", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000805"}
+        ],
+        "stage": "사업회사 경영 참여 · 지주사 지분 관찰",
+        "detail": "박문덕이 지주사 보통주 6,844,374주를 보유합니다. 박태영은 3분기 지주사 임원현황상 직접 보유 주식이 없으며, 기업집단 공시에서 비상장사 서영이앤티 지분 58.44%를 보유합니다.",
+        "follow_up": "박문덕의 지주사 지분과 서영이앤티를 통해 보유하는 계열사 지분 경로를 따로 확인합니다.",
+        "sources": [
+          {"name": "하이트진로홀딩스 분기보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000805"},
+          {"name": "기업집단 공시", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260601000468"},
+          {"name": "보통주 지분·생년월일 신고", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260113800365"}
+        ]
+      },
+      {
+        "code": "383800",
+        "name": "LX홀딩스",
+        "market": "KOSPI",
+        "stake_filed": "2026-11-16",
+        "owners": [
+          {"name": "구본준", "role": "LX홀딩스 대표이사 회장·전 최대주주", "stake_pct": 7.38, "birth_date": "1951-12-24", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911000541"}
+        ],
+        "successors": [
+          {"name": "구형모", "role": "아들 · LX MDI 사장·최대주주", "stake_pct": 25.15, "birth_date": "1987-12-11", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911000541"}
+        ],
+        "stage": "두 차례 증여로 최대주주 변경",
+        "detail": "8월 610만 주, 9월 381만 5,000주가 구본준에서 구형모로 이전됐습니다. 3분기 공시의 보통주 지분은 구형모 25.15%, 구본준 7.38%입니다.",
+        "follow_up": "구본준의 잔여 지분과 구형모의 담보·보유 지분 변동을 확인합니다.",
+        "sources": [
+          {"name": "8월 최대주주 변경", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810800801"},
+          {"name": "9월 대량보유보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911000541"},
+          {"name": "LX홀딩스 분기보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001580"}
+        ]
+      },
+      {
+        "code": "017940",
+        "name": "E1",
+        "market": "KOSPI",
+        "stake_filed": "2026-11-04",
+        "owners": [
+          {"name": "구자열", "role": "LS 이사회 의장·E1 개인 최대주주", "stake_pct": 10.39, "birth_date": "1953-03-02", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104000081"}
+        ],
+        "successors": [
+          {"name": "구동휘", "role": "아들 · E1 사내이사·LS MnM 대표이사 사장", "stake_pct": 5, "birth_date": "1982-09-28", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104000081"}
+        ],
+        "stage": "일부 증여 반영 · 개인 지분 보유",
+        "detail": "2026년 7월 구자열의 E1 보유분이 16만 4,000주 감소했으며, 11월 대량보유보고서 기준 구자열 10.39%, 구동휘 5.00%입니다.",
+        "follow_up": "E1 보통주 추가 이전과 개인별 담보 변동을 확인합니다.",
+        "sources": [
+          {"name": "7월 대량보유보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260713000488"},
+          {"name": "11월 대량보유보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104000081"},
+          {"name": "E1 분기보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001800"}
+        ]
+      },
+      {
+        "code": "001630",
+        "name": "종근당홀딩스",
+        "market": "KOSPI",
+        "stake_filed": "2026-11-16",
+        "owners": [
+          {"name": "이장한", "role": "종근당그룹 회장·최대주주", "stake_pct": 33.73, "birth_date": "1952-08-28", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930000601"}
+        ],
+        "successors": [
+          {"name": "이주원", "role": "장남 · 종근당 상무", "stake_pct": 2.89, "birth_date": "1987-07-03", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930000601"}
+        ],
+        "stage": "사업회사 증여 반영 · 지주사 지분 보유",
+        "detail": "10월 이주원이 사업회사 종근당 주식 52만 8,807주를 수증했습니다. 지주사 종근당홀딩스의 3분기 지분은 이장한 33.73%, 이주원 2.89%입니다.",
+        "follow_up": "종근당과 종근당홀딩스의 종목코드와 보유 변동 사유를 구분해 확인합니다.",
+        "sources": [
+          {"name": "종근당홀딩스 분기보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002123"},
+          {"name": "지주사 대량보유보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260930000601"},
+          {"name": "사업회사 10월 대량보유보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261008000669"}
+        ]
+      },
+      {
+        "code": "001720",
+        "name": "신영증권",
+        "market": "KOSPI",
+        "stake_filed": "2026-10-16",
+        "owners": [
+          {"name": "원국희", "role": "명예회장·개인 최대주주", "stake_pct": 10.42, "birth_date": "1933-01-18", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016800634"}
+        ],
+        "successors": [
+          {"name": "원종석", "role": "외아들 · 신영증권 회장 겸 이사회 의장", "stake_pct": 8.42, "birth_date": "1961-10-22", "birth_source": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016800634"}
+        ],
+        "stage": "자녀 경영 참여 · 장내매수 확인",
+        "detail": "10월 소유주식변동신고에서 원국희는 1,713,810주를 유지했습니다. 원종석은 장내에서 8,830주를 매수해 1,384,453주를 보유합니다.",
+        "follow_up": "원국희의 직접 지분 변동과 원종석의 장내매수, 자사주 소각에 따른 지분율 변화를 구분해서 봅니다.",
+        "sources": [
+          {"name": "10월 소유주식변동신고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016800634"},
+          {"name": "신영증권 반기보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000267"},
+          {"name": "이사회 의장 및 가족관계 보도", "url": "https://admin.businesspost.co.kr/BP?command=mobile_view&num=453199"}
+        ]
+      },
       {
         "code": "027410",
         "name": "BGF",
@@ -131,6 +448,58 @@
     ]
   },
   "rows": [
+    {
+      "code": "002240",
+      "name": "고려제강",
+      "market": "KOSPI",
+      "status": "planned",
+      "event_date": null,
+      "schedule_start": "2026-12-21",
+      "schedule_end": "2027-01-19",
+      "filed": "2026-11-20",
+      "shares": 972000,
+      "stake_pct": 3.60,
+      "stake_basis": "공시일 발행주식 총수 대비 · 증여 예정 보통주",
+      "detail": "홍영철 회장이 개인 2명에게 각 216,000주, 문화재단 1963과 포항공대에 각 270,000주를 증여할 계획을 공시했습니다. 계획상 직접 지분은 13.24%에서 9.64%로 줄어듭니다.",
+      "follow_up": "거래 예정 기간에 제출되는 소유상황보고서와 보유주식수 변동을 확인합니다.",
+      "sources": [{"name": "DART 거래계획보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120000257"}]
+    },
+    {
+      "code": "003100",
+      "name": "선광",
+      "market": "KOSDAQ",
+      "status": "gift",
+      "event_date": "2026-07-27",
+      "filed": "2026-07-30",
+      "shares": 551000,
+      "stake_pct": 8.35,
+      "stake_basis": "선광 발행 보통주 총수 대비 · 7월 27일 증여분",
+      "detail": "심장식이 선광홀딩스에 551,000주를 증여했습니다. 심정구는 별도로 6월 16일과 7월 24일에 합계 146,125주를 심우연·심우준에 증여했습니다.",
+      "follow_up": "같은 달 화인파트너스로의 최대주주 변경은 시간외 대량매매를 포함한 별도 거래입니다. 관련 법인과 수증 주주의 후속 지분 공시를 확인합니다.",
+      "sources": [
+        {"name": "DART 7월 대량보유 정정 공시", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260730000501"},
+        {"name": "DART 6월 증여 공시", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260707000227"},
+        {"name": "DART 선광 분기보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000352"}
+      ]
+    },
+    {
+      "code": "383800",
+      "name": "LX홀딩스",
+      "market": "KOSPI",
+      "status": "gift",
+      "event_date": "2026-09-11",
+      "filed": "2026-09-11",
+      "shares": 3815000,
+      "stake_pct": 5.00,
+      "stake_basis": "발행 보통주 총수 대비 · 9월 11일 증여분",
+      "detail": "구본준이 장남 구형모에게 381만 5,000주를 추가 증여했습니다. 8월 10일 610만주 증여를 포함하면 두 차례 총 991만 5,000주가 이전됐습니다.",
+      "follow_up": "3분기 보고서 기준 구본준의 잔여 보통주 지분 7.38%와 구형모 지분 25.15%의 변동을 확인합니다.",
+      "sources": [
+        {"name": "DART 9월 대량보유보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911000541"},
+        {"name": "DART 8월 최대주주 변경", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810800801"},
+        {"name": "DART LX홀딩스 분기보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001580"}
+      ]
+    },
     {
       "code": "036530",
       "name": "SNT홀딩스",
