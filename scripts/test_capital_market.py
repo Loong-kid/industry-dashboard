@@ -2,8 +2,9 @@ from datetime import date, datetime, timezone
 import json
 import unittest
 from unittest.mock import patch
+from urllib.parse import urlsplit
 
-from fetch_capital_market import (EVENT_BASE, OUT, ROOT, WATCHLIST, allowed_date, closing_prices,
+from fetch_capital_market import (EVENT_BASE, OUT, ROOT, SUCCESSION, WATCHLIST, allowed_date, closing_prices,
                                   listed_shares, naver_facts, official_list, parse_kind, quote_stats,
                                   stock_quote)
 
@@ -96,9 +97,10 @@ class CapitalMarketTests(unittest.TestCase):
         catalog = json.loads((ROOT / "data/catalog.json").read_bytes())
         industry = next(ind for ind in catalog["industries"] if ind["id"] == "capital_market")
         self.assertEqual(industry["name"], "자본시장활성화 TF")
-        self.assertEqual([tab["id"] for tab in industry["tabs"]], ["holdings", "low_pbr", "policy"])
+        self.assertEqual([tab["id"] for tab in industry["tabs"]], ["holdings", "low_pbr", "succession", "policy"])
         self.assertEqual([(section["tab"], section["indicators"]) for section in industry["sections"]],
-                         [("holdings", ["watchlist"]), ("low_pbr", ["watchlist"]), ("policy", ["policy"])])
+                         [("holdings", ["watchlist"]), ("low_pbr", ["watchlist"]),
+                          ("succession", ["succession"]), ("policy", ["policy"])])
         doc = json.loads(OUT.read_bytes())
         registry = json.loads(WATCHLIST.read_bytes())
         by_code = {row["code"]: row for row in doc["rows"]}
@@ -121,6 +123,33 @@ class CapitalMarketTests(unittest.TestCase):
         self.assertTrue(policy["manual"])
         self.assertEqual(len(policy["low_pbr_rules"]), 2)
         self.assertTrue(all(item["sources"] for item in policy["events"]))
+
+    def test_succession_cases_use_official_sources_and_correct_quote_markets(self):
+        doc = json.loads(SUCCESSION.read_bytes())
+        quotes = {row["code"]: row for row in json.loads(OUT.read_bytes())["rows"]}
+        checked = date.fromisoformat(doc["updated"])
+        self.assertTrue(doc["manual"])
+        self.assertTrue(doc["rows"])
+        self.assertTrue(doc["method"])
+        for row in doc["rows"]:
+            with self.subTest(code=row["code"], filed=row["filed"]):
+                self.assertEqual(quotes[row["code"]]["market"], row["market"])
+                self.assertIn(row["status"], {"pending", "planned", "inherited", "gift"})
+                filed = date.fromisoformat(row["filed"])
+                self.assertLessEqual(filed, checked)
+                if row["status"] in {"inherited", "gift"}:
+                    self.assertLessEqual(date.fromisoformat(row["event_date"]), filed)
+                else:
+                    self.assertIsNone(row["event_date"])
+                if row["status"] == "planned":
+                    self.assertLess(filed, date.fromisoformat(row["schedule_start"]))
+                    self.assertLessEqual(date.fromisoformat(row["schedule_start"]), date.fromisoformat(row["schedule_end"]))
+                self.assertTrue(row["stake_basis"] and row["follow_up"])
+                self.assertTrue(row["sources"])
+                for source in row["sources"]:
+                    parsed = urlsplit(source["url"])
+                    self.assertEqual(parsed.scheme, "https")
+                    self.assertIn(parsed.hostname, {"dart.fss.or.kr", "kind.krx.co.kr"})
 
 
 if __name__ == "__main__":

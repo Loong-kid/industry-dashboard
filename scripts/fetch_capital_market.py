@@ -1,4 +1,4 @@
-"""Daily KRX low-PBR publications, completed prices and valuations for the watchlist."""
+"""Daily KRX low-PBR publications and completed quotes for the capital market dashboard."""
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
@@ -16,6 +16,7 @@ from fetch_cpu_companies import load, save
 ROOT = Path(__file__).resolve().parents[1]
 WATCHLIST = ROOT / "manual/capital_market_holdings.json"
 OUT = ROOT / "data/capital_market/watchlist.json"
+SUCCESSION = OUT.with_name("succession.json")
 KIND = "https://kind.krx.co.kr/valueup/lowpbr.do"
 KIND_PAGE = KIND + "?method=valueupLowpbrMain"
 STOCK = "https://m.stock.naver.com/api/stock"
@@ -207,6 +208,11 @@ def collect(now, previous):
             if not CODE.fullmatch(code) or "holding" in stocks.get(code, {}):
                 raise ValueError(f"Invalid holding-company registry entry: {code}")
             stocks.setdefault(code, {"name": name})["holding"] = category
+    for row in load(SUCCESSION, {})["rows"]:
+        code, market = row["code"], row["market"]
+        if not CODE.fullmatch(code) or market not in NAVER_MARKETS.values():
+            raise ValueError(f"Invalid succession watchlist entry: {code}")
+        stocks.setdefault(code, {"name": row["name"]}).setdefault("market", market)
 
     index_prices = {index: fetch_prices(index, limit, index=True) for index in ("KOSPI", "KOSDAQ")}
     sessions = {index: sorted(prices) for index, prices in index_prices.items()}
@@ -229,7 +235,7 @@ def collect(now, previous):
     if sum(bool(row["quote"] and not row["retained"]) for row in rows) < 0.8 * len(rows):
         raise ValueError("Fewer than 80% of quotes were verified. The last snapshot is preserved.")
     return {
-        "id": OUT.stem, "name": "국내 지주사·저PBR", "updated": last_close,
+        "id": OUT.stem, "name": "자본시장활성화 TF 시세", "updated": last_close,
         "fetched": asof, "fetched_at": now.isoformat(), "stale_days": 5,
         "source": "네이버페이 증권 · 한국거래소 KIND", "source_url": KIND_PAGE,
         "event_base": EVENT_BASE.isoformat(), "benchmarks": benchmarks, "official": official, "rows": rows,

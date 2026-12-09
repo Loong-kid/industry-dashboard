@@ -37,7 +37,7 @@ const DEFAULT_TARGET = { file: "data/shipbuilding/korea_orders.json", label: "�
 function currentTarget() {
   const id = window.dashboard && window.dashboard.state && window.dashboard.state.industry && window.dashboard.state.industry.id;
   const subtab = window.dashboard?.state?.subtab;
-  if (id === "capital_market") return {file: "data/capital_market/watchlist.json", label: "지주사·저PBR 갱신", workflow: "update-capital-market.yml"};
+  if (id === "capital_market") return {file: "data/capital_market/watchlist.json", label: subtab === "succession" ? "상속·승계 종목 시세 갱신" : "지주사·저PBR 갱신", workflow: "update-capital-market.yml"};
   if (id === "commodities" && subtab === "gold") return {file: "data/commodities/gold_quote_gdx.json", label: "금 시장 지표·주가 갱신", workflow: "update-gold-market.yml"};
   if (id === "bitcoin" && subtab === "onchain") return {file: "data/bitcoin/onchain_summary.json", label: "비트코인 온체인 갱신", workflow: "update-bitcoin.yml"};
   if (id === "bitcoin" && subtab === "protocol") return {file: "data/bitcoin/protocol_updates.json", label: "프로토콜 갱신", workflow: "update-bitcoin-protocol.yml"};

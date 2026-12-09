@@ -1,0 +1,192 @@
+{
+  "id": "succession",
+  "name": "상속·승계 공시",
+  "updated": "2026-12-09",
+  "manual": true,
+  "scope": "2025~2026년 코스피·코스닥 주요주주 공시에서 확인한 사례입니다.",
+  "method": [
+    "DART·KIND에서 최대주주 변경, 대량보유보고서, 임원·주요주주 소유상황 및 거래계획보고서를 찾아 상속·피상속·유증·증여·수증 사유를 확인합니다.",
+    "최초 공시와 최신 정정·후속 공시를 같은 사건으로 묶습니다. 귀속이 미확정이면 상속 미확정으로, 미래 증여 일정이 공시되면 증여 예정으로 기록합니다. 실제 명의개서나 보유 지분 변동이 확인되면 상태를 갱신합니다.",
+    "지분 이전 주식수, 공시의 지분율 산정 기준, 최대주주 개인과 특수관계인 합산의 변화를 구분해 확인합니다. 이후 공시에 별도 매각·담보가 있으면 그 사실과 확인할 항목을 표시합니다.",
+    "공개 공시로 확인되는 사실을 기준으로 수동으로 검토합니다. 공시마다 변동일과 접수일을 구분하고, 아직 확인할 수 있는 날짜가 없으면 미확정으로 표시합니다."
+  ],
+  "research_sources": [
+    {"name": "금융감독원 DART 공시통합검색", "url": "https://dart.fss.or.kr/dsab002/main.do"},
+    {"name": "한국거래소 KIND 공시검색", "url": "https://kind.krx.co.kr/disclosure/details.do?method=searchDetailsMain"}
+  ],
+  "rows": [
+    {
+      "code": "036530",
+      "name": "SNT홀딩스",
+      "market": "KOSPI",
+      "status": "planned",
+      "event_date": null,
+      "schedule_start": "2026-12-30",
+      "schedule_end": "2026-12-30",
+      "filed": "2026-11-30",
+      "shares": 1827184,
+      "stake_pct": 12.27,
+      "stake_basis": "증여 예정 보통주",
+      "detail": "최평규 회장이 특수관계인 2인에게 지분을 증여할 계획을 공시했습니다. 계획상 본인 지분은 48.91%에서 36.64%로 줄어듭니다.",
+      "follow_up": "거래 예정일 이후 소유상황보고서에서 실제 이전 주식수와 변동 후 지분을 확인합니다.",
+      "sources": [{"name": "DART 거래계획보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130000807"}]
+    },
+    {
+      "code": "002790",
+      "name": "아모레퍼시픽홀딩스",
+      "market": "KOSPI",
+      "status": "planned",
+      "event_date": null,
+      "schedule_start": "2026-12-28",
+      "schedule_end": "2026-12-28",
+      "filed": "2026-11-25",
+      "shares": 1368881,
+      "stake_pct": 1.52,
+      "stake_basis": "발행주식 총수 대비 · 전환 3우선주",
+      "detail": "서경배 대표가 서호정 1,231,993주, 이정우 136,888주를 증여할 계획을 공시했습니다.",
+      "follow_up": "실제 증여 이행과 보통주 전환 공시를 각각 확인합니다.",
+      "sources": [{"name": "DART 거래계획보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000718"}]
+    },
+    {
+      "code": "146320",
+      "name": "비씨엔씨",
+      "market": "KOSDAQ",
+      "status": "planned",
+      "event_date": null,
+      "schedule_start": "2026-12-21",
+      "schedule_end": "2026-12-27",
+      "filed": "2026-11-20",
+      "shares": 1800000,
+      "stake_pct": 14.06,
+      "stake_basis": "증여 예정 보통주",
+      "detail": "김돈한 대표가 김동석 주요주주에게 보통주를 증여할 계획입니다. 계획상 수증자 지분은 12.26%에서 26.32%로 늘어납니다.",
+      "follow_up": "증여 기간 종료 뒤 사후 공시의 실제 지분율과 최대주주 변경 여부를 확인합니다.",
+      "sources": [
+        {"name": "DART 증여자 거래계획", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120000503"},
+        {"name": "DART 수증자 거래계획", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261120000527"}
+      ]
+    },
+    {
+      "code": "036560",
+      "name": "KZ정밀",
+      "market": "KOSDAQ",
+      "status": "inherited",
+      "event_date": "2026-11-27",
+      "filed": "2026-12-04",
+      "shares": 448130,
+      "stake_pct": 2.85,
+      "stake_basis": "의결권 있는 발행주식 대비",
+      "detail": "특별관계자 최정운 보유분을 최윤석이 상속했습니다. 유미개발과 특별관계인 합산 공시 지분율은 70.30%를 유지했습니다.",
+      "follow_up": "상속받은 주식의 기존 질권 계약도 승계됐습니다.",
+      "sources": [{"name": "DART 대량보유보고서", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261204000416"}]
+    },
+    {
+      "code": "191410",
+      "name": "육일씨엔에쓰",
+      "market": "KOSDAQ",
+      "status": "inherited",
+      "event_date": "2026-11-27",
+      "filed": "2026-11-27",
+      "shares": 5521401,
+      "stake_pct": 31.25,
+      "stake_basis": "명의개서 직후 정정공시 기준",
+      "detail": "11월 19일 최초 공시에서 유보된 최대주주가 11월 27일 명의개서 후 허정혜 외 2인으로 확정됐습니다.",
+      "follow_up": "11월 30일 별도로 주식양수도계약이 체결됐습니다. 12월 3일 정정 기준 잔금·양수도 예정일은 12월 10일입니다.",
+      "sources": [
+        {"name": "DART 최초 공시", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261119900552"},
+        {"name": "DART 최대주주 변경 정정", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261127901144"},
+        {"name": "DART 양수도계약 정정", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203900822"}
+      ]
+    },
+    {
+      "code": "048470",
+      "name": "대동스틸",
+      "market": "KOSDAQ",
+      "status": "inherited",
+      "event_date": "2026-09-18",
+      "filed": "2026-09-18",
+      "shares": 2009247,
+      "stake_pct": 20.82,
+      "stake_basis": "이전 최대주주 지분",
+      "detail": "상속재산분할 협의로 임주희 1,004,624주와 임지현 1,004,623주가 이전됐고, 최대주주는 임주희로 변경됐습니다.",
+      "follow_up": "별도 증여분 등을 포함한 변경 후 최대주주 측의 지분은 4,110,473주(42.59%)입니다.",
+      "sources": [{"name": "DART 최대주주 변경 정정", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260918900451"}]
+    },
+    {
+      "code": "039200",
+      "name": "오스코텍",
+      "market": "KOSDAQ",
+      "status": "inherited",
+      "event_date": "2026-07-15",
+      "filed": "2026-07-23",
+      "shares": 4763955,
+      "stake_pct": null,
+      "stake_basis": "두 상속인의 취득분 합계",
+      "detail": "7월 15일 상속으로 김성연 3,334,768주와 최은실 1,429,187주가 이전됐습니다.",
+      "follow_up": "7월 23일 대량보유보고서의 두 사람 합산 지분 12.45%에는 기존 보유분 1,100주가 포함됩니다.",
+      "sources": [{"name": "KIND 대량보유보고서", "url": "https://kind.krx.co.kr/external/2026/07/23/000452/20260723001063/00636.htm"}]
+    },
+    {
+      "code": "000390",
+      "name": "SP삼화",
+      "market": "KOSPI",
+      "status": "inherited",
+      "event_date": "2025-12-29",
+      "filed": "2026-01-02",
+      "shares": 6192318,
+      "stake_pct": 22.76,
+      "stake_basis": "공시 당시 총발행주식 대비",
+      "detail": "상속재산분할 협의로 김장연 전 최대주주 지분이 김현정에게 이전됐습니다. 당시 공시의 회사명은 삼화페인트공업입니다.",
+      "follow_up": "김현정 개인 지분은 25.80%, 최대주주 측 합산 지분은 27.39%로 신고됐습니다.",
+      "sources": [{"name": "KIND 최대주주 변경", "url": "https://kind.krx.co.kr/external/2026/01/02/000376/20260102000865/61209.htm"}]
+    },
+    {
+      "code": "019210",
+      "name": "와이지-원",
+      "market": "KOSDAQ",
+      "status": "gift",
+      "event_date": "2026-12-09",
+      "filed": "2026-12-09",
+      "shares": 2974000,
+      "stake_pct": 8.00,
+      "stake_basis": "거래계획 공시 기준 증여분",
+      "detail": "송호근이 송시한과 송지한에게 보통주를 증여했고, 최대주주가 송시한으로 변경됐습니다.",
+      "follow_up": "최대주주와 특수관계인 합산 지분율은 변경 전후 31.03%로 같습니다.",
+      "sources": [
+        {"name": "DART 기존 거래계획", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104000307"},
+        {"name": "DART 최대주주 변경", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261209900719"}
+      ]
+    },
+    {
+      "code": "000880",
+      "name": "한화",
+      "market": "KOSPI",
+      "status": "gift",
+      "event_date": "2025-04-30",
+      "filed": "2025-04-30",
+      "shares": 8488970,
+      "stake_pct": null,
+      "stake_basis": "신고서의 보통주 증여분",
+      "detail": "김승연이 김동관·김동원·김동선에게 보통주를 증여했고 최대주주는 한화에너지로 변경됐습니다.",
+      "follow_up": "최대주주 개인의 증여 지분과 한화에너지의 보유 지분을 각각 추적합니다.",
+      "sources": [{"name": "DART 최대주주등 소유주식변동", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250430800887"}]
+    },
+    {
+      "code": "355150",
+      "name": "코스텍시스",
+      "market": "KOSDAQ",
+      "status": "gift",
+      "event_date": "2025-04-16",
+      "filed": "2025-04-22",
+      "shares": 2100000,
+      "stake_pct": null,
+      "stake_basis": "가업 승계 증여분",
+      "detail": "주식 증여로 최대주주가 한규진에서 한태성으로 변경됐습니다. 회사는 기업설명자료에서 가업 승계 목적을 밝혔습니다.",
+      "follow_up": "2025년 회사 기업설명자료의 매매 제한 안내와 이후 지분 공시를 확인할 수 있습니다.",
+      "sources": [
+        {"name": "KIND 대량보유보고서", "url": "https://kind.krx.co.kr/external/2025/04/22/000290/20250422000903/00636.htm"},
+        {"name": "회사 기업설명자료", "url": "https://kind.krx.co.kr/external/dst/irReference/17489/%EC%BD%94%EC%8A%A4%ED%85%8D%EC%8B%9C%EC%8A%A4_20251016_IR%20book.pdf#page=6"}
+      ]
+    }
+  ]
+}

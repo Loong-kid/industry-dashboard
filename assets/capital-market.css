@@ -52,6 +52,18 @@
 .cmt-events time { color: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
 .cmt-event-head, .cmt-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .cmt-links { font-size: 12px; }
+.cmt-succession .cmt-table { min-width: 1060px; }
+.cmt-succession .cmt-table th:first-child { min-width: 140px; white-space: nowrap; }
+.cmt-succession .cmt-status { display: inline-block; padding: 3px 8px; border-radius: var(--pill); background: var(--surface-2); white-space: nowrap; }
+.cmt-succession .cmt-status:is([data-status="pending"], [data-status="planned"]) { background: var(--tint); color: var(--accent-text); }
+.cmt-succession-dates, .cmt-succession-stake { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cmt-succession-stake { min-width: 132px; max-width: 168px; }
+.cmt-succession-stake small { white-space: normal; }
+.cmt-succession-disclosure { min-width: 285px; max-width: 420px; line-height: 1.5; word-break: keep-all; }
+.cmt-succession-disclosure .cmt-links { margin-top: 3px; }
+.cmt-succession-method { margin-top: 13px; padding: 11px 12px; border-radius: 10px; background: var(--surface-2); }
+.cmt-succession-method summary { cursor: pointer; }
+.cmt-succession-method ol { margin: 8px 0; padding-left: 21px; color: var(--ink-2); line-height: 1.65; }
 @media (max-width: 650px) {
   .cmt-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .cmt-metric-value { font-size: 17px; }

@@ -241,7 +241,123 @@ function policyCard(doc) {
   return card;
 }
 
-export function renderCapitalMarket(doc, tab) {
+function successionCard(doc, marketData) {
+  const statuses = {
+    pending: ["상속 미확정", "최신 확인 공시에서 지분 귀속 또는 명의개서가 미확정"],
+    planned: ["증여 예정", "지분 증여 계획을 공시하고 이행 확인 전"],
+    inherited: ["상속 반영", "상속·유증에 따른 지분 변동 확인"],
+    gift: ["증여 반영", "증여에 따른 지분 변동 확인"],
+  };
+  const card = el("div", "card cmt-card cmt-succession");
+  const quoteByCode = new Map((marketData?.rows ?? []).map((row) => [row.code, row]));
+  const order = Object.keys(statuses);
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
+  const rows = [...doc.rows].sort((a, b) =>
+    order.indexOf(a.status) - order.indexOf(b.status) ||
+    b.filed.localeCompare(a.filed) || a.code.localeCompare(b.code));
+  const countBy = (...keys) => rows.filter((row) => keys.includes(row.status)).length;
+  const summary = el("dl", "cmt-metrics");
+  summary.append(
+    metric("검토 사례", `${rows.length}건`, `공시 검토 ${doc.updated}`),
+    metric("공시 후속 확인", `${countBy("pending", "planned")}건`, "상속 미확정 · 증여 예정"),
+    metric("상속 반영", `${countBy("inherited")}건`, "명의개서 또는 보유 지분 변동 공시"),
+    metric("증여 반영", `${countBy("gift")}건`, "보유 지분 변동 공시")
+  );
+  const scope = el("p", "cmt-muted cmt-source", doc.scope);
+  scope.append(marketData ? ` 정규장 종가 ${marketData.updated}` : " 시세를 불러오지 못했습니다.");
+  const controls = el("div", "cmt-tools");
+  const query = el("input");
+  query.type = "search";
+  query.placeholder = "종목명·코드 검색";
+  query.setAttribute("aria-label", "종목명 또는 코드 검색");
+  const status = select("승계 상태", [["", "전체 상태"], ...Object.entries(statuses).map(([id, [label]]) => [id, label])]);
+  const count = el("span", "cmt-muted");
+  count.setAttribute("aria-live", "polite");
+  controls.append(query, status, count);
+
+  const wrapper = el("div", "cmt-scroll");
+  wrapper.tabIndex = 0;
+  wrapper.setAttribute("role", "region");
+  wrapper.setAttribute("aria-label", "상속·승계 공시 비교표 가로 스크롤 가능");
+  const table = el("table", "cmt-table");
+  table.createTHead().insertRow();
+  for (const title of ["종목", "공시 상태", "예정·변동일", "관련 주식·지분", "확인 내용 · 원문"]) tableHeader(table, title);
+  for (const title of ["종가 (원)", "시가총액", "PBR", "PER"]) tableHeader(table, title, { numerical: true });
+  const body = table.createTBody();
+  wrapper.append(table);
+
+  function render() {
+    const term = query.value.trim().replace(/\s/g, "").toLowerCase();
+    const filtered = rows.filter((row) => (!status.value || row.status === status.value) &&
+      `${row.name}${row.code}`.replace(/\s/g, "").toLowerCase().includes(term));
+    count.textContent = `${filtered.length}건`;
+    body.replaceChildren();
+    for (const row of filtered) {
+      const tr = body.insertRow();
+      const stock = el("th");
+      stock.scope = "row";
+      stock.append(external(row.name, quoteUrl(row.code)), el("small", "", `${row.market} · ${row.code}`));
+      tr.append(stock);
+
+      const overdue = row.status === "planned" && row.schedule_end < today;
+      const badge = el("span", "cmt-status", overdue ? "이행 확인 필요" : statuses[row.status][0]);
+      badge.title = statuses[row.status][1];
+      badge.dataset.status = row.status;
+      tr.insertCell().append(badge);
+      const dates = tr.insertCell();
+      dates.className = "cmt-succession-dates";
+      dates.append(row.schedule_start ?? row.event_date ?? "미확정");
+      if (row.schedule_end && row.schedule_end !== row.schedule_start) dates.append(el("small", "", `~ ${row.schedule_end}`));
+      dates.append(el("small", "", `공시 ${row.filed}`));
+
+      const stake = tr.insertCell();
+      stake.className = "cmt-succession-stake";
+      stake.append(row.shares == null ? "—" : `${number.format(row.shares)}주`,
+        el("small", "", [row.stake_pct == null ? null : `${ratio.format(row.stake_pct)}%`, row.stake_basis].filter(Boolean).join(" · ")));
+      const disclosure = tr.insertCell();
+      disclosure.className = "cmt-succession-disclosure";
+      disclosure.append(el("div", "", row.detail), el("small", "", row.follow_up), sources(row.sources));
+
+      const price = quoteByCode.get(row.code);
+      const quote = price?.quote;
+      const latest = !price?.retained && quote?.date === marketData?.benchmarks[row.market]?.date;
+      const per = quote?.eps != null && quote.eps <= 0 ? "N/M" : fmtMultiple(quote?.per);
+      const values = [
+        [quote ? number.format(quote.close) : "—", quote && !latest ? `${quote.date} · 이전 종가` : ""],
+        [formatMarketCap(quote?.market_cap_krw)], [fmtMultiple(quote?.pbr)], [per],
+      ];
+      for (const [value, caption] of values) {
+        const cell = tr.insertCell();
+        cell.className = "cmt-number";
+        cell.append(value);
+        if (caption) cell.append(el("small", "", caption));
+      }
+    }
+    if (!filtered.length) {
+      const empty = body.insertRow().insertCell();
+      empty.colSpan = table.tHead.rows[0].cells.length;
+      empty.textContent = "이 조건에 해당하는 확인 사례가 없습니다.";
+    }
+  }
+  query.addEventListener("input", render);
+  status.addEventListener("change", render);
+  render();
+
+  const method = el("details", "cmt-succession-method");
+  const steps = el("ol");
+  for (const step of doc.method) steps.append(el("li", "", step));
+  const researchLinks = sources(doc.research_sources);
+  const giftMonitor = el("a", "", "증여·수증 공시 모니터");
+  giftMonitor.href = "#/gifts";
+  researchLinks.append(giftMonitor);
+  method.append(el("summary", "", "상속·승계 공시 조사 기준"), steps, researchLinks);
+  const note = el("p", "cmt-muted cmt-note", "공시 지분율은 각 공시의 산정 기준을 따릅니다. 시가총액은 해당 종목의 종가와 상장주식수로 계산하고, PBR·PER은 BPS·실적 EPS 기준입니다. EPS가 0 이하면 PER을 N/M으로 표시합니다.");
+  card.append(summary, scope, controls, wrapper, note, method);
+  return card;
+}
+
+export function renderCapitalMarket(doc, tab, marketData) {
   if (!doc) return el("div", "card cmt-card", "표시할 데이터가 아직 없습니다.");
+  if (doc.id === "succession") return successionCard(doc, marketData);
   return doc.id === "policy" ? policyCard(doc) : priceTable(doc, tab);
 }
