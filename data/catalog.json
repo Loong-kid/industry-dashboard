@@ -1384,21 +1384,6 @@
           "tab": "rates"
         },
         {
-          "title": "미국 주택 거래와 수급",
-          "tab": "housing",
-          "indicators": ["housing_sales", "housing_balance"]
-        },
-        {
-          "title": "기존·신축 주택 가격과 판매량",
-          "tab": "housing",
-          "indicators": ["housing_price", "housing_volume"]
-        },
-        {
-          "title": "오스틴 주택 가치와 신축 단가",
-          "tab": "housing",
-          "indicators": ["housing_austin", "housing_ppsf"]
-        },
-        {
           "title": "은행 지급준비금 / 추정과 실제",
           "tab": "liquidity",
           "indicators": ["fed_reserves_estimate", "fed_reserves_adjustments"]
@@ -1516,14 +1501,6 @@
           "cadence": "매일 08:40(KST) 공식 자료를 확인합니다. ECOS 한국 금리는 일간, 미 재무부 HQM과 연준 GZ는 월간, SEC 신규 발행은 공시가 나올 때 갱신됩니다."
         },
         {
-          "id": "housing",
-          "name": "미국 주택",
-          "default_range": "all",
-          "description": "미국 주택 거래 완료 건수와 매도자·매수자 균형, 기존·신축 주택 판매와 가격, 오스틴 단독주택 가치를 비교합니다.",
-          "auto_collect_time": "08:35",
-          "cadence": "매일 08:35(KST)에 Redfin 공개 차트, Zillow 공개 CSV, FRED의 NAR·Census/HUD 월간 자료를 확인합니다. 공표일이 달라 지표별 최신 관측 월이 다를 수 있습니다."
-        },
-        {
           "id": "liquidity",
           "name": "유동성",
           "description": "연준의 국내 보유증권(SOMA)·대출·지급준비금·TGA·역레포를 봅니다. 지준 계산은 모두 H.4.1의 수요일 잔고로 맞추며, 단순식·누락 항목을 보정한 회계 재구성·공식 지준을 비교합니다. 단위는 십억 달러입니다. 아래 일간 TGA·ON RRP는 별도로 볼 수 있습니다. 매일 오전 7:30(KST) 수집 일정에서 새 공표·정정을 확인하며, H.4.1 원자료는 주간 발표입니다."
@@ -1536,6 +1513,40 @@
           "id": "market_size",
           "name": "시장규모",
           "description": "국가별 전체 주식시장과 채권은 조 달러, 국내 코스피·코스닥은 조 원, 유럽 최근 비교는 조 유로입니다. 국내 시총은 월말 상세와 연말 장기 이력을 함께 제공합니다. 세계·지역·해외 주요거래소 월말 시총은 WFE 기준으로 별도 제공하며 국가 전체·지수 시총과 구분합니다. 원자료 일부에는 WFE 보간이 포함되고, 미확보 월은 공백입니다. 월간 차트는 상단 기간 선택을 따르며 전체 버튼으로 모든 월을 볼 수 있습니다. 연간 차트는 전체기간을 표시합니다. 전체 주식은 상장기업 시총, 채권은 발행잔액입니다. 나스닥은 거래소 미국 국내기업, S&P 500은 공식 Market Value 기준입니다. 유럽 최근 비교는 ESMA 기업 법적 주소 기준으로 달러 장기 이력과 집계 범위가 다릅니다. 일부 국가의 최근 연도는 미공표되어 마지막 확보 연도를 표시합니다. 빈 기간은 보간하지 않으며 전체시장과 일부 시장의 범위는 서로 겹칩니다."
+        }
+      ]
+    },
+    {
+      "id": "housing",
+      "name": "주택",
+      "tabs": [
+        {
+          "id": "us",
+          "name": "미국",
+          "default_range": "all",
+          "description": "미국 주택 거래 완료 건수와 매도자·매수자 균형, 기존·신축 주택 판매와 가격, 오스틴 단독주택 가치를 비교합니다.",
+          "auto_collect_time": "08:35",
+          "cadence": "매일 08:35(KST)에 Redfin 공개 차트, Zillow 공개 CSV, FRED의 NAR·Census/HUD 월간 자료를 확인합니다. 공표일이 달라 지표별 최신 관측 월이 다를 수 있습니다."
+        }
+      ],
+      "sections": [
+        {
+          "title": "미국 주택 거래와 수급",
+          "tab": "us",
+          "data_industry": "macro",
+          "indicators": ["housing_sales", "housing_balance"]
+        },
+        {
+          "title": "기존·신축 주택 가격과 판매량",
+          "tab": "us",
+          "data_industry": "macro",
+          "indicators": ["housing_price", "housing_volume"]
+        },
+        {
+          "title": "오스틴 주택 가치와 신축 단가",
+          "tab": "us",
+          "data_industry": "macro",
+          "indicators": ["housing_austin", "housing_ppsf"]
         }
       ]
     },

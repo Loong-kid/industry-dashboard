@@ -146,6 +146,10 @@ function route() {
     id = "macro"; requestedTab = "us_treasury";
     history.replaceState(null, "", `#/macro/us_treasury/${requestedView}`);
   }
+  if (id === "macro" && requestedTab === "housing") {
+    id = "housing"; requestedTab = "us";
+    history.replaceState(null, "", "#/housing/us");
+  }
   const commodityAliases = {overview: "normal", komis_base: "normal", komis_minor: "rare_earth", komis_energy: "normal", komis_other: "normal", mineral_supply: "copper"};
   if (id === "datacenter" && requestedTab === "ai_overview2") {
     requestedTab = "ai_overview";
@@ -261,7 +265,7 @@ function renderNav() {
   const groups = [
     {name: "지도", ids: ["globe"]},
     {name: "산업", ids: ["semicon", "datacenter", "power", "ess", "solar", "natgas", "oil", "shipbuilding", "shipping", "telecom", "games", "cosmetics", "entertainment", "movies", "quantum", "drone", "vrar", "bitcoin"]},
-    {name: "시장", ids: ["momentum", "cycles", "buybacks", "capital_market", "commodities", "macro", "ppi"]},
+    {name: "시장", ids: ["momentum", "cycles", "buybacks", "capital_market", "commodities", "macro", "housing", "ppi"]},
     {name: "수급·공시", ids: ["institution", "gifts", "expansion"]},
     {name: "정책·예산", ids: ["national_budget", "darpa"]},
   ];
@@ -333,7 +337,7 @@ async function renderIndustry(options = {}) {
   const tableTab = (ind.id === "semicon" && state.subtab === "materials_overview") || ind.id === "gifts" || ind.id === "expansion" || ind.id === "buybacks" || ind.id === "capital_market" || (ind.id === "movies" && state.subtab === "slate") || (ind.id === "institution" && (!state.subtab || state.subtab === "domestic"));
   document.querySelector(".refresh-wrap").style.display = (ind.id === "momentum" || ind.id === "shipbuilding" || ind.id === "institution" || ind.id === "ppi" || ind.id === "oil" || ind.id === "games" || ind.id === "telecom" || ind.id === "quantum" || ind.id === "bitcoin" || ind.id === "drone" || ind.id === "solar" || ind.id === "cosmetics" || ind.id === "entertainment" || ind.id === "movies" || ind.id === "vrar" || ind.id === "national_budget" || treasuryView || (ind.id === "datacenter" && (state.subtab === "us" || (state.subtab === "korea" && state.datacenterKoreaView === "gnc"))) || ind.id === "natgas" || (ind.id === "semicon" && (state.subtab === "cpu" || ["cleaning_summary", "cleanroom_summary", "process_chemicals", "specialty_gases", "test_components", "package_substrates", "plasma_components", "pcb_boards"].includes(state.subtab) || state.subtab?.startsWith("osat_") || state.subtab?.startsWith("equipment_"))) || tableTab) ? "" : "none";
   document.getElementById("range-picker").style.display = tableTab || irLibrary || aixtronLibrary || (ind.id === "datacenter" && ["ai_overview", "ai_overview2", "ai_companies"].includes(state.subtab)) || ind.id === "ppi" || ind.id === "games" || ind.id === "globe" || ind.id === "darpa" || ind.id === "national_budget" || treasuryView || (ind.id === "semicon" && ["gpu", "ai_asic"].includes(state.subtab)) || (oilView && ["fleet", "contracts"].includes(oilView.id)) ? "none" : "";
-  if (corporateBonds || capacityAuctions || ind.id === "cycles" || (ind.id === "macro" && state.subtab === "housing")) document.querySelector(".refresh-wrap").style.display = "";
+  if (corporateBonds || capacityAuctions || ind.id === "cycles" || (ind.id === "housing" && state.subtab === "us")) document.querySelector(".refresh-wrap").style.display = "";
   if (ind.id === "capital_market" && state.subtab === "policy") document.querySelector(".refresh-wrap").style.display = "none";
   if (window.setRefreshLabel) window.setRefreshLabel();
   state.charts.forEach((c) => c.destroy());
