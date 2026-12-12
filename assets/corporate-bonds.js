@@ -1,5 +1,8 @@
 const treasurySource = 'https://home.treasury.gov/data/treasury-coupon-issues-and-corporate-bond-yield-curve/corporate-bond-yield-curve/';
 const fedSource = 'https://www.federalreserve.gov/econres/notes/feds-notes/updating-the-recession-risk-and-the-excess-bond-premium-20161006.html';
+const fredSeries = 'https://fred.stlouisfed.org/series/';
+const highYieldOas = 'BAMLH0A0HYM2';
+const bbbOas = 'BAMLC0A4CBBB';
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -18,6 +21,55 @@ function link(text, href) {
 
 const dateLabel = new Intl.DateTimeFormat('ko-KR', {timeZone: 'UTC', year: 'numeric', month: 'short'});
 const number = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 3});
+
+function usCreditSpreadCard() {
+  const card = element('section', null, 'cb-card cb-credit-spread');
+  const header = element('div', null, 'cb-credit-header');
+  const period = element('label', '차트 기간', 'cb-credit-period');
+  const select = element('select');
+  for (const [value, text] of [['1', '1개월'], ['3', '3개월'], ['12', '1년'], ['60', '5년']]) {
+    const option = element('option', text);
+    option.value = value;
+    select.append(option);
+  }
+  select.value = '12';
+  period.append(select);
+  header.append(element('h2', '미국 하이일드·BBB 신용스프레드'), period);
+
+  const plot = element('div');
+  const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  const loadChart = () => {
+    const end = new Date();
+    const start = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() - Number(select.value), 1));
+    const monthEnd = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 0)).getUTCDate();
+    start.setUTCDate(Math.min(end.getUTCDate(), monthEnd));
+    const config = {
+      autosize: true, width: '100%', height: '100%', locale: 'kr', theme, timezone: 'Etc/UTC', interval: 'D',
+      style: '2', range: {from: start.getTime() / 1000, to: Math.floor(end.getTime() / 1000)},
+      hide_volume: true, hide_side_toolbar: true,
+      hide_top_toolbar: true, withdateranges: false, allow_symbol_change: false, save_image: false,
+      symbol: `FRED:${highYieldOas}*100`,
+      compareSymbols: [{symbol: `FRED:${bbbOas}*100`, position: 'NewPriceScale'}],
+    };
+    const url = new URL('https://www.tradingview-widget.com/embed-widget/advanced-chart/?locale=kr');
+    url.hash = encodeURIComponent(JSON.stringify(config));
+    const chart = element('iframe', null, 'cb-credit-chart');
+    chart.title = '미국 회사채 일간 OAS 비교 · 왼쪽 BBB, 오른쪽 하이일드';
+    chart.loading = 'lazy';
+    chart.referrerPolicy = 'strict-origin-when-cross-origin';
+    chart.src = url.href;
+    plot.replaceChildren(chart);
+  };
+  select.addEventListener('change', loadChart);
+  loadChart();
+
+  const sources = element('p', 'ICE Data Indices · ', 'cb-credit-sources cb-note');
+  sources.append(link('FRED 하이일드 OAS', fredSeries + highYieldOas), ' · ',
+    link('FRED BBB OAS', fredSeries + bbbOas), ' · ',
+    link('TradingView 차트', 'https://www.tradingview.com/symbols/FRED-BAMLH0A0HYM2/'));
+  card.append(header, element('p', '미 국채 대비 일간 옵션조정 스프레드입니다. 왼쪽 축은 BBB, 오른쪽 축은 하이일드입니다. 100bp는 1%p입니다.', 'cb-note'), plot, sources);
+  return card;
+}
 
 export function render(market, issuance, {colors, from, to, charts}) {
   const root = element('div', null, 'corporate-bonds');
@@ -85,10 +137,11 @@ export function render(market, issuance, {colors, from, to, charts}) {
     [['kr_aa_spread', 'AA−'], ['kr_bbb_spread', 'BBB−']], 'bp', '한국은행 ECOS', 'https://ecos.bok.or.kr/');
   marketCard('미국 비금융기업 신용스프레드', '연준 GZ 월간 지표. 미국 비금융기업의 선순위 무담보채가 미 국채 대비 얼마나 높은 금리에 거래되는지 보여줍니다.',
     [['us_gz', 'GZ 스프레드']], 'bp', '연준 GZ 지표', fedSource, true);
-  const marketLinks = element('p', '미국 시장의 투자등급·BBB·하이일드 일간 지수는 FRED에서 확인할 수 있습니다. ', 'cb-note cb-market-links');
-  marketLinks.append(link('투자등급', 'https://fred.stlouisfed.org/series/BAMLC0A0CMEY'), ' · ',
-    link('BBB', 'https://fred.stlouisfed.org/series/BAMLC0A4CBBBEY'), ' · ',
-    link('하이일드', 'https://fred.stlouisfed.org/series/BAMLH0A0HYM2EY'));
+  root.append(usCreditSpreadCard());
+  const marketLinks = element('p', '미국 회사채 일간 유효수익률(%) ', 'cb-note cb-market-links');
+  marketLinks.append(link('투자등급', fredSeries + 'BAMLC0A0CMEY'), ' · ',
+    link('BBB', fredSeries + 'BAMLC0A4CBBBEY'), ' · ',
+    link('하이일드', fredSeries + 'BAMLH0A0HYM2EY'));
   root.append(marketLinks);
 
   const section = element('section', null, 'cb-card cb-issues');
