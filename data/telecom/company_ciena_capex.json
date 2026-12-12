@@ -5,7 +5,7 @@
  "company_kpi": true,
  "span_gaps": false,
  "zero_baseline": true,
- "fetched": "2026-12-11",
+ "fetched": "2026-12-12",
  "source": "SEC 공시",
  "description": "연결 전체 · 광전송·패킷 네트워크·소프트웨어 포함. 10월 결산의 실제 52/53주 종료일 보존. 연결 현금흐름표의 유형자산 취득 현금지출. 장비사 자체 투자이며 고객 통신사의 CAPEX·주문액과 다릅니다.",
  "basis_details": [
@@ -27,16 +27,16 @@
   },
   {
    "label": "확보 범위",
-   "value": "2020-02-01 ~ 2026-08-01 · 공개 원문에서 확보한 이력"
+   "value": "2020-02-01 ~ 2026-10-31 · 공개 원문에서 확보한 이력"
   },
   {
    "label": "자료 확인",
-   "value": "2026-12-11 · ok"
+   "value": "2026-12-12 · ok"
   }
  ],
  "collection_status": {
   "ok": true,
-  "checked": "2026-12-11",
+  "checked": "2026-12-12",
   "message": "공개 원문에서 확보한 이력"
  },
  "default_view": "quarter",
@@ -157,6 +157,10 @@
      [
       "2026-08-01",
       79.96
+     ],
+     [
+      "2026-10-31",
+      64.904
      ]
     ]
    },
@@ -269,6 +273,10 @@
      [
       "2026-08-01",
       79.96
+     ],
+     [
+      "2026-10-31",
+      64.904
      ]
     ]
    },
@@ -403,6 +411,11 @@
     "2026-08-01": [
      "원통화: 79.96 백만 USD",
      "실적 기간: 2026-05-03 ~ 2026-08-01",
+     "원자료 USD 그대로 · 환산 없음"
+    ],
+    "2026-10-31": [
+     "원통화: 64.904 백만 USD",
+     "실적 기간: 2026-08-02 ~ 2026-10-31",
      "원자료 USD 그대로 · 환산 없음"
     ]
    },
@@ -768,6 +781,21 @@
       }
      ],
      "source_separator": " − "
+    },
+    "2026-10-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078523/0001628280-26-078523-index.html",
+     "label": "FY2026 Q4",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078523/0001628280-26-078523-index.html",
+       "label": "2025-11-02 ~ 2026-10-31"
+      },
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026060361/0001628280-26-060361-index.html",
+       "label": "2025-11-02 ~ 2026-08-01"
+      }
+     ],
+     "source_separator": " − "
     }
    },
    "period_labels": {
@@ -797,10 +825,11 @@
     "2025-11-01": "FY2025 Q4",
     "2026-01-31": "FY2026 Q1",
     "2026-05-02": "FY2026 Q2",
-    "2026-08-01": "FY2026 Q3"
+    "2026-08-01": "FY2026 Q3",
+    "2026-10-31": "FY2026 Q4"
    },
-   "updated": "2026-08-01",
-   "source_url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026060361/0001628280-26-060361-index.html",
+   "updated": "2026-10-31",
+   "source_url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078523/0001628280-26-078523-index.html",
    "quarterly_revenue_summary": true,
    "quarterly_profit_summary": false,
    "change_mode": "none",
@@ -912,6 +941,10 @@
     "2026-08-01": {
      "year_ago": "2025-08-02",
      "quarter_ago": "2026-05-02"
+    },
+    "2026-10-31": {
+     "year_ago": "2025-11-01",
+     "quarter_ago": "2026-08-01"
     }
    },
    "empty_message": "Ciena의 분기 단독 CAPEX 자료 미확보. 미확보 값은 0으로 채우거나 연간을 나누어 만들지 않습니다."
@@ -948,6 +981,10 @@
      [
       "2025-11-01",
       140.801
+     ],
+     [
+      "2026-10-31",
+      259.797
      ]
     ]
    },
@@ -976,6 +1013,10 @@
      [
       "2025-11-01",
       140.801
+     ],
+     [
+      "2026-10-31",
+      259.797
      ]
     ]
    },
@@ -1010,6 +1051,11 @@
     "2025-11-01": [
      "원통화: 140.801 백만 USD",
      "실적 기간: 2024-11-03 ~ 2025-11-01",
+     "원자료 USD 그대로 · 환산 없음"
+    ],
+    "2026-10-31": [
+     "원통화: 259.797 백만 USD",
+     "실적 기간: 2025-11-02 ~ 2026-10-31",
      "원자료 USD 그대로 · 환산 없음"
     ]
    },
@@ -1059,23 +1105,34 @@
      "source_separator": " / "
     },
     "2024-11-02": {
-     "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828025056698/0001628280-25-056698-index.html",
+     "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078523/0001628280-26-078523-index.html",
      "label": "FY2024",
      "supporting_sources": [
       {
-       "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828025056698/0001628280-25-056698-index.html",
+       "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078523/0001628280-26-078523-index.html",
        "label": "2023-10-29 ~ 2024-11-02"
       }
      ],
      "source_separator": " / "
     },
     "2025-11-01": {
-     "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828025056698/0001628280-25-056698-index.html",
+     "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078523/0001628280-26-078523-index.html",
      "label": "FY2025",
      "supporting_sources": [
       {
-       "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828025056698/0001628280-25-056698-index.html",
+       "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078523/0001628280-26-078523-index.html",
        "label": "2024-11-03 ~ 2025-11-01"
+      }
+     ],
+     "source_separator": " / "
+    },
+    "2026-10-31": {
+     "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078523/0001628280-26-078523-index.html",
+     "label": "FY2026",
+     "supporting_sources": [
+      {
+       "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078523/0001628280-26-078523-index.html",
+       "label": "2025-11-02 ~ 2026-10-31"
       }
      ],
      "source_separator": " / "
@@ -1087,10 +1144,11 @@
     "2022-10-29": "FY2022",
     "2023-10-28": "FY2023",
     "2024-11-02": "FY2024",
-    "2025-11-01": "FY2025"
+    "2025-11-01": "FY2025",
+    "2026-10-31": "FY2026"
    },
-   "updated": "2025-11-01",
-   "source_url": "https://www.sec.gov/Archives/edgar/data/936395/000162828025056698/0001628280-25-056698-index.html",
+   "updated": "2026-10-31",
+   "source_url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078523/0001628280-26-078523-index.html",
    "quarterly_revenue_summary": false,
    "quarterly_profit_summary": false,
    "change_mode": "none",
@@ -1212,6 +1270,10 @@
    [
     "2026-08-01",
     79.96
+   ],
+   [
+    "2026-10-31",
+    64.904
    ]
   ]
  },
@@ -1324,6 +1386,10 @@
    [
     "2026-08-01",
     79.96
+   ],
+   [
+    "2026-10-31",
+    64.904
    ]
   ]
  },
@@ -1458,6 +1524,11 @@
   "2026-08-01": [
    "원통화: 79.96 백만 USD",
    "실적 기간: 2026-05-03 ~ 2026-08-01",
+   "원자료 USD 그대로 · 환산 없음"
+  ],
+  "2026-10-31": [
+   "원통화: 64.904 백만 USD",
+   "실적 기간: 2026-08-02 ~ 2026-10-31",
    "원자료 USD 그대로 · 환산 없음"
   ]
  },
@@ -1823,6 +1894,21 @@
     }
    ],
    "source_separator": " − "
+  },
+  "2026-10-31": {
+   "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078523/0001628280-26-078523-index.html",
+   "label": "FY2026 Q4",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078523/0001628280-26-078523-index.html",
+     "label": "2025-11-02 ~ 2026-10-31"
+    },
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026060361/0001628280-26-060361-index.html",
+     "label": "2025-11-02 ~ 2026-08-01"
+    }
+   ],
+   "source_separator": " − "
   }
  },
  "period_labels": {
@@ -1852,10 +1938,11 @@
   "2025-11-01": "FY2025 Q4",
   "2026-01-31": "FY2026 Q1",
   "2026-05-02": "FY2026 Q2",
-  "2026-08-01": "FY2026 Q3"
+  "2026-08-01": "FY2026 Q3",
+  "2026-10-31": "FY2026 Q4"
  },
- "updated": "2026-08-01",
- "source_url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026060361/0001628280-26-060361-index.html",
+ "updated": "2026-10-31",
+ "source_url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078523/0001628280-26-078523-index.html",
  "quarterly_revenue_summary": true,
  "quarterly_profit_summary": false,
  "change_mode": "none",
@@ -1967,6 +2054,10 @@
   "2026-08-01": {
    "year_ago": "2025-08-02",
    "quarter_ago": "2026-05-02"
+  },
+  "2026-10-31": {
+   "year_ago": "2025-11-01",
+   "quarter_ago": "2026-08-01"
   }
  },
  "empty_message": "Ciena의 분기 단독 CAPEX 자료 미확보. 미확보 값은 0으로 채우거나 연간을 나누어 만들지 않습니다."
