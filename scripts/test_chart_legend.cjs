@@ -31,5 +31,5 @@ labels.generateLabels=()=>[items[1]];plugin.beforeUpdate(chart);assert.equal(lab
 const hidden={config:{type:'line'},options:{plugins:{legend:{display:false,labels:{generateLabels:original}}}}};plugin.beforeUpdate(hidden);assert.equal(hidden.options.plugins.legend.labels.generateLabels,original);
 const pie={config:{type:'pie'},options:{plugins:{legend:{labels:{generateLabels:original}}}}};plugin.beforeUpdate(pie);assert.equal(pie.options.plugins.legend.labels.generateLabels,original);
 plugin.afterDestroy(chart);
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');assert.ok(html.indexOf('assets/chart-legend.js')>html.indexOf('chart.umd.min.js'));
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');assert.ok(html.indexOf('assets/chart-legend.js')>html.indexOf('chart.umd.js'));
 console.log('PASS common legend line/dash/bar/point samples, hidden series, updates and pie/custom-legend preservation');

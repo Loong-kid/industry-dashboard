@@ -18,7 +18,7 @@ class ThemeTest(unittest.TestCase):
         self.assertTrue(any("pretendard" in s for s in sheets))
 
     def test_chart_font_runs_before_app(self):
-        self.assertLess(self.html.index("chart.umd.min.js"), self.html.index("assets/theme-mercury.js"))
+        self.assertLess(self.html.index("chart.umd.js"), self.html.index("assets/theme-mercury.js"))
         self.assertLess(self.html.index("assets/theme-mercury.js"), self.html.index("assets/app.js"))
 
     def test_page_shell_has_no_emoji(self):

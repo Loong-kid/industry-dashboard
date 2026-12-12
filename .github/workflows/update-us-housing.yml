@@ -22,19 +22,38 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install requests
+      - run: pip install requests beautifulsoup4
       - name: Validate monthly series handling
+        id: national_check
+        continue-on-error: true
         run: python -m unittest discover -s scripts -p test_us_housing.py -v
+      - name: Validate regional series handling
+        id: regional_check
+        continue-on-error: true
+        run: python -m unittest discover -s scripts -p test_us_housing_regions.py -v
       - name: Collect public US housing releases
+        id: national
+        if: steps.national_check.outcome == 'success'
+        continue-on-error: true
         run: python -u scripts/fetch_us_housing.py
+      - name: Collect regional housing releases
+        id: regional
+        if: steps.regional_check.outcome == 'success'
+        continue-on-error: true
+        run: python -u scripts/fetch_us_housing_regions.py
       - name: Publish new observations
+        if: steps.national.outcome == 'success' || steps.regional.outcome == 'success'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/macro/housing_*.json
+          if [[ "${{ steps.national.outcome }}" == "success" ]]; then git add data/macro/housing_*.json; fi
+          if [[ "${{ steps.regional.outcome }}" == "success" ]]; then git add data/housing/*.json; fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'chore: refresh US housing data'
           for attempt in 1 2 3; do
             git pull --rebase origin main && git push origin HEAD:main && exit 0
           done
           exit 1
+      - name: Report complete collection failure
+        if: steps.national.outcome != 'success' && steps.regional.outcome != 'success'
+        run: exit 1

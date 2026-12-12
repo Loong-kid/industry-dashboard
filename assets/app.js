@@ -202,6 +202,7 @@ function route() {
   state.datacenterView = state.industry.id === "datacenter" && state.subtab === "us" && requestedView === "neocloud" ? "neocloud" : "hyperscalers";
   state.datacenterKoreaView = state.industry.id === "datacenter" && state.subtab === "korea" && requestedView === "gnc" ? "gnc" : "market";
   state.treasuryView = state.industry.id === "macro" && state.subtab === "us_treasury" && ["auctions", "yields"].includes(requestedView) ? requestedView : "qra";
+  state.housingView = state.industry.id === "housing" ? requestedView || "overview" : null;
   document.querySelectorAll("#nav a").forEach((a) => {
     const selected = a.dataset.id === state.industry.id;
     a.classList.toggle("active", selected);
@@ -304,6 +305,7 @@ let globeCleanup = null;
 let darpaCleanup = null;
 let nationalBudgetCleanup = null;
 let usTreasuryCleanup = null;
+let housingCleanup = null;
 async function renderIndustry(options = {}) {
   const ind = state.industry;
   if (!ind) return;
@@ -315,6 +317,7 @@ async function renderIndustry(options = {}) {
   if (globeCleanup) { globeCleanup(); globeCleanup = null; }
   if (nationalBudgetCleanup) { nationalBudgetCleanup(); nationalBudgetCleanup = null; }
   if (usTreasuryCleanup) { usTreasuryCleanup(); usTreasuryCleanup = null; }
+  if (housingCleanup) { housingCleanup(); housingCleanup = null; }
   if (darpaCleanup) { darpaCleanup(); darpaCleanup = null; }
   const selectedGroup = ind.groups?.find(group => group.id === state.semiconGroup);
   const selectedTab = ind.tabs?.find((tab) => tab.id === state.subtab) || selectedGroup;
@@ -325,9 +328,11 @@ async function renderIndustry(options = {}) {
   const copperView = ind.id === "commodities" && state.subtab === "copper" ? selectedTab.views?.find(view => view.id === state.copperView) : null;
   const datacenterView = ind.id === "datacenter" && ["us", "korea"].includes(state.subtab) ? selectedTab.views?.find(view => view.id === (state.subtab === "us" ? state.datacenterView : state.datacenterKoreaView)) : null;
   const treasuryView = ind.id === "macro" && state.subtab === "us_treasury" ? selectedTab.views?.find(view => view.id === state.treasuryView) : null;
+  const housingView = ind.id === "housing" && selectedTab?.views
+    ? selectedTab.views.find(view => view.id === state.housingView) || selectedTab.views[0] : null;
   const corporateBonds = ind.id === "macro" && state.subtab === "corporate_bonds";
   const capacityAuctions = ind.id === "power" && state.subtab === "capacity_auctions";
-  const nestedView = gasView || oilView || copperView || datacenterView || treasuryView;
+  const nestedView = gasView || oilView || copperView || datacenterView || treasuryView || housingView;
   const photomask = ind.id === "semicon" && state.subtab === "snstech";
   const irLibrary = photomask && state.photomaskView === "ir";
   const aixtronLibrary = ind.id === "semicon" && state.subtab === "mocvd" && state.aixtronView === "calls";
@@ -519,8 +524,8 @@ async function renderIndustry(options = {}) {
 
   if (nestedView) {
     const views = document.createElement("nav");
-    views.className = "commodity-tabs";
-    views.setAttribute("aria-label", treasuryView ? "미국 국채 분류" : datacenterView ? (state.subtab === "korea" ? "한국 데이터센터 분류" : "미국 클라우드 분류") : copperView ? "구리 보기" : oilView ? (state.subtab === "refining" ? "정유 분류" : "해양 시추 분류") : "미드스트림 분류");
+    views.className = housingView ? "commodity-tabs housing-views" : "commodity-tabs";
+    views.setAttribute("aria-label", housingView ? "미국 주택 지표" : treasuryView ? "미국 국채 분류" : datacenterView ? (state.subtab === "korea" ? "한국 데이터센터 분류" : "미국 클라우드 분류") : copperView ? "구리 보기" : oilView ? (state.subtab === "refining" ? "정유 분류" : "해양 시추 분류") : "미드스트림 분류");
     for (const view of selectedTab.views) {
       const link = document.createElement("a");
       link.href = `#/${ind.id}/${state.subtab}/${view.id}`;
@@ -536,6 +541,33 @@ async function renderIndustry(options = {}) {
     intro.className = "tab-description";
     intro.textContent = nestedView?.description || selectedTab.description;
     content.appendChild(intro);
+  }
+
+  if (housingView?.indicators) {
+    const root = document.createElement("section");
+    root.className = "page-loading";
+    root.textContent = "지역별 주택 지표를 불러오는 중…";
+    content.append(root);
+    try {
+      const ids = housingView.indicators;
+      const [module, ...docs] = await Promise.all([
+        import("./us-housing-regions.js"), ...ids.map(id => loadDoc("housing", id)),
+      ]);
+      if (mySeq !== renderSeq) return;
+      const missing = ids.find((id, index) => !docs[index]);
+      if (missing) throw new Error(docError("housing", missing) || `data/housing/${missing}.json`);
+      root.className = "";
+      root.textContent = "";
+      housingCleanup = module.mount(root, housingView.id, Object.fromEntries(ids.map((id, i) => [id, docs[i]])), {
+        from: rangeCutoff(), to: state.range === "custom" ? state.rangeTo : null,
+        colors: SERIES_COLORS[isDark() ? "dark" : "light"], charts: state.charts, renderCard,
+      });
+      renderFootStatus(docs.map(doc => doc.updated).sort().at(-1),
+        docs.map(doc => ({name: doc.name, fetched: doc.fetched, stale: staleDays(doc)})), ind);
+    } catch (error) {
+      if (mySeq === renderSeq) root.replaceWith(errorCard("housing", housingView.id, error.message));
+    }
+    return;
   }
 
   if (capacityAuctions) {

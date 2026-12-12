@@ -1526,25 +1526,35 @@
           "default_range": "all",
           "description": "미국 주택 거래 완료 건수와 매도자·매수자 균형, 기존·신축 주택 판매와 가격, 오스틴 단독주택 가치를 비교합니다.",
           "auto_collect_time": "08:35",
-          "cadence": "매일 08:35(KST)에 Redfin 공개 차트, Zillow 공개 CSV, FRED의 NAR·Census/HUD 월간 자료를 확인합니다. 공표일이 달라 지표별 최신 관측 월이 다를 수 있습니다."
+          "cadence": "매일 08:35(KST)에 Zillow·Realtor.com·Census와 전국 거래 지표를 확인합니다. Redfin 광역권 매도자 초과율은 확보한 월별 발표표를 표시하며, 공개 응답을 받을 때 갱신합니다.",
+          "views": [
+            {"id": "overview", "name": "전국·오스틴"},
+            {"id": "prices", "name": "주별 가격", "indicators": ["prices"], "description": "50개 주와 워싱턴 D.C.의 월간 주택 가격입니다. 단독주택 가치와 중위 거래가격을 전환할 수 있습니다."},
+            {"id": "inventory", "name": "주별 매물", "indicators": ["inventory"], "description": "활성 매물이 쌓이는지 신규·계약 대기 매물과 가격 인하율을 함께 봅니다. 매물 게시 기간은 Realtor.com 중위값입니다."},
+            {"id": "metros", "name": "도시 협상력", "indicators": ["metro_balance", "metro_heat"], "description": "Redfin 광역권별 매도자 초과율입니다. 각 월에 공개된 발표표를 비교하고 초과율이 가장 많이 오른 곳을 먼저 표시합니다."},
+            {"id": "permits", "name": "건축허가", "indicators": ["permits"], "description": "주별 민간 신규 주택의 허가 세대수입니다. 단독주택은 1세대 건물, 다가구는 2세대 이상 건물의 세대수를 합산합니다. 허가는 향후 공급을 가늠하는 지표이며 실제 착공·준공 물량과 차이가 납니다."}
+          ]
         }
       ],
       "sections": [
         {
           "title": "미국 주택 거래와 수급",
           "tab": "us",
+          "view": "overview",
           "data_industry": "macro",
           "indicators": ["housing_sales", "housing_balance"]
         },
         {
           "title": "기존·신축 주택 가격과 판매량",
           "tab": "us",
+          "view": "overview",
           "data_industry": "macro",
           "indicators": ["housing_price", "housing_volume"]
         },
         {
           "title": "오스틴 주택 가치와 신축 단가",
           "tab": "us",
+          "view": "overview",
           "data_industry": "macro",
           "indicators": ["housing_austin", "housing_ppsf"]
         }

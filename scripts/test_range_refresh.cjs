@@ -36,5 +36,10 @@ assert.equal(treasury.workflow,'update-us-treasury.yml');assert.equal(treasury.f
 const housing = target({dashboard: {state: {industry: {id: 'housing'}, subtab: 'us'}}});
 assert.equal(housing.workflow, 'update-us-housing.yml');
 assert.equal(housing.file, 'data/macro/housing_sales.json');
+for (const [housingView, file] of Object.entries({prices: 'prices', inventory: 'inventory', metros: 'metro_heat', permits: 'permits'})) {
+  const regional = target({dashboard: {state: {industry: {id: 'housing'}, subtab: 'us', housingView}}});
+  assert.equal(regional.workflow, housing.workflow);
+  assert.equal(regional.file, `data/housing/${file}.json`);
+}
 const drilling=target({dashboard:{state:{industry:{id:'oil'},subtab:'offshore',oilOffshoreView:'valuations'}}});
 assert.equal(drilling.workflow,'update-offshore-valuation.yml');assert.equal(drilling.file,'data/offshore/valuation/offshore_valuation_index.json');
