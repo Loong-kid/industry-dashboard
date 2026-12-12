@@ -134,7 +134,7 @@ function priceChart(canvas, points, colors) {
         tooltip: {callbacks: {label: ctx => dollar.format(ctx.parsed.y)}},
       },
       scales: {
-        x: {ticks: {color: ink, maxTicksLimit: 4, maxRotation: 0}, grid: {display: false}},
+        x: {ticks: {color: ink, maxTicksLimit: 3, maxRotation: 0}, grid: {display: false}},
         y: {ticks: {color: ink, maxTicksLimit: 3, callback: v => `$${number.format(v / 1000)}k`}, grid: {color: grid}},
       },
     },

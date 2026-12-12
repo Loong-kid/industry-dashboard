@@ -15,7 +15,17 @@ class ThemeTest(unittest.TestCase):
     def test_theme_is_last_stylesheet(self):
         sheets = re.findall(r'<link rel="stylesheet" href="([^"]+)"', self.html)
         self.assertEqual(sheets[-1], "assets/theme-mercury.css", "새 CSS는 theme-mercury.css 위에 넣는다")
-        self.assertTrue(any("pretendard" in s for s in sheets))
+        self.assertIn("assets/pretendard.css", sheets)
+
+    def test_pretendard_is_served_with_the_dashboard(self):
+        stylesheet = ROOT / "assets/pretendard.css"
+        css = stylesheet.read_text(encoding="utf-8")
+        self.assertIn('font-family: "Pretendard Variable"', css)
+        path = stylesheet.parent / "fonts/pretendard-1.3.9.woff2"
+        self.assertIn('url("fonts/pretendard-1.3.9.woff2")', css)
+        self.assertIn('href="assets/fonts/pretendard-1.3.9.woff2" as="font"', self.html)
+        with path.open("rb") as font:
+            self.assertEqual(font.read(4), b"wOF2")
 
     def test_chart_font_runs_before_app(self):
         self.assertLess(self.html.index("chart.umd.js"), self.html.index("assets/theme-mercury.js"))
