@@ -1,10 +1,11 @@
-"""National budgets: anonymous official downloads, OMB and Treasury, CBO vintages."""
+"""Refresh national budgets from official Korean, US, and Japanese sources."""
 import argparse
 import datetime as dt
 import hashlib
 from collections import defaultdict
 import requests
 
+from japan_budget_sources import collect_jp
 from national_budget_sources import (ROOT,CACHE,Client,FUNCTIONS,KR_BASE,GRID,KR_ODT,KR_SOURCE,
     OMB_BASE,CBO_BASE,aggregate_accounts,cbo_vintages,kr_grid,kr_accounts,load,number,omb_files,
     parse_mts,parse_omb,save,today)
@@ -173,14 +174,19 @@ def validate(doc,accounts):
     if doc['id']=='kr':
         if len(doc['sectors'])!=16:raise ValueError('Korean function classification changed')
         if max(map(int,doc['totals']['actual']))>=int(today()[:4]):raise ValueError('Incomplete Korean year marked actual')
-    else:
+    elif doc['id']=='us':
         if len(doc['sectors'])!=20:raise ValueError('US function classification changed')
+    elif max(map(int,doc['totals']['actual']))>=int(today()[:4]):
+        raise ValueError('Incomplete Japanese year marked actual')
     for metric in ['spending','revenue','balance']:
         if not doc['macro'].get(metric):raise ValueError('Missing historical fiscal headline')
     # Detail accounts must reconcile with the same source and basis. Treasury
     # cash actuals supersede OMB at function level only, never inside accounts.
     for basis in doc['totals']:
-        rows=[dict(r,values=r['values'][basis]) for r in accounts['programs']] if doc['id']=='kr' and basis!='actual' else [r for r in accounts['programs'] if r.get('basis')==basis]
+        if doc['id']=='us':
+            rows=[r for r in accounts['programs'] if r.get('basis')==basis]
+        else:
+            rows=[dict(r,values=r['values'][basis]) for r in accounts['programs'] if basis in r['values']]
         if not rows:continue
         totals,_=aggregate_accounts(rows)
         for year,total in totals.items():
@@ -188,14 +194,20 @@ def validate(doc,accounts):
             if abs(total-doc['totals'][basis][year])>.001:raise ValueError('Budget account totals do not reconcile')
 
 
-def run(offline=False,refresh=False):
+def run(offline=False,refresh=False,only=None):
     client=Client(offline,refresh);index=[]
-    for country,collector in [('kr',collect_kr),('us',collect_us)]:
+    for country,collector in [('kr',collect_kr),('us',collect_us),('jp',collect_jp)]:
+        if only and country!=only:
+            doc=load(OUT/(country+'.json'))
+            if doc:
+                index.append({k:doc[k] for k in ('id','name','fetched','checked','ok')})
+            continue
         try:
             doc,accounts=collector(client)
             validate(doc,accounts)
             old=load(OUT/(country+'.json'))
-            doc.update(fetched=old['fetched'] if offline and old else today(),checked=old['checked'] if offline and old else today(),ok=True,metric_labels=LABELS)
+            doc.update(fetched=old['fetched'] if offline and old else today(),checked=old['checked'] if offline and old else today(),ok=True)
+            doc.setdefault('metric_labels',LABELS)
             if offline and old:
                 doc['ok']=old['ok']
                 if 'error' in old:doc['error']=old['error']
@@ -223,4 +235,9 @@ def run(offline=False,refresh=False):
     save(OUT/'index.json',dict(id='national_budget_index',countries=index,checked=today(),updated=stamp))
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--offline',action='store_true');p.add_argument('--refresh',action='store_true');a=p.parse_args();run(a.offline,a.refresh)
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--offline',action='store_true')
+    p.add_argument('--refresh',action='store_true')
+    p.add_argument('--country',choices=['kr','us','jp'])
+    a=p.parse_args()
+    run(a.offline,a.refresh,a.country)

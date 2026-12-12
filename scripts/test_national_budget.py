@@ -7,13 +7,14 @@ from pathlib import Path
 from unittest.mock import patch
 
 import fetch_national_budget as fetcher
+from japan_budget_sources import archive_link
 from national_budget_sources import ROOT, aggregate_accounts, kr_accounts, kr_grid, parse_mts, parse_omb
 
 
 class NationalBudgetTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.docs={c:json.loads((ROOT/f'data/national-budget/{c}.json').read_text(encoding='utf8')) for c in ['kr','us']}
+        cls.docs={c:json.loads((ROOT/f'data/national-budget/{c}.json').read_text(encoding='utf8')) for c in ['kr','us','jp']}
         cls.accounts={}
         for country,doc in cls.docs.items():
             rows=[]
@@ -79,6 +80,27 @@ class NationalBudgetTests(unittest.TestCase):
         offset=next(s for s in self.docs['us']['sectors'] if s['id']=='950')
         self.assertLess(offset['values']['outlays']['2025'],0)
 
+    def test_japanese_budget_and_actuals_keep_distinct_dates_and_amounts(self):
+        doc=self.docs['jp']
+        self.assertEqual(doc['currency'],'JPY')
+        self.assertEqual(set(doc['totals']),{'approved','supplemented','actual'})
+        self.assertAlmostEqual(doc['totals']['approved']['2026'],122.309247035)
+        self.assertGreater(doc['totals']['supplemented']['2026'],doc['totals']['approved']['2026'])
+        self.assertAlmostEqual(doc['totals']['actual']['2025'],129.466101868939)
+        self.assertAlmostEqual(doc['macro']['revenue']['2025'],107.914850552558)
+        self.assertAlmostEqual(doc['totals']['approved']['2025'],115.197845248)
+        for basis,sources in doc['account_sources'].items():
+            self.assertEqual(set(sources),set(doc['totals'][basis]))
+            detail,_=aggregate_accounts([dict(r,values=r['values'][basis]) for r in self.accounts['jp']['programs']])
+            self.assertEqual(set(detail),set(sources))
+
+    def test_japanese_archive_uses_approved_budget_instead_of_submitted_bill(self):
+        class Client:
+            def get(self,*args,**kwargs):
+                return b'<a href="/server/2025_teishutsu/csv/DL202511001.zip">Draft</a><a href="/server/2025/csv/DL202511001.zip">Approved</a>'
+        self.assertEqual(archive_link(Client(),2025,'11001',True),
+                         'https://www.bb.mof.go.jp/server/2025/csv/DL202511001.zip')
+
     def test_treasury_actual_reconciles_and_rejects_missing_function(self):
         from national_budget_sources import FUNCTIONS
         rows=[dict(classification_desc='Net Outlays',parent_id='null',classification_id='N',current_fytd_rcpt_outly_amt='null'),dict(classification_desc='Receipts',parent_id='null',classification_id='R',current_fytd_rcpt_outly_amt='null')]
@@ -123,7 +145,7 @@ class NationalBudgetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             out=Path(folder)
             for c,doc in self.docs.items():fetcher.save(out/(c+'.json'),doc)
-            with patch.object(fetcher,'OUT',out),patch.object(fetcher,'Client'),patch.object(fetcher,'collect_kr',side_effect=ValueError('source unavailable')),patch.object(fetcher,'collect_us',side_effect=ValueError('source unavailable')):
+            with patch.object(fetcher,'OUT',out),patch.object(fetcher,'Client'),patch.object(fetcher,'collect_kr',side_effect=ValueError('source unavailable')),patch.object(fetcher,'collect_us',side_effect=ValueError('source unavailable')),patch.object(fetcher,'collect_jp',side_effect=ValueError('source unavailable')):
                 fetcher.run()
             for c,original in self.docs.items():
                 kept=fetcher.load(out/(c+'.json'))
@@ -138,7 +160,7 @@ class NationalBudgetTests(unittest.TestCase):
             out=Path(folder)
             for c,doc in self.docs.items():fetcher.save(out/(c+'.json'),dict(doc,fetched='2025-01-02',checked='2025-01-03',ok=False,error='source unavailable'))
             fetcher.save(out/'index.json',{'updated':'2025-01-03T00:00:00+00:00'})
-            with patch.object(fetcher,'OUT',out),patch.object(fetcher,'Client'),patch.object(fetcher,'collect_kr',return_value=(copy.deepcopy(self.docs['kr']),{**self.accounts['kr'],'source_url':'https://example.org'})),patch.object(fetcher,'collect_us',return_value=(copy.deepcopy(self.docs['us']),{**self.accounts['us'],'source_url':'https://example.org'})):
+            with patch.object(fetcher,'OUT',out),patch.object(fetcher,'Client'),patch.object(fetcher,'collect_kr',return_value=(copy.deepcopy(self.docs['kr']),{**self.accounts['kr'],'source_url':'https://example.org'})),patch.object(fetcher,'collect_us',return_value=(copy.deepcopy(self.docs['us']),{**self.accounts['us'],'source_url':'https://example.org'})),patch.object(fetcher,'collect_jp',return_value=(copy.deepcopy(self.docs['jp']),{**self.accounts['jp'],'source_url':'https://example.org'})):
                 fetcher.run(offline=True)
             for c in self.docs:
                 doc=fetcher.load(out/(c+'.json'))
