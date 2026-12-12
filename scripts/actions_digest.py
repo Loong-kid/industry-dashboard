@@ -27,7 +27,7 @@ AREAS = {
                'update-semicon-supplychain', 'update-semicon-valuation'],
     '에너지·원자재': ['update-copper-valuation', 'update-gold-market', 'update-mining', 'update-mining-valuation', 'update-specialty-minerals',
                  'update-natgas', 'update-lng-containment', 'update-oil', 'update-oil-market', 'update-refining', 'update-solar',
-                 'update-offshore', 'update-offshore-valuation'],
+                 'update-offshore', 'update-offshore-valuation', 'update-capacity-auctions'],
     '데이터센터·IT': ['update-data', 'update-neocloud', 'update-us-datacenter', 'update-gnc-energy', 'update-telecom', 'update-quantum'],
     '소비·콘텐츠': ['update-cosmetics', 'update-entertainment', 'update-hybe-labels', 'update-games', 'update-movies',
                'update-vrar'],

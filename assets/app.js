@@ -322,6 +322,7 @@ async function renderIndustry(options = {}) {
   const datacenterView = ind.id === "datacenter" && ["us", "korea"].includes(state.subtab) ? selectedTab.views?.find(view => view.id === (state.subtab === "us" ? state.datacenterView : state.datacenterKoreaView)) : null;
   const treasuryView = ind.id === "macro" && state.subtab === "us_treasury" ? selectedTab.views?.find(view => view.id === state.treasuryView) : null;
   const corporateBonds = ind.id === "macro" && state.subtab === "corporate_bonds";
+  const capacityAuctions = ind.id === "power" && state.subtab === "capacity_auctions";
   const nestedView = gasView || oilView || copperView || datacenterView || treasuryView;
   const photomask = ind.id === "semicon" && state.subtab === "snstech";
   const irLibrary = photomask && state.photomaskView === "ir";
@@ -332,7 +333,7 @@ async function renderIndustry(options = {}) {
   const tableTab = (ind.id === "semicon" && state.subtab === "materials_overview") || ind.id === "gifts" || ind.id === "expansion" || ind.id === "buybacks" || ind.id === "capital_market" || (ind.id === "movies" && state.subtab === "slate") || (ind.id === "institution" && (!state.subtab || state.subtab === "domestic"));
   document.querySelector(".refresh-wrap").style.display = (ind.id === "momentum" || ind.id === "shipbuilding" || ind.id === "institution" || ind.id === "ppi" || ind.id === "oil" || ind.id === "games" || ind.id === "telecom" || ind.id === "quantum" || ind.id === "bitcoin" || ind.id === "drone" || ind.id === "solar" || ind.id === "cosmetics" || ind.id === "entertainment" || ind.id === "movies" || ind.id === "vrar" || ind.id === "national_budget" || treasuryView || (ind.id === "datacenter" && (state.subtab === "us" || (state.subtab === "korea" && state.datacenterKoreaView === "gnc"))) || ind.id === "natgas" || (ind.id === "semicon" && (state.subtab === "cpu" || ["cleaning_summary", "cleanroom_summary", "process_chemicals", "specialty_gases", "test_components", "package_substrates", "plasma_components", "pcb_boards"].includes(state.subtab) || state.subtab?.startsWith("osat_") || state.subtab?.startsWith("equipment_"))) || tableTab) ? "" : "none";
   document.getElementById("range-picker").style.display = tableTab || irLibrary || aixtronLibrary || (ind.id === "datacenter" && ["ai_overview", "ai_overview2", "ai_companies"].includes(state.subtab)) || ind.id === "ppi" || ind.id === "games" || ind.id === "globe" || ind.id === "darpa" || ind.id === "national_budget" || treasuryView || (ind.id === "semicon" && ["gpu", "ai_asic"].includes(state.subtab)) || (oilView && ["fleet", "contracts"].includes(oilView.id)) ? "none" : "";
-  if (corporateBonds || ind.id === "cycles") document.querySelector(".refresh-wrap").style.display = "";
+  if (corporateBonds || capacityAuctions || ind.id === "cycles") document.querySelector(".refresh-wrap").style.display = "";
   if (ind.id === "capital_market" && state.subtab === "policy") document.querySelector(".refresh-wrap").style.display = "none";
   if (window.setRefreshLabel) window.setRefreshLabel();
   state.charts.forEach((c) => c.destroy());
@@ -531,6 +532,27 @@ async function renderIndustry(options = {}) {
     intro.className = "tab-description";
     intro.textContent = nestedView?.description || selectedTab.description;
     content.appendChild(intro);
+  }
+
+  if (capacityAuctions) {
+    const loading = document.createElement("p");
+    loading.className = "page-loading";
+    loading.textContent = "용량 경매 결과를 불러오는 중…";
+    content.append(loading);
+    try {
+      const [doc, auctions] = await Promise.all([loadDoc("power", "capacity_auctions"), import("./capacity-auctions.js")]);
+      if (mySeq !== renderSeq) return;
+      if (!doc) throw new Error("용량 경매 자료가 없습니다.");
+      loading.replaceWith(auctions.render(doc, {
+        colors: SERIES_COLORS[isDark() ? "dark" : "light"],
+        from: rangeCutoff(), to: state.range === "custom" ? state.rangeTo : null, charts: state.charts,
+      }));
+      const checks = Object.entries(doc.last_checked).map(([name, fetched]) => ({name, fetched}));
+      renderFootStatus(checks.map(row => row.fetched).sort().at(-1), checks, ind);
+    } catch (e) {
+      if (mySeq === renderSeq) loading.textContent = "용량 경매 자료를 불러오지 못했습니다. 새로고침해 주세요.";
+    }
+    return;
   }
 
   if (ind.id === "cycles") {

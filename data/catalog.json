@@ -527,8 +527,13 @@
       "icon": "⚡",
       "default_range": "all",
       "cadence": "EIA-860M 발전설비는 월 1회 공개이고 약 2개월 지연된다(예: 9월 중순에 7월분이 최신). EIA-930 수요·발전은 매일 자동. 전세계 가스발전 파이프라인은 GEM 발전소 트래커(폼 수동 다운로드, manual/gem/gogpt.xlsx). NLR ATB는 연간 발간하며 매주 수요일에 신규 판본과 수정을 확인합니다.",
+      "tabs": [
+        {"id": "overview", "name": "발전·수요", "default_range": "all"},
+        {"id": "capacity_auctions", "name": "미국 용량 경매", "default_range": "all"}
+      ],
       "sections": [
         {
+          "tab": "overview",
           "title": "파이프라인 현황 (미국 유틸리티 규모 전 발전원)",
           "indicators": [
             "pipeline_status",
@@ -538,6 +543,7 @@
           ]
         },
         {
+          "tab": "overview",
           "title": "실제 준공 · 은퇴 (TTM · 누적)",
           "indicators": [
             "additions_ttm",
@@ -548,12 +554,14 @@
           ]
         },
         {
+          "tab": "overview",
           "title": "현재 설비 구성 (가동중 전 발전기)",
           "indicators": [
             "fleet_by_tech"
           ]
         },
         {
+          "tab": "overview",
           "title": "미국 발전원별 비용·성능 전망",
           "data_industry": "energy-market",
           "indicators": [
@@ -565,6 +573,7 @@
           ]
         },
         {
+          "tab": "overview",
           "title": "진행 리스크 (발행월 간 변화 추적)",
           "indicators": [
             "cod_slip",
@@ -574,6 +583,7 @@
           ]
         },
         {
+          "tab": "overview",
           "title": "ESS",
           "indicators": [
             "battery_energy",
@@ -584,6 +594,7 @@
           ]
         },
         {
+          "tab": "overview",
           "title": "수요 (EIA-930, 구역별)",
           "indicators": [
             "demand_ttm",
@@ -593,12 +604,14 @@
           ]
         },
         {
+          "tab": "overview",
           "title": "전력구역별 (Balancing Authority)",
           "indicators": [
             "pipeline_by_ba"
           ]
         },
         {
+          "tab": "overview",
           "title": "전력구역별 설비 · 파이프라인",
           "type": "table",
           "table_kind": "power_fleet",
@@ -607,6 +620,7 @@
           ]
         },
         {
+          "tab": "overview",
           "title": "구역별 발전원 구성 (구역 선택)",
           "type": "table",
           "table_kind": "ba_detail",
@@ -615,6 +629,7 @@
           ]
         },
         {
+          "tab": "overview",
           "title": "발전원별 설비 규모",
           "type": "table",
           "table_kind": "power_fleet",
@@ -623,6 +638,7 @@
           ]
         },
         {
+          "tab": "overview",
           "title": "발전 프로젝트 파이프라인",
           "type": "table",
           "table_kind": "power_pipeline",
@@ -631,6 +647,7 @@
           ]
         },
         {
+          "tab": "overview",
           "title": "전세계 가스발전 파이프라인 (GEM)",
           "indicators": [
             "gas_power_additions",
@@ -638,6 +655,7 @@
           ]
         },
         {
+          "tab": "overview",
           "title": "가스터빈 제조사별 (건설중+착공전)",
           "type": "table",
           "table_kind": "power_fleet",
@@ -646,6 +664,7 @@
           ]
         },
         {
+          "tab": "overview",
           "title": "가스발전 파이프라인 — 국가별",
           "type": "table",
           "table_kind": "power_fleet",

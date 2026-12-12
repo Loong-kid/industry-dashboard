@@ -69,7 +69,7 @@ class TestEnergyMarket(unittest.TestCase):
                 if s.get("data_industry") == OUT.name and s.get("tab") == section.get("tab")))
             for industry in catalog["industries"] for section in industry["sections"] if section.get("data_industry") == OUT.name
         }
-        self.assertEqual({route: len(ids) for route, ids in routes.items()}, {("power", None): 5, ("ess", "market"): 2, ("solar", "market"): 5})
+        self.assertEqual({route: len(ids) for route, ids in routes.items()}, {("power", "overview"): 5, ("ess", "market"): 2, ("solar", "market"): 5})
         self.assertEqual(set().union(*routes.values()), {file.stem for file in OUT.glob("*.json")})
         for indicator in set().union(*routes.values()):
             with self.subTest(indicator=indicator):
