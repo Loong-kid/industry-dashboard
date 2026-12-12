@@ -1384,6 +1384,21 @@
           "tab": "rates"
         },
         {
+          "title": "미국 주택 거래와 수급",
+          "tab": "housing",
+          "indicators": ["housing_sales", "housing_balance"]
+        },
+        {
+          "title": "기존·신축 주택 가격과 판매량",
+          "tab": "housing",
+          "indicators": ["housing_price", "housing_volume"]
+        },
+        {
+          "title": "오스틴 주택 가치와 신축 단가",
+          "tab": "housing",
+          "indicators": ["housing_austin", "housing_ppsf"]
+        },
+        {
           "title": "은행 지급준비금 / 추정과 실제",
           "tab": "liquidity",
           "indicators": ["fed_reserves_estimate", "fed_reserves_adjustments"]
@@ -1499,6 +1514,14 @@
           "description": "한국·미국 회사채 시장의 대표 금리와 S&P 500 주요 기업의 신규 발행 조건을 비교합니다.",
           "auto_collect_time": "08:40",
           "cadence": "매일 08:40(KST) 공식 자료를 확인합니다. ECOS 한국 금리는 일간, 미 재무부 HQM과 연준 GZ는 월간, SEC 신규 발행은 공시가 나올 때 갱신됩니다."
+        },
+        {
+          "id": "housing",
+          "name": "미국 주택",
+          "default_range": "all",
+          "description": "미국 주택 거래 완료 건수와 매도자·매수자 균형, 기존·신축 주택 판매와 가격, 오스틴 단독주택 가치를 비교합니다.",
+          "auto_collect_time": "08:35",
+          "cadence": "매일 08:35(KST)에 Redfin 공개 차트, Zillow 공개 CSV, FRED의 NAR·Census/HUD 월간 자료를 확인합니다. 공표일이 달라 지표별 최신 관측 월이 다를 수 있습니다."
         },
         {
           "id": "liquidity",
