@@ -105,12 +105,23 @@ class NationalBudgetTests(unittest.TestCase):
     def test_german_ministries_and_special_funds_remain_separate(self):
         doc=self.docs['de']
         self.assertEqual(doc['currency'],'EUR')
+        budget=doc['totals']['approved']
+        self.assertFalse(set(map(str,range(2010,2027)))-set(budget))
+        self.assertEqual(budget['2010'],319.5)
+        self.assertEqual(budget['2020'],362)
+        self.assertEqual(budget['2021'],498.62)
         self.assertEqual(doc['totals']['approved']['2026'],524.540138)
+        self.assertEqual(doc['macro']['spending']['2010'],303.7)
+        self.assertEqual(doc['macro']['spending']['2020'],441.8)
         self.assertEqual(doc['macro']['spending']['2025'],493.278)
         defense=next(s for s in doc['sectors'] if s['id']=='14')
         self.assertEqual(defense['values']['approved']['2026'],82.687312)
-        first_fund=doc['extra_tables'][0]['rows'][0]
-        self.assertEqual(first_fund['values'][0],25.509765)
+        fund_table=doc['extra_tables'][0]
+        military_fund=fund_table['rows'][0]
+        self.assertEqual(military_fund['values'][fund_table['columns'].index('2026년 · 법정 예산')],25.509765)
+        self.assertIn('#page=',doc['account_sources']['approved']['2014'])
+        costs,_=aggregate_accounts([dict(r,values=r['values']['approved']) for r in self.accounts['de']['programs']])
+        self.assertFalse(set(map(str,range(2010,2027)))-set(costs))
         if '2027' in doc['year_status']['approved']:
             self.assertEqual(doc['year_status']['approved']['2027'],'연방하원 의결안')
             self.assertEqual(doc['totals']['approved']['2027'],555.936860)

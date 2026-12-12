@@ -31,6 +31,7 @@
 .nb-table-wrap th:first-child {text-align:left}.nb-table-wrap thead th {font-size:11.5px;color:var(--ink-2);font-weight:600;background:var(--surface)}
 .nb-matrix {max-height:640px}.nb-matrix thead th {position:sticky;top:0;z-index:2}.nb-matrix th:first-child {position:sticky;left:0;z-index:1;min-width:165px;max-width:230px;background:var(--surface);border-right:1px solid var(--border)}
 .nb-matrix thead th:first-child {z-index:3}.nb-root .nb-matrix button {border:0;background:transparent;padding:0;text-align:left;color:var(--accent);font-size:inherit}
+.nb-matrix thead th[aria-current="true"] {background:var(--tint);color:var(--accent-text)}
 .nb-total td,.nb-total th {font-weight:650;border-top:1px solid var(--baseline)}
 .nb-detail {margin-top:16px;padding:16px;border:1px solid var(--border);border-radius:8px;background:var(--surface);scroll-margin-top:120px}
 .nb-detail-head,.nb-plan-head {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.nb-detail-head h3 {font-size:17px;margin:0}.nb-detail button {padding:6px 10px}

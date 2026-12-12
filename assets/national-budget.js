@@ -113,10 +113,16 @@ export function mount(root,{country='kr',tabsRoot,colors}={}){
     const header=ys.map(y=>{
       const status=statusFor(doc,prefs.basis,y);
       const suffix=status.includes('추계')?' 추계':status.includes('의결안')?` · ${status}`:'';
-      return `<th>${fiscal(y)}${esc(suffix)}</th>`;
+      const current=country==='de'&&y===year()?' aria-current="true"':'';
+      return `<th${current}>${fiscal(y)}${esc(suffix)}</th>`;
     }).join('');
     wrap.innerHTML=`<table><caption>${esc(base().label)} · ${esc(doc.unit)}</caption><thead><tr><th>분야</th>${header}</tr></thead><tbody>${items.map(s=>`<tr><th><button type="button" data-sector="${esc(s.id)}">${esc(s.name)}</button></th>${ys.map(y=>`<td>${format(s.values[prefs.basis]?.[y])}</td>`).join('')}</tr>`).join('')}<tr class="nb-total"><th>공식 합계</th>${ys.map(y=>`<td>${format(doc.totals[prefs.basis][y])}</td>`).join('')}</tr></tbody></table>`;
     for(const b of wrap.querySelectorAll('[data-sector]'))b.onclick=()=>pickSector(b.dataset.sector);
+    const current=wrap.querySelector('[aria-current="true"]');
+    if(current&&wrap.scrollWidth>wrap.clientWidth){
+      const firstColumn=wrap.querySelector('thead th').getBoundingClientRect();
+      wrap.scrollLeft=Math.max(0,current.getBoundingClientRect().left-firstColumn.right);
+    }
   }
 
   async function loadAccounts(){

@@ -6,7 +6,7 @@ from collections import defaultdict
 import requests
 
 from japan_budget_sources import collect_jp
-from europe_budget_sources import collect_de, collect_eu
+from europe_budget_sources import DE_HISTORY_START, collect_de, collect_eu
 from national_budget_sources import (ROOT,CACHE,Client,FUNCTIONS,KR_BASE,GRID,KR_ODT,KR_SOURCE,
     OMB_BASE,CBO_BASE,aggregate_accounts,cbo_vintages,kr_grid,kr_accounts,load,number,omb_files,
     parse_mts,parse_omb,save,today)
@@ -169,7 +169,7 @@ def treasury_rows(client,year):
 def validate(doc,accounts):
     country=doc['id']
     if not doc['sectors'] or not (doc['outlooks'] or doc.get('comparison')):raise ValueError('Incomplete budget dashboard')
-    first_year={'de':2025,'eu':2021}.get(country,2014)
+    first_year={'de':DE_HISTORY_START,'eu':2021}.get(country,2014)
     for basis,values in doc['totals'].items():
         if not values or min(map(int,values))>first_year:raise ValueError('Missing annual budget history')
         for year,total in values.items():

@@ -11,15 +11,16 @@ from national_budget_sources import ROOT, load, number, today
 
 MANUAL = ROOT / 'manual/national-budget'
 DE_LAW = 'https://www.gesetze-im-internet.de/hg_{year}/'
+DE_HISTORY_START = 2010
 DE_NAMES = {
     '01': '연방대통령실', '02': '연방하원', '03': '연방상원', '04': '연방총리실',
     '05': '외교부', '06': '내무부', '07': '법무·소비자보호부', '08': '재무부',
-    '09': '경제·에너지부', '10': '농업·식품·지역부', '11': '노동·사회부',
-    '12': '교통부', '14': '국방부', '15': '보건부', '16': '환경·기후·원자력안전부',
-    '17': '교육·가족·여성·청소년부', '19': '연방헌법재판소', '20': '연방감사원',
+    '09': '경제·산업', '10': '농업·식품', '11': '노동·사회부',
+    '12': '교통·인프라', '14': '국방부', '15': '보건부', '16': '환경·기후',
+    '17': '가족·여성·청소년', '19': '연방헌법재판소', '20': '연방감사원',
     '21': '개인정보·정보공개위원', '22': '독립감독위원회', '23': '경제협력·개발부',
     '24': '디지털·행정현대화부', '25': '주택·도시개발·건설부',
-    '30': '연구·기술·우주부', '32': '연방채무', '60': '일반재정관리',
+    '30': '교육·연구·기술', '32': '연방채무', '60': '일반재정관리',
 }
 DE_COST_TYPES = (
     ('personnel', '인건비'), ('administration', '행정 운영비'),
@@ -105,7 +106,26 @@ def german_funds(raw, total):
 def collect_de(client):
     ref = load(MANUAL / 'de_reference.json')
     adopted = ref['parliament']
-    totals, values, costs, statuses, funds, sources_by_year = {}, {}, {}, {}, {}, {}
+    history = load(MANUAL / 'de_budget_history.json')
+    if list(map(int, history)) != list(range(DE_HISTORY_START, 2026)):
+        raise ValueError('German gazette history is incomplete')
+    totals, values, costs, sources_by_year = {}, {}, {}, {}
+    statuses, funds = {}, {}
+    for year, record in history.items():
+        values[year], totals[year] = record['ministry_eur_thousand'], record['total_eur_thousand']
+        if sum(values[year].values()) != totals[year]:
+            raise ValueError(f'German gazette ministries do not reconcile for {year}')
+        if 'costs_eur_thousand' in record:
+            costs[year] = record['costs_eur_thousand']
+            if costs[year].keys() != values[year].keys() or any(
+                len(costs[year][code]) != len(DE_COST_TYPES) or sum(costs[year][code]) != amount
+                for code, amount in values[year].items()
+            ):
+                raise ValueError(f'German gazette cost types do not reconcile for {year}')
+        if record.get('special_funds_eur_thousand'):
+            funds[year] = record['special_funds_eur_thousand']
+        sources_by_year[year] = record['source']
+
     german_names = {}
     for year in range(2026, max(adopted['year'], int(today()[:4]) + 1) + 1):
         base = DE_LAW.format(year=year)
@@ -136,8 +156,9 @@ def collect_de(client):
         statuses[year] = '연방하원 의결안'
 
     sectors, programs = [], []
-    for code, original in sorted(german_names.items()):
-        label = DE_NAMES.get(code, original)
+    for code in sorted(set().union(*values.values())):
+        original = german_names.get(code, '')
+        label = DE_NAMES.get(code) or original or f'예산 항목 {code}'
         sectors.append(dict(id=code, name=label, description=original,
                             values={'approved': {y: amounts[code] / 1e6 for y, amounts in values.items() if code in amounts}}))
         for i, (cost, name) in enumerate(DE_COST_TYPES):
@@ -150,12 +171,12 @@ def collect_de(client):
                  columns=[f'{y}년 · {statuses.get(y, "법정 예산")}' for y in fund_years],
                  rows=[dict(label=label, values=[funds[y][key] / 1e6 if key in funds[y] else None for y in fund_years])
                        for key, (_, label) in DE_FUNDS.items() if any(key in amounts for amounts in funds.values())],
-                 note='연방 본예산에서 특별기금으로 이전되는 금액이 있어, 아래 금액을 본예산 총액에 합산하면 중복될 수 있습니다.')
+                 note='해당 연도 예산법에서 확인한 특별기금입니다. 연방 본예산에서 특별기금으로 이전되는 금액이 있어, 아래 금액을 본예산 총액에 합산하면 중복될 수 있습니다.')
     doc = dict(
         id='de', name='독일', title='독일 연방예산', currency='EUR', unit='십억 유로',
         scope='연방정부 본예산', fiscal_note='회계연도 1~12월',
         default_basis='approved', basis=[dict(id='approved', label='연방 본예산',
-            note='부처·기관별 세출(독일 예산서 Einzelplan). 특별기금은 별도 표에서 확인할 수 있습니다.')],
+            note='부처·기관별 최초 본예산(독일 예산서 Einzelplan). 특별기금은 별도 표에서 확인할 수 있습니다.')],
         totals={'approved': {y: v / 1e6 for y, v in totals.items()}}, sectors=sectors,
         year_status={'approved': {'default': '법정 예산', **statuses}},
         detail_kind='지출 유형', account_sources={'approved': {y: sources_by_year[y] for y in costs}},
@@ -165,17 +186,19 @@ def collect_de(client):
                       base_note='독일 재무부의 2026~2030년 중기 재정계획에서 2028~2030년 연방 본예산 지출을 표시합니다.',
                       series={'spending': ref['outlook_spending_eur_bn']})],
         notes=[
-            '주정부·지방정부 예산은 집계 범위에서 제외합니다. 부처 개편에 따라 일부 예산 항목의 연도별 범위가 달라질 수 있습니다.',
-            '2025년 부처별 금액은 2026년 예산법에 수록된 전년 비교 열입니다. 지출 유형은 확보한 법정 예산 원문 연도에서 펼칠 수 있습니다.',
+            '주정부·지방정부 예산은 집계 범위에서 제외합니다. 부처 개편에 따라 같은 예산 번호(Einzelplan)도 소관 업무와 지출 범위가 달라질 수 있습니다.',
+            '2010~2025년은 각 연도 최초 법정 예산을 연방 관보 원문에서 추출했습니다. 추경 또는 다음 해 예산서의 전년 비교 열은 이 시계열에 포함하지 않습니다.',
             '실적은 재무부 월보의 연방정부 수입·지출입니다. 예산·결산의 집계 범위와 내부거래 조정에 따라 차이가 생길 수 있습니다.',
             '법정 예산은 공식 법령을 확인해 갱신합니다. 하원 의결안과 재무부 실적·중기 계획은 원문 검토 자료입니다.',
         ],
         sources=[
             dict(id='budget', label='연방 예산법 · 부처별 예산 부속표', url=DE_LAW.format(year=2026)+'anlage.html'),
+            dict(id='gazette', label='독일 재무부 · 연도별 연방예산 원문 안내', url='https://www.bundeshaushalt.de/DE/Download-Portal/download-portal.html'),
             dict(id='funds', label='2026년 예산법 제1조 · 특별기금', url=DE_LAW.format(year=2026)+'__1.html'),
             dict(id='parliament', label='2027년 하원 의결문 · 2026년 11월 27일', url=adopted['source']),
             dict(id='adjustment', label='2027년 하원 최종 수정안 · 일반재정관리 예산 조정', url=adopted['adjustment_source']),
-            dict(id='actual', label='독일 재무부 · 연방예산 연간 실적', url=ref['historical_source']),
+            dict(id='actual', label='독일 재무부 · 2020~2025년 연방예산 실적', url=ref['historical_source']),
+            *[dict(id=f'actual-archive-{i}', **item) for i, item in enumerate(ref['historical_archive_sources'])],
             dict(id='progress', label='독일 재무부 · 2026년 10월 집행 실적', url=ref['progress_source']),
             dict(id='plan', label='독일 연방 중기 재정계획 2026~2030', url=ref['outlook_source']),
         ],
