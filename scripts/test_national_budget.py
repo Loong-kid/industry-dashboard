@@ -3,6 +3,7 @@ import copy
 import json
 import tempfile
 import unittest
+from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import patch
 
@@ -14,7 +15,7 @@ from national_budget_sources import ROOT, aggregate_accounts, kr_accounts, kr_gr
 class NationalBudgetTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.docs={c:json.loads((ROOT/f'data/national-budget/{c}.json').read_text(encoding='utf8')) for c in ['kr','us','jp']}
+        cls.docs={c:json.loads((ROOT/f'data/national-budget/{c}.json').read_text(encoding='utf8')) for c in fetcher.COUNTRIES}
         cls.accounts={}
         for country,doc in cls.docs.items():
             rows=[]
@@ -101,6 +102,33 @@ class NationalBudgetTests(unittest.TestCase):
         self.assertEqual(archive_link(Client(),2025,'11001',True),
                          'https://www.bb.mof.go.jp/server/2025/csv/DL202511001.zip')
 
+    def test_german_ministries_and_special_funds_remain_separate(self):
+        doc=self.docs['de']
+        self.assertEqual(doc['currency'],'EUR')
+        self.assertEqual(doc['totals']['approved']['2026'],524.540138)
+        self.assertEqual(doc['macro']['spending']['2025'],493.278)
+        defense=next(s for s in doc['sectors'] if s['id']=='14')
+        self.assertEqual(defense['values']['approved']['2026'],82.687312)
+        first_fund=doc['extra_tables'][0]['rows'][0]
+        self.assertEqual(first_fund['values'][0],25.509765)
+        if '2027' in doc['year_status']['approved']:
+            self.assertEqual(doc['year_status']['approved']['2027'],'연방하원 의결안')
+            self.assertEqual(doc['totals']['approved']['2027'],555.936860)
+            self.assertNotIn('2027',doc['account_sources']['approved'])
+
+    def test_eu_uses_adopted_appropriations_and_separates_two_bases(self):
+        doc=self.docs['eu']
+        self.assertEqual(doc['currency'],'EUR')
+        self.assertEqual(doc['totals']['commitments']['2026'],192.768071555)
+        self.assertEqual(doc['totals']['payments']['2026'],190.091555667)
+        self.assertAlmostEqual(doc['totals']['commitments']['2027'],199.7075,places=3)
+        self.assertAlmostEqual(doc['totals']['payments']['2027'],211.5258,places=3)
+        external=next(s for s in doc['sectors'] if s['id']=='6')
+        self.assertEqual(external['values']['commitments']['2024'],16.23)
+        ukraine=next(r for r in self.accounts['eu']['programs'] if r['id']=='ukraine')
+        self.assertAlmostEqual(ukraine['values']['payments']['2027'],6.4038,places=3)
+        self.assertFalse(doc['macro'])
+
     def test_treasury_actual_reconciles_and_rejects_missing_function(self):
         from national_budget_sources import FUNCTIONS
         rows=[dict(classification_desc='Net Outlays',parent_id='null',classification_id='N',current_fytd_rcpt_outly_amt='null'),dict(classification_desc='Receipts',parent_id='null',classification_id='R',current_fytd_rcpt_outly_amt='null')]
@@ -134,7 +162,7 @@ class NationalBudgetTests(unittest.TestCase):
                 self.assertLessEqual(outlook['publication_date'],fetcher.today())
                 series=outlook['series']
                 for year,total in series['spending'].items():
-                    if year in series['revenue'] and year in series['balance']:
+                    if year in series.get('revenue',{}) and year in series.get('balance',{}):
                         self.assertAlmostEqual(series['revenue'][year]-total,series['balance'][year],delta=.11)
                 if 'mandatory' in series:
                     for year,total in series['spending'].items():self.assertAlmostEqual(series['mandatory'][year]+series['discretionary'][year],total,delta=.11)
@@ -145,7 +173,9 @@ class NationalBudgetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             out=Path(folder)
             for c,doc in self.docs.items():fetcher.save(out/(c+'.json'),doc)
-            with patch.object(fetcher,'OUT',out),patch.object(fetcher,'Client'),patch.object(fetcher,'collect_kr',side_effect=ValueError('source unavailable')),patch.object(fetcher,'collect_us',side_effect=ValueError('source unavailable')),patch.object(fetcher,'collect_jp',side_effect=ValueError('source unavailable')):
+            with patch.object(fetcher,'OUT',out),patch.object(fetcher,'Client'),ExitStack() as stack:
+                for c in self.docs:
+                    stack.enter_context(patch.object(fetcher,f'collect_{c}',side_effect=ValueError('source unavailable')))
                 fetcher.run()
             for c,original in self.docs.items():
                 kept=fetcher.load(out/(c+'.json'))
@@ -160,7 +190,10 @@ class NationalBudgetTests(unittest.TestCase):
             out=Path(folder)
             for c,doc in self.docs.items():fetcher.save(out/(c+'.json'),dict(doc,fetched='2025-01-02',checked='2025-01-03',ok=False,error='source unavailable'))
             fetcher.save(out/'index.json',{'updated':'2025-01-03T00:00:00+00:00'})
-            with patch.object(fetcher,'OUT',out),patch.object(fetcher,'Client'),patch.object(fetcher,'collect_kr',return_value=(copy.deepcopy(self.docs['kr']),{**self.accounts['kr'],'source_url':'https://example.org'})),patch.object(fetcher,'collect_us',return_value=(copy.deepcopy(self.docs['us']),{**self.accounts['us'],'source_url':'https://example.org'})),patch.object(fetcher,'collect_jp',return_value=(copy.deepcopy(self.docs['jp']),{**self.accounts['jp'],'source_url':'https://example.org'})):
+            with patch.object(fetcher,'OUT',out),patch.object(fetcher,'Client'),ExitStack() as stack:
+                for c,doc in self.docs.items():
+                    payload=(copy.deepcopy(doc),{**self.accounts[c],'source_url':'https://example.org'})
+                    stack.enter_context(patch.object(fetcher,f'collect_{c}',return_value=payload))
                 fetcher.run(offline=True)
             for c in self.docs:
                 doc=fetcher.load(out/(c+'.json'))

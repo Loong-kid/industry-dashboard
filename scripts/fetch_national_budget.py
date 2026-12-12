@@ -1,4 +1,4 @@
-"""Refresh national budgets from official Korean, US, and Japanese sources."""
+"""Refresh national budgets from official Korean, US, Japanese, German and EU sources."""
 import argparse
 import datetime as dt
 import hashlib
@@ -6,11 +6,13 @@ from collections import defaultdict
 import requests
 
 from japan_budget_sources import collect_jp
+from europe_budget_sources import collect_de, collect_eu
 from national_budget_sources import (ROOT,CACHE,Client,FUNCTIONS,KR_BASE,GRID,KR_ODT,KR_SOURCE,
     OMB_BASE,CBO_BASE,aggregate_accounts,cbo_vintages,kr_grid,kr_accounts,load,number,omb_files,
     parse_mts,parse_omb,save,today)
 
 OUT=ROOT/'data/national-budget'
+COUNTRIES=('kr','us','jp','de','eu')
 LABELS={'spending':'총지출','revenue':'총수입','balance':'재정수지','managed_balance':'관리재정수지',
         'mandatory':'의무지출','discretionary':'재량지출','interest':'순이자','debt':'국가채무·공공보유 연방채무','debt_gdp':'채무 / GDP'}
 
@@ -165,9 +167,11 @@ def treasury_rows(client,year):
 
 
 def validate(doc,accounts):
-    if not doc['sectors'] or not doc['outlooks']:raise ValueError('Incomplete budget dashboard')
+    country=doc['id']
+    if not doc['sectors'] or not (doc['outlooks'] or doc.get('comparison')):raise ValueError('Incomplete budget dashboard')
+    first_year={'de':2025,'eu':2021}.get(country,2014)
     for basis,values in doc['totals'].items():
-        if not values or min(map(int,values))>2014:raise ValueError('Missing annual budget history')
+        if not values or min(map(int,values))>first_year:raise ValueError('Missing annual budget history')
         for year,total in values.items():
             subtotal=sum(s['values'].get(basis,{}).get(year,0) for s in doc['sectors'])
             if abs(subtotal-total)>.001:raise ValueError('Budget sector total does not reconcile')
@@ -176,10 +180,14 @@ def validate(doc,accounts):
         if max(map(int,doc['totals']['actual']))>=int(today()[:4]):raise ValueError('Incomplete Korean year marked actual')
     elif doc['id']=='us':
         if len(doc['sectors'])!=20:raise ValueError('US function classification changed')
-    elif max(map(int,doc['totals']['actual']))>=int(today()[:4]):
+    elif country=='jp' and max(map(int,doc['totals']['actual']))>=int(today()[:4]):
         raise ValueError('Incomplete Japanese year marked actual')
-    for metric in ['spending','revenue','balance']:
-        if not doc['macro'].get(metric):raise ValueError('Missing historical fiscal headline')
+    if country=='eu':
+        if set(doc['totals'])!={'commitments','payments'} or set(doc['totals']['commitments'])!=set(doc['totals']['payments']):
+            raise ValueError('EU commitment and payment coverage differs')
+    else:
+        for metric in ['spending','revenue','balance']:
+            if not doc['macro'].get(metric):raise ValueError('Missing historical fiscal headline')
     # Detail accounts must reconcile with the same source and basis. Treasury
     # cash actuals supersede OMB at function level only, never inside accounts.
     for basis in doc['totals']:
@@ -196,7 +204,7 @@ def validate(doc,accounts):
 
 def run(offline=False,refresh=False,only=None):
     client=Client(offline,refresh);index=[]
-    for country,collector in [('kr',collect_kr),('us',collect_us),('jp',collect_jp)]:
+    for country,collector in zip(COUNTRIES,(collect_kr,collect_us,collect_jp,collect_de,collect_eu)):
         if only and country!=only:
             doc=load(OUT/(country+'.json'))
             if doc:
@@ -238,6 +246,6 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--offline',action='store_true')
     p.add_argument('--refresh',action='store_true')
-    p.add_argument('--country',choices=['kr','us','jp'])
+    p.add_argument('--country',choices=COUNTRIES)
     a=p.parse_args()
     run(a.offline,a.refresh,a.country)

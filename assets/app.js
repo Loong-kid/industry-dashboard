@@ -388,7 +388,7 @@ async function renderIndustry(options = {}) {
     try {
       const nationalBudget = await import("./national-budget.js");
       if (mySeq !== renderSeq) return;
-      nationalBudgetCleanup = nationalBudget.mount(content, {country: state.subtab || "kr", tabsRoot: pageTabs});
+      nationalBudgetCleanup = nationalBudget.mount(content, {country: state.subtab || "kr", tabsRoot: pageTabs, colors: SERIES_COLORS[isDark() ? "dark" : "light"]});
     } catch (e) { if (mySeq === renderSeq) content.textContent = "국가예산을 불러오지 못했습니다. 새로고침해 주세요."; }
     return;
   }
