@@ -1,0 +1,174 @@
+{
+  "checked": "2026-12-13",
+  "snapshot": {
+    "period": "2026년 10월 공식 공표치",
+    "metrics": [
+      {
+        "name": "전국 아파트 매매가격지수",
+        "value": "+0.33%",
+        "basis": "전월 대비 · 한국부동산원 월간 가격동향조사",
+        "url": "https://www.reb.or.kr/reb/na/ntt/selectNttInfo.do?bbsId=1154&mi=9565&nttSn=118245"
+      },
+      {
+        "name": "전국 주택 매매거래",
+        "value": "53,721건",
+        "basis": "신고일 기준 · 전체 주택",
+        "url": "https://www.molit.go.kr/USR/NEWS/m_71/dtl.jsp?id=95092655"
+      },
+      {
+        "name": "전국 미분양",
+        "value": "67,412호",
+        "basis": "10월 말 · 이 중 준공 후 미분양 27,545호",
+        "url": "https://www.molit.go.kr/USR/NEWS/m_71/dtl.jsp?id=95092655"
+      }
+    ]
+  },
+  "groups": [
+    {
+      "title": "먼저 연결할 지표",
+      "metrics": [
+        {
+          "name": "시도·시군구 아파트 매매·전세 가격",
+          "period": "주간 · 월간",
+          "use": "전국, 수도권과 비수도권을 먼저 비교하고 17개 시도 및 공표 대상 시군구의 변화율을 봅니다.",
+          "access": "한국부동산원 R-ONE 통계표·주간과 월간 엑셀. 통계 API는 인증키 발급이 필요합니다.",
+          "basis": "가격동향조사는 표본주택 가격의 변화입니다. 주간과 월간은 표본 및 조사 시점이 달라 별도 계열로 표시합니다. 신고 거래쌍으로 산출하는 월간 공동주택 실거래가격지수는 별도 선으로 봅니다.",
+          "sources": [
+            {"label": "가격동향조사", "url": "https://www.reb.or.kr/reb/cm/cntnts/cntntsView.do?cntntsId=1033&mi=10333"},
+            {"label": "R-ONE 엑셀", "url": "https://www.reb.or.kr/r-one/portal/bbs/rpt/searchBulletinPage.do"},
+            {"label": "공동주택 실거래가격지수", "url": "https://www.reb.or.kr/reb/cm/cntnts/cntntsView.do?cntntsId=1193&mi=10337"}
+          ]
+        },
+        {
+          "name": "아파트 거래량과 중위 실거래가",
+          "period": "월간 집계",
+          "use": "공식 신고일 기준 거래량과 계약월 기준 실거래를 함께 봅니다. 실거래로 지역별 전용 84㎡대 중위가격, 전용㎡당 중위가격, 표본 거래건수를 계산할 수 있습니다.",
+          "access": "국토부 주택통계, R-ONE의 공동주택 실거래 중위 단가, 실거래가 공개시스템 CSV. 전용 84㎡대처럼 범위를 고를 때는 거래 원본 API에서 인증키로 시군구 코드와 계약월을 지정합니다.",
+          "basis": "신고 시차와 계약 해제를 반영해 최근 계약월은 잠정으로 표시하고 재집계합니다. 월별 중위가격은 거래된 단지·면적 믹스에 영향을 받으므로 가격지수와 함께 확인합니다.",
+          "sources": [
+            {"label": "국토부 주택통계", "url": "https://www.molit.go.kr/USR/NEWS/m_71/dtl.jsp?id=95092655"},
+            {"label": "R-ONE 실거래 요약", "url": "https://www.reb.or.kr/r-one/portal/theme/lookStatPage.do"},
+            {"label": "실거래가 CSV", "url": "https://www.data.go.kr/data/3050988/fileData.do"},
+            {"label": "아파트 매매 API", "url": "https://www.data.go.kr/data/15126468/openapi.do"}
+          ]
+        },
+        {
+          "name": "아파트 매매·전세 수급동향",
+          "period": "주간 · 월간",
+          "use": "매매수급지수가 100 미만이면 매도 문의가 상대적으로 우세하고, 100 초과면 매수 문의가 우세합니다. 전주 대비 하락 폭을 비교하면 어느 지역에서 매수 환경이 느슨해지는지 볼 수 있습니다.",
+          "access": "한국부동산원 R-ONE의 주간 아파트 매매수급동향 통계표와 공개자료를 사용합니다.",
+          "basis": "표본 단지의 문의 동향을 바탕으로 산출한 설문 지수(0~200)입니다. 95점은 매도자가 매수자보다 5% 많다는 뜻으로 해석할 수 없습니다.",
+          "sources": [
+            {"label": "주간 매매수급동향", "url": "https://www.reb.or.kr/r-one/portal/stat/easyStatPage/T248163133074619.do"},
+            {"label": "수급동향 산식", "url": "https://www.reb.or.kr/reb/cm/cntnts/cntntsView.do?cntntsId=1033&mi=10333"}
+          ]
+        },
+        {
+          "name": "미분양·준공 후 미분양",
+          "period": "월말 잔량",
+          "use": "전국·수도권·비수도권·시도별로 새 주택 재고가 쌓이는 곳을 봅니다. 준공 후 미분양과 전체 미분양 중 비중을 함께 보면 이미 완공된 재고 부담을 확인할 수 있습니다.",
+          "access": "국토교통 통계누리 미분양주택현황과 월간 주택통계 첨부표.",
+          "basis": "준공 후 미분양은 전체 미분양에 포함됩니다. 기존주택 매도 매물은 범위에서 제외됩니다. 전국 기존 매매 활성 매물을 미국 Realtor.com과 같은 기준으로 제공하는 공개 시계열은 이번 조사에서 확인하지 못했습니다.",
+          "sources": [
+            {"label": "통계누리", "url": "https://stat.molit.go.kr/portal/main/portalMain.do"},
+            {"label": "미분양 공표표", "url": "https://www.molit.go.kr/USR/NEWS/m_71/dtl.jsp?id=95092655"}
+          ]
+        },
+        {
+          "name": "인허가·착공·분양·준공 실적",
+          "period": "월간",
+          "use": "인허가는 건설 승인, 착공은 공사 시작, 분양은 공동주택 분양 승인, 준공은 건설 완료를 보여줍니다. 시도별 월간과 최근 12개월 누적으로 보면 공급의 어느 단계가 줄고 있는지 확인할 수 있습니다.",
+          "access": "국토교통 통계누리 주택건설실적통계 및 월간 주택통계. 통계누리 API는 별도 인증이 필요합니다.",
+          "basis": "월간 수치는 잠정이며 연간 확정 때 수정됩니다. 분양과 나머지 단계의 대상 주택 범위가 다를 수 있어 같은 달 단순 차감이나 합산은 피합니다.",
+          "sources": [
+            {"label": "주택건설실적통계 작성 기준", "url": "https://stat.molit.go.kr/portal/cate/statMetaView.do?hRsId=31"},
+            {"label": "통계누리 API 안내", "url": "https://stat.molit.go.kr/portal/openapi/apiInfoView.do"}
+          ]
+        },
+        {
+          "name": "향후 2년 공동주택 입주예정물량",
+          "period": "반기 갱신 · 월별 예정",
+          "use": "입주 예정 월·주소·단지·세대수가 있어 시도와 시군구별 1·2년 물량을 월별로 합산할 수 있습니다. 확인한 2026년 6월 말 기준 파일은 2026년 7월~2028년 6월을 담고 있습니다.",
+          "access": "한국부동산원·부동산R114의 공개 단지별 CSV.",
+          "basis": "30세대 이상 공동주택의 추정 물량입니다. 입주 월 미정은 별도 표시하고, 새 반기 파일이 나오면 이전 발표판과 비교할 수 있도록 보존합니다.",
+          "sources": [
+            {"label": "입주예정물량 CSV", "url": "https://www.data.go.kr/data/15111714/fileData.do"},
+            {"label": "R-ONE 주택공급정보", "url": "https://www.reb.or.kr/r-one/portal/bbs/housdata/searchBulletinPage.do"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "함께 비교할 지표",
+      "metrics": [
+        {
+          "name": "신축 분양가와 기존 아파트 실거래가",
+          "period": "월간",
+          "use": "HUG의 신규 민간아파트 ㎡당 분양가를 시도·규모별로 확인하고 기존 아파트 실거래 단가와 같이 봅니다.",
+          "access": "HUG 분양가격 동향 CSV와 국토부 매매 실거래 원본. HUG의 별도 분양가격지수 API는 2025년 11월에 갱신이 종료됐습니다.",
+          "basis": "신규 분양 공고가격과 기존주택 거래가격은 지역·면적·상품 구성이 다릅니다. 단가 격차를 계산할 경우 공급면적과 전용면적의 분모를 맞춥니다.",
+          "sources": [
+            {"label": "HUG 신규 분양가격 CSV", "url": "https://www.data.go.kr/data/15061057/fileData.do"},
+            {"label": "분양가격지수 종료 안내", "url": "https://www.data.go.kr/data/15058820/openapi.do"}
+          ]
+        },
+        {
+          "name": "전세보증금·월세·월세 거래 비중",
+          "period": "월간 집계",
+          "use": "보증금·월세 실거래로 같은 지역·면적의 전세 중위가격, 월세 건수 비중을 계산할 수 있습니다. R-ONE의 매매가격 대비 전세가격 비율과도 함께 볼 수 있습니다.",
+          "access": "국토부 전월세 실거래 API와 R-ONE 월간 통계표.",
+          "basis": "신규·갱신 계약을 구분하고, 반전세는 보증금과 월세를 함께 봅니다. 전세가율은 가격지수 두 개를 나눠 계산하지 않습니다.",
+          "sources": [
+            {"label": "전월세 실거래 API", "url": "https://www.data.go.kr/data/15126474/openapi.do"},
+            {"label": "R-ONE 가격동향조사", "url": "https://www.reb.or.kr/reb/cm/cntnts/cntntsView.do?cntntsId=1033&mi=10333"}
+          ]
+        },
+        {
+          "name": "청약 수요와 분양 경쟁률",
+          "period": "공고·접수별",
+          "use": "단지와 주택형별 공급 세대수·신청 건수·경쟁률을 비교합니다. 분양가를 붙이면 지역별로 어떤 가격대에 접수가 몰리는지 볼 수 있습니다.",
+          "access": "청약홈 공공데이터 OpenAPI. 공고와 경쟁률을 주택관리번호·공고번호·주택형 기준으로 연결합니다.",
+          "basis": "일반공급과 특별공급, 무순위는 각각 표시합니다. 청약 경쟁률은 실제 계약률과 다른 단계의 지표입니다.",
+          "sources": [
+            {"label": "청약홈 경쟁률 API", "url": "https://www.data.go.kr/data/15098905/openapi.do"},
+            {"label": "청약홈 지역별 분양가", "url": "https://www.data.go.kr/data/15128699/fileData.do"}
+          ]
+        },
+        {
+          "name": "주택담보대출 금리·구입부담",
+          "period": "월간 · 분기",
+          "use": "한국은행 신규취급액 기준 주담대 금리로 신규 구매자의 금융 환경을, 주택금융공사 K-HAI로 지역별 소득 대비 원리금 부담 변화를 봅니다.",
+          "access": "한국은행 ECOS와 금융기관 가중평균금리 공표자료, 한국주택금융공사 HOUSTAT 분기 엑셀.",
+          "basis": "신규취급액 금리와 기존 대출의 잔액기준 금리를 구분합니다. K-HAI는 중위소득 가구와 중위가격 주택을 기준으로 산출한 표준화 지표입니다.",
+          "sources": [
+            {"label": "한국은행 금리 공표", "url": "https://www.bok.or.kr/portal/bbs/B0000501/view.do?menuNo=200690&nttId=11066953"},
+            {"label": "ECOS Open API", "url": "https://ecos.bok.or.kr/api/"},
+            {"label": "지역별 K-HAI", "url": "https://houstat.hf.go.kr/research/portal/theme/indexStatKHAIPage.do"}
+          ]
+        },
+        {
+          "name": "외지인 매입과 주택 수요 심리",
+          "period": "월간",
+          "use": "지역 아파트 거래 중 타 시군구·타 시도 거주 매입 비중과 주택 매매·전세 소비심리지수를 함께 비교합니다.",
+          "access": "한국부동산원 부동산거래현황의 매입자 거주지별 표와 국토연구원 K-REMAP 월간 공표자료. 소비심리지수 시계열은 KOSIS에서도 제공합니다.",
+          "basis": "외지인 여부는 등록 거주지로 구분합니다. 투자 목적은 해당 표에서 확인할 수 없고, 소비심리지수는 설문 별도 계열입니다.",
+          "sources": [
+            {"label": "매입자 거주지별 통계 작성 기준", "url": "https://www.reb.or.kr/reb/cm/cntnts/cntntsView.do?cntntsId=1061&mi=10338"},
+            {"label": "K-REMAP 소비심리 공표자료", "url": "https://kremap.krihs.re.kr/menu6/SystemIntro?kind=54"}
+          ]
+        },
+        {
+          "name": "전세 보증사고와 주거비 부담",
+          "period": "자료별 상이",
+          "use": "HUG 보증사고 건수·금액·사고율로 보증 가입 전세의 위험을 보고, 주거실태조사 PIR·RIR로 장기 주거비 부담을 비교합니다.",
+          "access": "HUG 지역별 전세금반환보증 사고 공표파일과 국토부 연간 주거실태조사.",
+          "basis": "확인한 HUG 지역별 파일은 최근 3개월 평균 공표입니다. 전체 임대차 사고로 확대 해석하지 않습니다. PIR은 연소득 대비 집값, RIR은 월소득 대비 임대료입니다.",
+          "sources": [
+            {"label": "HUG 전세 보증사고", "url": "https://www.data.go.kr/data/15134221/fileData.do"},
+            {"label": "국토부 주거실태조사", "url": "https://stat.molit.go.kr/portal/cate/statMetaView.do?hRsId=327"}
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -330,6 +330,7 @@ async function renderIndustry(options = {}) {
   const treasuryView = ind.id === "macro" && state.subtab === "us_treasury" ? selectedTab.views?.find(view => view.id === state.treasuryView) : null;
   const housingView = ind.id === "housing" && selectedTab?.views
     ? selectedTab.views.find(view => view.id === state.housingView) || selectedTab.views[0] : null;
+  const koreaHousing = ind.id === "housing" && state.subtab === "kr";
   const corporateBonds = ind.id === "macro" && state.subtab === "corporate_bonds";
   const capacityAuctions = ind.id === "power" && state.subtab === "capacity_auctions";
   const nestedView = gasView || oilView || copperView || datacenterView || treasuryView || housingView;
@@ -341,7 +342,7 @@ async function renderIndustry(options = {}) {
   // 테이블 전용 탭은 자체 기간 필터를 사용하므로 전역 차트 기간필터를 뺀다.
   const tableTab = (ind.id === "semicon" && state.subtab === "materials_overview") || ind.id === "gifts" || ind.id === "expansion" || ind.id === "buybacks" || ind.id === "capital_market" || (ind.id === "movies" && state.subtab === "slate") || (ind.id === "institution" && (!state.subtab || state.subtab === "domestic"));
   document.querySelector(".refresh-wrap").style.display = (ind.id === "momentum" || ind.id === "shipbuilding" || ind.id === "institution" || ind.id === "ppi" || ind.id === "oil" || ind.id === "games" || ind.id === "telecom" || ind.id === "quantum" || ind.id === "bitcoin" || ind.id === "drone" || ind.id === "solar" || ind.id === "cosmetics" || ind.id === "entertainment" || ind.id === "movies" || ind.id === "vrar" || ind.id === "national_budget" || treasuryView || (ind.id === "datacenter" && (state.subtab === "us" || (state.subtab === "korea" && state.datacenterKoreaView === "gnc"))) || ind.id === "natgas" || (ind.id === "semicon" && (state.subtab === "cpu" || ["cleaning_summary", "cleanroom_summary", "process_chemicals", "specialty_gases", "test_components", "package_substrates", "plasma_components", "pcb_boards"].includes(state.subtab) || state.subtab?.startsWith("osat_") || state.subtab?.startsWith("equipment_"))) || tableTab) ? "" : "none";
-  document.getElementById("range-picker").style.display = tableTab || irLibrary || aixtronLibrary || (ind.id === "datacenter" && ["ai_overview", "ai_overview2", "ai_companies"].includes(state.subtab)) || ind.id === "ppi" || ind.id === "games" || ind.id === "globe" || ind.id === "darpa" || ind.id === "national_budget" || treasuryView || (ind.id === "semicon" && ["gpu", "ai_asic"].includes(state.subtab)) || (oilView && ["fleet", "contracts"].includes(oilView.id)) ? "none" : "";
+  document.getElementById("range-picker").style.display = tableTab || koreaHousing || irLibrary || aixtronLibrary || (ind.id === "datacenter" && ["ai_overview", "ai_overview2", "ai_companies"].includes(state.subtab)) || ind.id === "ppi" || ind.id === "games" || ind.id === "globe" || ind.id === "darpa" || ind.id === "national_budget" || treasuryView || (ind.id === "semicon" && ["gpu", "ai_asic"].includes(state.subtab)) || (oilView && ["fleet", "contracts"].includes(oilView.id)) ? "none" : "";
   if (corporateBonds || capacityAuctions || ind.id === "cycles" || (ind.id === "housing" && state.subtab === "us")) document.querySelector(".refresh-wrap").style.display = "";
   if (ind.id === "capital_market" && state.subtab === "policy") document.querySelector(".refresh-wrap").style.display = "none";
   if (window.setRefreshLabel) window.setRefreshLabel();
@@ -541,6 +542,24 @@ async function renderIndustry(options = {}) {
     intro.className = "tab-description";
     intro.textContent = nestedView?.description || selectedTab.description;
     content.appendChild(intro);
+  }
+
+  if (koreaHousing) {
+    const id = "kr_sources";
+    const loading = document.createElement("p");
+    loading.className = "page-loading";
+    loading.textContent = "한국 주택 자료를 불러오는 중…";
+    content.append(loading);
+    try {
+      const [doc, sources] = await Promise.all([loadDoc("housing", id), import("./kr-housing-sources.js")]);
+      if (mySeq !== renderSeq) return;
+      if (!doc) throw new Error(docError("housing", id) || "한국 주택 자료를 찾을 수 없습니다.");
+      loading.replaceWith(sources.render(doc));
+      document.getElementById("last-updated").textContent = `자료 확인: ${doc.checked}`;
+    } catch (error) {
+      if (mySeq === renderSeq) loading.replaceWith(errorCard("housing", id, error.message));
+    }
+    return;
   }
 
   if (housingView?.indicators) {
