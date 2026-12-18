@@ -5,8 +5,8 @@
  "frequency": "quarterly",
  "source": "Photronics 공식 분기 실적 발표·SEC 제품별 매출",
  "source_url": "https://photronicsinc.gcs-web.com/financial-information/sec-filings",
- "updated": "2026-08-02",
- "fetched": "2026-12-17",
+ "updated": "2026-10-31",
+ "fetched": "2026-12-18",
  "span_gaps": false,
  "series": {
   "고급 (High-end)": [
@@ -213,6 +213,10 @@
    [
     "2026-08-02",
     52.311
+   ],
+   [
+    "2026-10-31",
+    51.776
    ]
   ],
   "범용 (Mainstream)": [
@@ -419,6 +423,10 @@
    [
     "2026-08-02",
     9.065
+   ],
+   [
+    "2026-10-31",
+    10.327
    ]
   ],
   "합계": [
@@ -625,6 +633,10 @@
    [
     "2026-08-02",
     61.376
+   ],
+   [
+    "2026-10-31",
+    62.103
    ]
   ]
  },
@@ -685,7 +697,8 @@
   "2025-10-31": "FY2025 Q4",
   "2026-02-01": "FY2026 Q1",
   "2026-05-03": "FY2026 Q2",
-  "2026-08-02": "FY2026 Q3"
+  "2026-08-02": "FY2026 Q3",
+  "2026-10-31": "FY2026 Q4"
  },
  "comparison_dates": {
   "2014-02-02": {
@@ -891,6 +904,10 @@
   "2026-08-02": {
    "year_ago": "2025-08-03",
    "quarter_ago": "2026-05-03"
+  },
+  "2026-10-31": {
+   "year_ago": "2025-10-31",
+   "quarter_ago": "2026-08-02"
   }
  },
  "point_sources": {
@@ -1576,6 +1593,27 @@
     }
    ],
    "calculation": "공시된 3개월 매출"
+  },
+  "2026-10-31": {
+   "url": "https://www.sec.gov/Archives/edgar/data/810136/000114036126048501/ef20083462_10k.htm",
+   "pdf_page": null,
+   "published": "2026-12-17",
+   "label": "10-K · 2026-10-31 종료",
+   "supporting_sources": [
+    {
+     "url": "https://www.sec.gov/Archives/edgar/data/810136/000114036126048501/ef20083462_10k.htm",
+     "pdf_page": null,
+     "published": "2026-12-17",
+     "label": "10-K · 2026-10-31 종료"
+    },
+    {
+     "url": "https://photronicsinc.gcs-web.com/static-files/289861db-b839-402e-97e8-61a9aa8dc7c2",
+     "pdf_page": 18,
+     "published": "2026-09-10",
+     "label": "10-Q · 2026-08-02 종료"
+    }
+   ],
+   "calculation": "연간 − 9개월 누적"
   }
  },
  "description": "완성 포토마스크의 제품별 분기 매출입니다. 고급은 AMOLED·LTPS·G10.5+ 제품군, 범용은 그 외 회사 분류입니다. 디스플레이 블랭크의 면적·판매 장수와는 다릅니다.",
@@ -1599,7 +1637,7 @@
   },
   {
    "label": "확보 기간",
-   "value": "FY2014 Q1~FY2026 Q3 · 51개 분기"
+   "value": "FY2014 Q1~FY2026 Q4 · 52개 분기"
   }
  ]
 }
