@@ -99,6 +99,9 @@ class PreferredTests(unittest.TestCase):
         app = (fp.ROOT / 'assets/app.js').read_text(encoding='utf-8')
         self.assertIn('"preferred_gap"', app)
         self.assertIn('import("./preferred.js")', app)
+        renderer = (fp.ROOT / 'assets/preferred.js').read_text(encoding='utf-8')
+        for key in ('common_cap_eok', 'pref_cap_eok', 'total_cap_eok', 'pref_share'):
+            self.assertIn(key, renderer)  # 현재 시가총액 본주·우선주 비교
         index = (fp.ROOT / 'index.html').read_text(encoding='utf-8')
         self.assertLess(index.index('assets/preferred.css'), index.index('assets/theme-mercury.css'))
         workflow = (fp.ROOT / '.github/workflows/update-capital-market.yml').read_text(encoding='utf-8')

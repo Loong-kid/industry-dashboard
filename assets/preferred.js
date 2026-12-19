@@ -52,7 +52,14 @@ function cutoff(rows) {
 }
 
 export function renderPreferred(doc, { colors = ["#2a78d6", "#1baf7a", "#eda100", "#008300", "#4a3aa7"], registerChart = () => {} } = {}) {
-  const pairs = doc.rows;
+  // 현재 시가총액: 본주 + 그 회사 우선주 전부(현대차처럼 우선주가 여러 종류면 모두 더함).
+  const prefTotal = new Map();
+  for (const p of doc.rows) prefTotal.set(p.common_code, (prefTotal.get(p.common_code) || 0) + (p.pref_cap_eok || 0));
+  const pairs = doc.rows.map((p) => {
+    const total = p.common_cap_eok == null ? null : p.common_cap_eok + prefTotal.get(p.common_code);
+    return { ...p, total_cap_eok: total, other_pref_cap_eok: prefTotal.get(p.common_code) - (p.pref_cap_eok || 0),
+      pref_share: total && p.pref_cap_eok != null ? Math.round(1000 * p.pref_cap_eok / total) / 10 : null };
+  });
   const byCode = new Map(pairs.map((p) => [p.code, p]));
   if (!byCode.has(selected)) selected = byCode.has(DEFAULT_CODE) ? DEFAULT_CODE : pairs[0]?.code;
   const root = el("div", "card cmt-card pfd-card");
@@ -97,7 +104,8 @@ export function renderPreferred(doc, { colors = ["#2a78d6", "#1baf7a", "#eda100"
   const table = el("table", "cmt-table pfd-table");
   const columns = [
     ["name", "우선주", false], ["common_name", "본주", false], ["gap", "현재 괴리율", true], ["gap_1y_avg", "1년 평균", true],
-    ["gap_1y_range", "1년 범위", true], ["gap_3y_pctile", "3년 백분위", true], ["pref_close", "우선주 종가", true], ["pref_cap_eok", "우선주 시총", true],
+    ["gap_1y_range", "1년 범위", true], ["gap_3y_pctile", "3년 백분위", true], ["pref_close", "우선주 종가", true],
+    ["common_cap_eok", "본주 시총", true], ["pref_cap_eok", "우선주 시총", true], ["total_cap_eok", "합계 시총", true], ["pref_share", "우선주 비중", true],
   ];
   const thead = el("thead");
   const headRow = el("tr");
@@ -118,7 +126,7 @@ export function renderPreferred(doc, { colors = ["#2a78d6", "#1baf7a", "#eda100"
   table.append(thead, tbody);
   scroll.append(table);
   const note = el("p", "cmt-muted cmt-note",
-    `${doc.note} 괴리율 = ${doc.gap_formula}. 3년 백분위는 최근 3년 중 오늘보다 괴리율이 작거나 같았던 날의 비율입니다(100이면 3년 중 가장 크게 벌어진 상태). 기준일 ${doc.updated} · 출처 ${doc.source}.`);
+    `${doc.note} 괴리율 = ${doc.gap_formula}. 시가총액은 현재 기준(네이버페이 증권)이고 합계는 본주와 그 회사 우선주 전부를 더한 값, 우선주 비중은 합계 중 해당 우선주의 몫입니다. 3년 백분위는 최근 3년 중 오늘보다 괴리율이 작거나 같았던 날의 비율입니다(100이면 3년 중 가장 크게 벌어진 상태). 기준일 ${doc.updated} · 출처 ${doc.source}.`);
 
   root.append(tools, metrics, priceBox, gapBox, status, tableTitle, scroll, note);
 
@@ -158,7 +166,8 @@ export function renderPreferred(doc, { colors = ["#2a78d6", "#1baf7a", "#eda100"
         el("td", "cmt-number", fmtPct(p.gap)), el("td", "cmt-number", fmtPct(p.gap_1y_avg)),
         el("td", "cmt-number", `${fmtPct(p.gap_1y_min)} ~ ${fmtPct(p.gap_1y_max)}`),
         el("td", "cmt-number", p.gap_3y_pctile == null ? "—" : String(p.gap_3y_pctile)),
-        el("td", "cmt-number", fmtWon(p.pref_close)), el("td", "cmt-number", fmtCap(p.pref_cap_eok)));
+        el("td", "cmt-number", fmtWon(p.pref_close)), el("td", "cmt-number", fmtCap(p.common_cap_eok)),
+        el("td", "cmt-number", fmtCap(p.pref_cap_eok)), el("td", "cmt-number", fmtCap(p.total_cap_eok)), el("td", "cmt-number", fmtPct(p.pref_share)));
       tbody.append(tr);
     }
     for (const th of headRow.children) {
@@ -171,6 +180,28 @@ export function renderPreferred(doc, { colors = ["#2a78d6", "#1baf7a", "#eda100"
   let priceChart = null;
   let gapChart = null;
   let drawSeq = 0;
+
+  function capMetric(pair) {
+    const item = metric("시가총액 (현재)", fmtCap(pair.total_cap_eok), "");
+    const detail = item.lastChild;
+    detail.textContent = `본주 ${fmtCap(pair.common_cap_eok)} · ${pair.name} ${fmtCap(pair.pref_cap_eok)}`
+      + (pair.other_pref_cap_eok > 0 ? ` · 다른 우선주 ${fmtCap(pair.other_pref_cap_eok)}` : "")
+      + ` · 우선주 비중 ${fmtPct(pair.pref_share)}`;
+    if (pair.total_cap_eok) {
+      const bar = el("div", "pfd-capbar");
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", `합계 시가총액 중 본주 ${fmtPct(100 * pair.common_cap_eok / pair.total_cap_eok)}, ${pair.name} ${fmtPct(pair.pref_share)}`);
+      for (const [value, color] of [[pair.common_cap_eok, colors[0]], [pair.pref_cap_eok, colors[1]], [pair.other_pref_cap_eok, null]]) {
+        if (!value) continue;
+        const seg = el("i", color ? "" : "pfd-capbar-other");
+        seg.style.width = `${100 * value / pair.total_cap_eok}%`;
+        if (color) seg.style.background = color;
+        bar.append(seg);
+      }
+      item.insertBefore(bar, detail);
+    }
+    return item;
+  }
 
   function makeCharts() {
     if (priceChart || !globalThis.Chart || !root.isConnected) return Boolean(priceChart);
@@ -210,6 +241,7 @@ export function renderPreferred(doc, { colors = ["#2a78d6", "#1baf7a", "#eda100"
       metric("우선주 종가", fmtWon(pair.pref_close), `${pair.name}`),
       metric("현재 괴리율", fmtPct(pair.gap), `3년 백분위 ${pair.gap_3y_pctile ?? "—"}`),
       metric("1년 평균 괴리율", fmtPct(pair.gap_1y_avg), `범위 ${fmtPct(pair.gap_1y_min)} ~ ${fmtPct(pair.gap_1y_max)}`),
+      capMetric(pair),
     );
     for (const b of ranges.children) b.setAttribute("aria-pressed", String(b.dataset.range === range));
     status.textContent = "가격 추이를 불러오는 중입니다.";

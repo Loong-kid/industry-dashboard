@@ -16,7 +16,12 @@
 .pfd-key { display: inline-flex; align-items: center; gap: 6px; }
 .pfd-key i { display: inline-block; width: 14px; height: 2px; border-radius: 2px; }
 .pfd-status { margin: 0 0 4px; font-variant-numeric: tabular-nums; }
-.pfd-table { min-width: 900px; }
+.pfd-table { min-width: 1180px; }
+.pfd-metrics { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.pfd-metrics > div:last-child { grid-column: span 2; }
+.pfd-capbar { display: flex; height: 6px; margin: 6px 0 2px; border-radius: var(--pill); overflow: hidden; background: var(--surface); gap: 2px; }
+.pfd-capbar i { display: block; height: 100%; min-width: 2px; }
+.pfd-capbar .pfd-capbar-other { background: var(--muted); }
 .pfd-pick { padding: 0; border: 0; background: transparent; color: var(--accent-text); font: inherit; font-weight: 450; cursor: pointer; text-align: left; }
 .pfd-table tr.pfd-selected > * { background: var(--tint); }
 .pfd-table tbody th .pfd-pick { color: var(--accent-text); }
@@ -25,6 +30,7 @@
   .pfd-ranges { margin-left: 0; }
   .pfd-tools select { flex-basis: 100%; max-width: none; }
   .pfd-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pfd-metrics > div:last-child { grid-column: 1 / -1; }
   .pfd-canvas { height: 230px; }
   .pfd-chart-gap .pfd-canvas { height: 190px; }
 }
