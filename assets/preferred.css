@@ -1,0 +1,30 @@
+/* 자본시장활성화 TF > 우선주 (assets/preferred.js). 공통 표·도구 모양은 capital-market.css 의 .cmt-* 를 쓴다. */
+.pfd-tools select { flex: 1 1 280px; max-width: 420px; }
+.pfd-ranges { display: inline-flex; gap: 4px; margin-left: auto; }
+.pfd-ranges button {
+  font: inherit; font-size: 13px; font-weight: 450; color: var(--ink-2); background: transparent;
+  border: 1px solid var(--border); border-radius: var(--pill); padding: 5px 12px; min-height: 32px; cursor: pointer;
+}
+.pfd-ranges button[aria-pressed="true"] { color: var(--accent-text); background: var(--tint); border-color: transparent; }
+.pfd-ranges button:focus-visible, .pfd-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pfd-chart { margin: 4px 0 14px; }
+.pfd-chart-title, .pfd-table-title { margin: 0 0 6px; font-size: 14px; font-weight: 480; color: var(--ink); }
+.pfd-table-title { margin-top: 18px; }
+.pfd-canvas { position: relative; height: 280px; }
+.pfd-chart-gap .pfd-canvas { height: 220px; }
+.pfd-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 6px; color: var(--ink-2); font-size: 12px; }
+.pfd-key { display: inline-flex; align-items: center; gap: 6px; }
+.pfd-key i { display: inline-block; width: 14px; height: 2px; border-radius: 2px; }
+.pfd-status { margin: 0 0 4px; font-variant-numeric: tabular-nums; }
+.pfd-table { min-width: 900px; }
+.pfd-pick { padding: 0; border: 0; background: transparent; color: var(--accent-text); font: inherit; font-weight: 450; cursor: pointer; text-align: left; }
+.pfd-table tr.pfd-selected > * { background: var(--tint); }
+.pfd-table tbody th .pfd-pick { color: var(--accent-text); }
+.pfd-table tbody th .pfd-pick::after { content: none; }
+@media (max-width: 640px) {
+  .pfd-ranges { margin-left: 0; }
+  .pfd-tools select { flex-basis: 100%; max-width: none; }
+  .pfd-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pfd-canvas { height: 230px; }
+  .pfd-chart-gap .pfd-canvas { height: 190px; }
+}

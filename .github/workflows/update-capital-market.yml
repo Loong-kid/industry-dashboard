@@ -16,7 +16,7 @@ jobs:
   collect:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,12 +32,21 @@ jobs:
         if: steps.check.outcome == 'success'
         continue-on-error: true
         run: python -u scripts/fetch_capital_market.py
+      - name: Validate preferred-share pairing and gap statistics
+        id: check_preferred
+        continue-on-error: true
+        run: python -m unittest discover -s scripts -p test_preferred.py -v
+      - name: Collect preferred shares and their common-share gap
+        id: preferred
+        if: steps.check_preferred.outcome == 'success'
+        continue-on-error: true
+        run: python -u scripts/fetch_preferred.py
       - name: Commit capital market data
-        if: steps.collect.outcome == 'success'
+        if: steps.collect.outcome == 'success' || steps.preferred.outcome == 'success'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/capital_market/watchlist.json
+          git add data/capital_market/watchlist.json data/capital_market/preferred.json data/capital_market/preferred
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'chore: refresh Korean holding and low-PBR stocks'
           for attempt in 1 2 3; do
@@ -45,5 +54,5 @@ jobs:
           done
           exit 1
       - name: Report collection failure
-        if: steps.check.outcome == 'failure' || steps.collect.outcome == 'failure'
+        if: steps.check.outcome == 'failure' || steps.collect.outcome == 'failure' || steps.check_preferred.outcome == 'failure' || steps.preferred.outcome == 'failure'
         run: exit 1

@@ -1574,6 +1574,7 @@
       "tabs": [
         {"id": "holdings", "name": "지주사"},
         {"id": "low_pbr", "name": "KRX 저PBR 공표기업"},
+        {"id": "preferred", "name": "우선주"},
         {"id": "succession", "name": "상속·승계"},
         {"id": "policy", "name": "정책·입법 연혁"}
       ],
@@ -1591,6 +1592,13 @@
           "type": "table",
           "table_kind": "capital_market",
           "indicators": ["watchlist"]
+        },
+        {
+          "tab": "preferred",
+          "title": "우선주 · 본주 괴리율",
+          "type": "table",
+          "table_kind": "preferred_gap",
+          "indicators": ["preferred"]
         },
         {
           "tab": "succession",

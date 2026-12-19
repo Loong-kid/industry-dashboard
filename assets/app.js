@@ -843,6 +843,7 @@ async function renderIndustry(options = {}) {
         : section.table_kind === "bitcoin_onchain" ? (await import("./bitcoin-onchain.js")).renderBitcoinOnchain
         : section.table_kind === "bitcoin_protocol" ? (await import("./bitcoin-protocol.js")).renderBitcoinProtocol
         : section.table_kind === "capital_market" ? doc => capitalMarketRenderer(doc, section.tab, successionQuotes)
+        : section.table_kind === "preferred_gap" ? (preferredModule => doc => preferredModule.renderPreferred(doc, {colors: SERIES_COLORS[isDark() ? "dark" : "light"], registerChart: chart => state.charts.push(chart)}))(await import("./preferred.js"))
         : section.table_kind === "oil_futures_curves" ? doc => oilFuturesRenderer(doc, {state, colors: SERIES_COLORS[isDark() ? "dark" : "light"], from: rangeCutoff(), to: state.range === "custom" ? state.rangeTo : null})
         : section.table_kind === "gnc_disclosures" ? gncRenderer
         : section.table_kind === "cpu_specs" ? renderCPUSpecs
