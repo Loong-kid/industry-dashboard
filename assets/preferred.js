@@ -296,7 +296,12 @@ export function renderPreferred(doc, { colors = ["#2a78d6", "#1baf7a", "#eda100"
     drawPair();
   }
 
-  search.addEventListener("input", () => { fillPicker(); drawTable(); });
+  search.addEventListener("input", () => {
+    fillPicker();
+    drawTable();
+    // 검색으로 목록이 바뀌면 선택 칸에 보이는 종목과 차트를 맞춘다.
+    if (picker.value && picker.value !== selected) choose(picker.value);
+  });
   picker.addEventListener("change", () => choose(picker.value));
   ranges.addEventListener("click", (event) => {
     const b = event.target.closest("[data-range]");

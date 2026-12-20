@@ -102,6 +102,8 @@ class PreferredTests(unittest.TestCase):
         renderer = (fp.ROOT / 'assets/preferred.js').read_text(encoding='utf-8')
         for key in ('common_cap_eok', 'pref_cap_eok', 'total_cap_eok', 'pref_share'):
             self.assertIn(key, renderer)  # 현재 시가총액 본주·우선주 비교
+        # 검색으로 선택 칸이 바뀌면 차트도 그 종목으로 바뀌어야 한다(2026-12-21 두산퓨얼셀 검색 버그).
+        self.assertIn('if (picker.value && picker.value !== selected) choose(picker.value);', renderer)
         index = (fp.ROOT / 'index.html').read_text(encoding='utf-8')
         self.assertLess(index.index('assets/preferred.css'), index.index('assets/theme-mercury.css'))
         workflow = (fp.ROOT / '.github/workflows/update-capital-market.yml').read_text(encoding='utf-8')
