@@ -7358,9 +7358,59 @@
               "description": "Valero·Marathon Petroleum·Phillips 66·S-Oil의 2014년부터 전사 연결 실적입니다. 정유 외 사업도 포함하며 미국 3사는 USD 백만, S-Oil은 KRW 백만입니다. Phillips 66 영업손익은 계산값이며 CAPEX·투자는 회사 공시 기준입니다. 차트별 기준·출처를 함께 확인하세요."
             }
           ]
+        },
+        {
+          "id": "coal",
+          "name": "석탄",
+          "default_range": "3y",
+          "auto_collect_time": "08:45",
+          "description": "발전탄과 제철탄 가격, 주요국 석탄 발전량, 석탄 기업 주가를 봅니다. 가격은 열량·인도 조건별로, 주가는 거래소 현지 통화로 표시합니다.",
+          "cadence": "주가와 공개 원자료를 매일 08:45(KST)에 확인합니다. 세계은행·Ember 자료는 월간, 퀸즐랜드는 분기, KOMIS는 게시일 기준입니다."
         }
       ],
       "sections": [
+        {
+          "tab": "coal",
+          "title": "해상 석탄 가격·수출단가",
+          "data_industry": "coal",
+          "indicators": ["thermal_benchmarks", "qld_export_prices"]
+        },
+        {
+          "tab": "coal",
+          "title": "중국 발전탄·제철탄 가격",
+          "data_industry": "commodities",
+          "indicators": ["comm_komis_coal_783", "comm_komis_coal_782"]
+        },
+        {
+          "tab": "coal",
+          "title": "발전탄 수요 · 주요국 석탄 발전",
+          "data_industry": "coal",
+          "indicators": ["power_asia", "power_us_korea_japan", "power_share"]
+        },
+        {
+          "tab": "coal",
+          "title": "호주 퀸즐랜드 · 생산과 수출",
+          "data_industry": "coal",
+          "indicators": ["qld_production", "qld_exports", "qld_hcc_destinations"]
+        },
+        {
+          "tab": "coal",
+          "title": "미국 · 발전탄·제철탄 생산사",
+          "data_industry": "coal",
+          "indicators": ["btu", "cnr", "hcc", "amr", "metc"]
+        },
+        {
+          "tab": "coal",
+          "title": "호주 · 해상 수출 생산사",
+          "data_industry": "coal",
+          "indicators": ["whc", "yal"]
+        },
+        {
+          "tab": "coal",
+          "title": "아시아 · 중국·인도·인도네시아 생산사",
+          "data_industry": "coal",
+          "indicators": ["shenhua", "coalindia", "aadi"]
+        },
         {
           "tab": "market",
           "title": "현물 가격",

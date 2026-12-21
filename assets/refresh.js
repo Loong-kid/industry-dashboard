@@ -70,6 +70,7 @@ function currentTarget() {
   if (id === "shipbuilding" && ["engines", "engine_parts", "aftermarket"].includes(subtab)) return {file: "data/shipbuilding/equipment_state.json", label: "기자재 실적 갱신", workflow: "update-shipbuilding-equipment.yml"};
   if (id === "oil" && subtab === "offshore" && window.dashboard?.state?.oilOffshoreView === "valuations") return {file: "data/offshore/valuation/offshore_valuation_index.json", label: "시추 주가·밴드 갱신", workflow: "update-offshore-valuation.yml"};
   if (id === "oil" && subtab === "offshore") return REFRESH_TARGETS.offshore;
+  if (id === "oil" && subtab === "coal") return {file: "data/coal/status.json", label: "석탄 데이터 갱신", workflow: "update-coal.yml"};
   if (id === "oil" && ["market", "futures", "inventories"].includes(subtab)) return {file: "data/oil-market/status.json", label: "원유 시장 데이터 갱신", workflow: "update-oil-market.yml"};
   if (id === "oil" && subtab === "refining" && window.dashboard?.state?.oilRefiningView === "market") return {file: "data/oil-market/status.json", label: "정유 시황 갱신", workflow: "update-oil-market.yml"};
   if (id === "oil" && subtab === "refining") return {file: "data/oil/refining_state.json", label: "정유 실적 확인", workflow: "update-refining.yml"};

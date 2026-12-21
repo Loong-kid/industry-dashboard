@@ -493,7 +493,7 @@ async function renderIndustry(options = {}) {
       row.append(label, tabs);
       pageTabs.appendChild(row);
     } else if (!ind.groups) pageTabs.appendChild(tabs);
-    if (ind.id === "semicon") {
+    if (ind.id === "semicon" || (ind.id === "oil" && state.subtab === "coal")) {
       const activeTab = tabs.querySelector('[aria-current="page"]');
       if (activeTab && tabs.scrollWidth > tabs.clientWidth) {
         const selected = activeTab.getBoundingClientRect(), bounds = tabs.getBoundingClientRect();
