@@ -16,7 +16,7 @@ jobs:
   collect:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -41,12 +41,29 @@ jobs:
         if: steps.check_preferred.outcome == 'success'
         continue-on-error: true
         run: python -u scripts/fetch_preferred.py
+      - name: Validate parent-subsidiary matching and ratios
+        id: check_parent
+        continue-on-error: true
+        run: python -m unittest discover -s scripts -p test_parent_ratio.py -v
+      - name: Read stakes in newly filed periodic reports
+        id: stakes
+        if: steps.check_parent.outcome == 'success'
+        continue-on-error: true
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python -u scripts/fetch_parent_stakes.py
+      - name: Compare listed subsidiaries with their parents
+        id: parent
+        if: steps.check_parent.outcome == 'success'
+        continue-on-error: true
+        run: python -u scripts/fetch_parent_ratio.py
       - name: Commit capital market data
-        if: steps.collect.outcome == 'success' || steps.preferred.outcome == 'success'
+        if: steps.collect.outcome == 'success' || steps.preferred.outcome == 'success' || steps.stakes.outcome == 'success' || steps.parent.outcome == 'success'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/capital_market/watchlist.json data/capital_market/preferred.json data/capital_market/preferred
+          git add data/capital_market/parent_stakes.json data/capital_market/parent_ratio.json data/capital_market/parent_ratio data/_dart/listed_legal_names.json data/_dart/parent_investees.json data/_dart/subsidiary_holders.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'chore: refresh Korean holding and low-PBR stocks'
           for attempt in 1 2 3; do
@@ -54,5 +71,5 @@ jobs:
           done
           exit 1
       - name: Report collection failure
-        if: steps.check.outcome == 'failure' || steps.collect.outcome == 'failure' || steps.check_preferred.outcome == 'failure' || steps.preferred.outcome == 'failure'
+        if: steps.check.outcome == 'failure' || steps.collect.outcome == 'failure' || steps.check_preferred.outcome == 'failure' || steps.preferred.outcome == 'failure' || steps.check_parent.outcome == 'failure' || steps.stakes.outcome == 'failure' || steps.parent.outcome == 'failure'
         run: exit 1

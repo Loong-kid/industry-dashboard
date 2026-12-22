@@ -76,6 +76,9 @@ class CapitalMarketTests(unittest.TestCase):
         codes = ["000070", "000080"]
         self.assertEqual(listed_shares(codes, "2026-12-09"), {"000070": 12345})
         self.assertEqual(listed_shares(codes, "2026-12-08"), {})
+        stamp = datetime(2026, 12, 9, 17, tzinfo=timezone.utc).timestamp() * 1000  # 02:00 KST, before the next session
+        fetch.return_value.json.return_value["result"]["time"] = stamp
+        self.assertEqual(listed_shares(codes, "2026-12-09"), {"000070": 12345})
 
     @patch("fetch_capital_market.fetch_prices")
     @patch("fetch_capital_market.fetch")
@@ -97,10 +100,10 @@ class CapitalMarketTests(unittest.TestCase):
         catalog = json.loads((ROOT / "data/catalog.json").read_bytes())
         industry = next(ind for ind in catalog["industries"] if ind["id"] == "capital_market")
         self.assertEqual(industry["name"], "자본시장활성화 TF")
-        self.assertEqual([tab["id"] for tab in industry["tabs"]], ["holdings", "low_pbr", "preferred", "succession", "policy"])
+        self.assertEqual([tab["id"] for tab in industry["tabs"]], ["policy", "holdings", "parent_ratio", "low_pbr", "preferred", "succession"])
         self.assertEqual([(section["tab"], section["indicators"]) for section in industry["sections"]],
-                         [("holdings", ["watchlist"]), ("low_pbr", ["watchlist"]), ("preferred", ["preferred"]),
-                          ("succession", ["succession"]), ("policy", ["policy"])])
+                         [("policy", ["policy"]), ("holdings", ["watchlist"]), ("parent_ratio", ["parent_ratio"]),
+                          ("low_pbr", ["watchlist"]), ("preferred", ["preferred"]), ("succession", ["succession"])])
         doc = json.loads(OUT.read_bytes())
         registry = json.loads(WATCHLIST.read_bytes())
         by_code = {row["code"]: row for row in doc["rows"]}

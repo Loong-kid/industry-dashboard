@@ -824,6 +824,8 @@ async function renderIndustry(options = {}) {
       const renderBreadth = section.table_kind === "momentum_breadth" ? (await import("./momentum-breadth.js")).renderMomentumBreadth : null;
       const capitalMarketRenderer = section.table_kind === "capital_market" ? (await import("./capital-market.js")).renderCapitalMarket : null;
       const successionQuotes = capitalMarketRenderer && section.tab === "succession" ? await loadDoc(dataIndustry, "watchlist") : null;
+      // 지주사 탭은 모회사·자회사 시총 탭의 비율을 같이 보여 준다.
+      const parentRatios = capitalMarketRenderer && section.tab === "holdings" ? await loadDoc(dataIndustry, "parent_ratio") : null;
       const gncRenderer = section.table_kind === "gnc_disclosures" ? (await import("./gnc-energy.js")).renderGNCDisclosures : null;
       const oilFuturesRenderer = section.table_kind === "oil_futures_curves" ? (await import("./oil-futures.js")).renderOilFutures : null;
       const processFamily = section.process_family ? (await import("./process-matrix.js")).filterProcessFamily : null;
@@ -842,8 +844,9 @@ async function renderIndustry(options = {}) {
         : section.table_kind === "momentum_breadth" ? doc => renderBreadth(doc, {state, colors: SERIES_COLORS[isDark() ? "dark" : "light"], rangeBounds: {from: rangeCutoff(), to: state.range === "custom" ? state.rangeTo : null}})
         : section.table_kind === "bitcoin_onchain" ? (await import("./bitcoin-onchain.js")).renderBitcoinOnchain
         : section.table_kind === "bitcoin_protocol" ? (await import("./bitcoin-protocol.js")).renderBitcoinProtocol
-        : section.table_kind === "capital_market" ? doc => capitalMarketRenderer(doc, section.tab, successionQuotes)
+        : section.table_kind === "capital_market" ? doc => capitalMarketRenderer(doc, section.tab, successionQuotes, parentRatios)
         : section.table_kind === "preferred_gap" ? (preferredModule => doc => preferredModule.renderPreferred(doc, {colors: SERIES_COLORS[isDark() ? "dark" : "light"], registerChart: chart => state.charts.push(chart)}))(await import("./preferred.js"))
+        : section.table_kind === "parent_ratio" ? (parentModule => doc => parentModule.renderParentRatio(doc, {colors: SERIES_COLORS[isDark() ? "dark" : "light"], registerChart: chart => state.charts.push(chart)}))(await import("./parent-ratio.js"))
         : section.table_kind === "oil_futures_curves" ? doc => oilFuturesRenderer(doc, {state, colors: SERIES_COLORS[isDark() ? "dark" : "light"], from: rangeCutoff(), to: state.range === "custom" ? state.rangeTo : null})
         : section.table_kind === "gnc_disclosures" ? gncRenderer
         : section.table_kind === "cpu_specs" ? renderCPUSpecs

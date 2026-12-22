@@ -65,7 +65,7 @@ function tableHeader(table, title, { numerical = false, sort = false } = {}) {
   return [th, content];
 }
 
-function priceTable(doc, tab) {
+function priceTable(doc, tab, parentRatios) {
   const disclosed = tab === "low_pbr";
   const title = disclosed ? "KRX 저PBR 공표기업" : "관심 지주사";
   const cohort = doc.rows.filter((row) => disclosed ? row.krx : row.holding);
@@ -115,6 +115,10 @@ function priceTable(doc, tab) {
     ["month_pct", "20거래일", (row) => row.quote?.month_pct],
     ["event_pct", "출범 이후", (row) => row.quote?.event_pct],
   ];
+  const ratioOf = new Map((!disclosed && parentRatios?.rows || []).map((row) => [row.code, row]));
+  if (ratioOf.size) sortable.splice(4, 0,
+    ["simple", "단순 비율", (row) => ratioOf.get(row.code)?.simple],
+    ["weighted", "지분 반영 비율", (row) => ratioOf.get(row.code)?.weighted]);
   if (disclosed) sortable.push(["krx_pbr", "KRX 공표 PBR", (row) => row.krx?.pbr]);
   const headers = new Map();
   let sort = sortable[1], ascending = true, page = 0;
@@ -153,6 +157,11 @@ function priceTable(doc, tab) {
       [formatMarketCap(quote?.market_cap_krw)],
       [trend(quote?.day_pct)], [trend(quote?.month_pct)], [trend(quote?.event_pct)],
     ];
+    if (ratioOf.size) {
+      const parent = ratioOf.get(row.code);
+      cells.splice(4, 0, [fmtMultiple(parent?.simple), parent ? parent.subs[0].name + (parent.subs.length > 1 ? ` 외 ${parent.subs.length - 1}` : "") : "상장 자회사 없음"],
+        [fmtMultiple(parent?.weighted), parent && `1년 평균 ${ratio.format(parent.weighted_1y_avg)}`]);
+    }
     if (disclosed) cells.push([fmtMultiple(row.krx.pbr), row.krx.basis]);
     for (const [value, caption] of cells) {
       const td = tr.insertCell();
@@ -206,6 +215,7 @@ function priceTable(doc, tab) {
 
   const note = el("p", "cmt-muted cmt-note", `시가총액은 종가 × 해당 종목 상장주식수입니다. PER은 종가 ÷ 실적 EPS, PBR은 종가 ÷ BPS입니다. 시세·상장주식수·EPS·BPS는 네이버페이 증권 기준이며, PER은 EPS가 0 이하일 때 N/M, 미확인일 때 —로 표시합니다. 출범 이후 수익률은 ${doc.event_base} 종가 대비이며 배당은 포함하지 않습니다. PBR 필터는 기준일 종가가 확인된 종목에 적용합니다.`);
   if (!disclosed) note.append(" 관심 지주사는 대시보드에서 선정했습니다.");
+  if (ratioOf.size) note.append(` 단순 비율은 지분 ${parentRatios.subsidiary_pct}% 이상 상장 자회사의 시총 합 ÷ 지주사 시총이고, 지분 반영 비율은 여기에 지분율을 곱한 값입니다(${parentRatios.updated} 기준, DART 정기보고서 지분율). 종목별 추이는 "모회사·자회사 시총" 탭에서 볼 수 있습니다.`);
   card.append(summary, source, tools, wrapper, pagination, note);
   return card;
 }
@@ -482,8 +492,8 @@ function successionCard(doc, marketData) {
   return content;
 }
 
-export function renderCapitalMarket(doc, tab, marketData) {
+export function renderCapitalMarket(doc, tab, marketData, parentRatios) {
   if (!doc) return el("div", "card cmt-card", "표시할 데이터가 아직 없습니다.");
   if (doc.id === "succession") return successionCard(doc, marketData);
-  return doc.id === "policy" ? policyCard(doc) : priceTable(doc, tab);
+  return doc.id === "policy" ? policyCard(doc) : priceTable(doc, tab, parentRatios);
 }

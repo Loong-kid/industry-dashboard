@@ -38,6 +38,7 @@ function currentTarget() {
   const id = window.dashboard && window.dashboard.state && window.dashboard.state.industry && window.dashboard.state.industry.id;
   const subtab = window.dashboard?.state?.subtab;
   if (id === "capital_market" && subtab === "preferred") return {file: "data/capital_market/preferred.json", label: "우선주 괴리율 갱신", workflow: "update-capital-market.yml"};
+  if (id === "capital_market" && subtab === "parent_ratio") return {file: "data/capital_market/parent_ratio.json", label: "모회사·자회사 비율 갱신", workflow: "update-capital-market.yml"};
   if (id === "capital_market") return {file: "data/capital_market/watchlist.json", label: subtab === "succession" ? "상속·승계 종목 시세 갱신" : "지주사·저PBR 갱신", workflow: "update-capital-market.yml"};
   if (id === "commodities" && subtab === "gold") return {file: "data/commodities/gold_quote_gdx.json", label: "금 시장 지표·주가 갱신", workflow: "update-gold-market.yml"};
   if (id === "bitcoin" && subtab === "onchain") return {file: "data/bitcoin/onchain_summary.json", label: "비트코인 온체인 갱신", workflow: "update-bitcoin.yml"};

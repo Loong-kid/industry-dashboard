@@ -143,6 +143,11 @@ def naver_facts(data, code):
     return values
 
 
+def session_day(moment):
+    """Trading day a time belongs to: a run delayed past midnight still sees the previous day's closing snapshot."""
+    return (moment.astimezone(KST) - timedelta(hours=8)).date().isoformat()
+
+
 def listed_shares(codes, asof):
     counts = {}
     for start in range(0, len(codes), 80):
@@ -150,7 +155,7 @@ def listed_shares(codes, asof):
         try:
             data = fetch(POLLING, query="SERVICE_ITEM:" + ",".join(batch)).json()
             result = data["result"]
-            if data["resultCode"] != "success" or datetime.fromtimestamp(result["time"] / 1000, KST).date().isoformat() != asof:
+            if data["resultCode"] != "success" or session_day(datetime.fromtimestamp(result["time"] / 1000, KST)) != asof:
                 raise ValueError("Naver listed-share snapshot has the wrong date")
             for area in result["areas"]:
                 if area["name"] != "SERVICE_ITEM":
@@ -223,12 +228,13 @@ def collect(now, previous):
         raise ValueError("Reference index feed is stale or regressed")
     old_rows = {row["code"]: row for row in previous.get("rows", [])}
     asof = now.astimezone(KST).date().isoformat()
-    shares = listed_shares(sorted(stocks), asof) if last_close == asof else {}
+    shares_asof = session_day(now)
+    shares = listed_shares(sorted(stocks), shares_asof) if last_close == shares_asof else {}
 
     def build(item):
         code, meta = item
         old = old_rows.get(code, {})
-        result = stock_quote(code, meta, limit, sessions, old, shares, asof)
+        result = stock_quote(code, meta, limit, sessions, old, shares, shares_asof)
         return {"code": code, **meta, **result}
 
     with ThreadPoolExecutor(max_workers=8) as pool:

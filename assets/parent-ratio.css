@@ -1,0 +1,14 @@
+/* 자본시장활성화 TF > 모회사·자회사 시총 (assets/parent-ratio.js). 표·도구는 .cmt-*, 차트는 preferred.css 의 .pfd-* 를 쓴다. */
+.prt-metrics { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.prt-table { min-width: 1080px; }
+.prt-table .prt-strong { font-weight: 500; }
+.prt-table .prt-subs { min-width: 130px; }
+.prt-held { min-width: 640px; }
+.prt-held .prt-out > * { color: var(--ink-2); }
+.pfd-key i.prt-ref { height: 0; border-top: 1px dashed var(--muted); border-radius: 0; }
+.prt-note { padding-left: 18px; }
+.prt-note li + li { margin-top: 3px; }
+@media (max-width: 900px) {
+  .prt-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prt-metrics > div:last-child { grid-column: 1 / -1; }
+}
