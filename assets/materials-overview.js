@@ -102,7 +102,7 @@ export function renderMaterialsOverview(index,{industry}={}){
  const wrap=node('div',null,'mo-table-wrap');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','소부장 등재 기업 목록');
  const table=node('table'),thead=node('thead'),head=node('tr'),tbody=node('tbody'),sortHeaders=new Map();
  for(const [text,key] of [['기업','name'],['등록 분야·이동',null],['시장·종목',null],['주가',null],['PER(TTM)','per'],['PBR','pbr'],['자료 범위',null]]){
-  const th=node('th');th.scope='col';if(key){const button=node('button',text);button.type='button';button.setAttribute('aria-label',text);button.addEventListener('click',()=>{preferences.ascending=preferences.sort===key?!preferences.ascending:true;preferences.sort=key;refresh();});th.append(button);sortHeaders.set(key,th);}else th.textContent=text;head.append(th);
+  const th=node('th');th.scope='col';if(key){const button=node('button',text);button.type='button';button.setAttribute('aria-label',text);button.addEventListener('click',()=>{const next=nextTableSort({key:preferences.sort,dir:preferences.ascending?1:-1},key,1,{key:'name',dir:1});preferences.sort=next.key;preferences.ascending=next.dir===1;refresh();});th.append(button);sortHeaders.set(key,th);}else th.textContent=text;head.append(th);
  }
  thead.append(head);table.append(thead,tbody);wrap.append(table);root.append(wrap);
  root.append(node('p',`주가 수집 확인 ${index?.checked||'—'} · PER은 실적 TTM, PBR은 공시 BPS 기준이며 0 이하·미확인 값은 N/M입니다. 주가·배수는 상장 법인 전체 기준으로, 세부탭의 사업부·추정 실적과 범위가 다를 수 있습니다.`,'mo-note'));

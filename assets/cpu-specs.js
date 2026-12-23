@@ -105,7 +105,7 @@ function renderCPUSpecs(doc) {
   const resetScroll=()=>{region.scrollLeft=!compactView&&innerWidth<=600?190:0;region.scrollTop=0;};
   table.addEventListener('click',event=>{
     const sort=event.target.closest('[data-sort]'),detail=event.target.closest('[data-row]');
-    if(sort){const index=Number(sort.dataset.sort);sortDirection=sortIndex===index?-sortDirection:doc.columns[index].numeric?-1:1;sortIndex=index;draw();}
+    if(sort){const index=Number(sort.dataset.sort);({key:sortIndex,dir:sortDirection}=nextTableSort({key:sortIndex,dir:sortDirection},index,doc.columns[index].numeric?-1:1,{key:null,dir:1}));draw();}
     if(detail){hideMemo();const row=byId.get(detail.dataset.row);dialog.querySelector('h2').textContent=row.values[2];dialog.querySelector('.cpu-specs-dialog-body').innerHTML=`<p>${esc(row.values[0]+' · '+row.values[1])} · 시트 ${row.sheet_row}행</p><dl>${fieldsHTML(row,displayIndices)}</dl>`;dialog.showModal();}
   });
   dialog.querySelector('button').addEventListener('click',()=>dialog.close());

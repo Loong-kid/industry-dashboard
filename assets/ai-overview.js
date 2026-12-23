@@ -98,7 +98,7 @@ export function renderAIOverview(doc) {
     }
     element.onclick = event => {
       const button = event.target.closest('button'); if (!button) return;
-      if (button.dataset.sort) { direction = sort === button.dataset.sort ? -direction : 1; sort = button.dataset.sort; draw(); element.querySelector(`[data-sort="${sort}"]`).focus({preventScroll:true}); return; }
+      if (button.dataset.sort) { const key = button.dataset.sort; ({key: sort, dir: direction} = nextTableSort({key: sort, dir: direction}, key, 1, {key: '', dir: 1})); draw(); element.querySelector(`[data-sort="${key}"]`).focus({preventScroll:true}); return; }
       if (button.dataset.header) { details(table, null, button.dataset.header); return; }
       const row = byID.get(button.closest('tr')?.dataset.row); if (row) details(table, row, button.hasAttribute('data-detail') || button.dataset.field === table.model_key ? null : button.dataset.field);
     };

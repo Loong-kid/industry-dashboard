@@ -192,9 +192,10 @@ export function mount(content) {
         y: {ticks: {maxTicksLimit: mini ? 4 : 8, color: dark ? "#aaa" : "#666"}, title: {display: !mini, text: prefs.plot, color: dark ? "#ccc" : "#52514e"}, grid: {color: dark ? "#333" : "#eee"}}}}});
     charts.push(instance);
   }
-  function table(headers, rows, parent, onSort) {
+  function table(headers, rows, parent, onSort, sortedIndex = -1) {
     const wrap = element("div", "ppi-table-wrap"), t = element("table", "ppi-table"), head = element("thead"), tr = element("tr");
-    headers.forEach((text, index) => { const th = element("th"); if (onSort) button(text, () => onSort(index), th); else th.textContent = text; tr.append(th); });
+    headers.forEach((text, index) => { const th = element("th"); if (onSort) button(index === sortedIndex ? `${text} ${prefs.asc ? "▲" : "▼"}` : text, () => onSort(index), th); else th.textContent = text;
+      if (index === sortedIndex) th.setAttribute("aria-sort", prefs.asc ? "ascending" : "descending"); tr.append(th); });
     head.append(tr); t.append(head); const tb = element("tbody");
     rows.forEach(row => { const r = element("tr"); row.forEach((value, i) => { const cell = element("td", "", typeof value === "number" ? number(value) : value ?? "—");
       if ((i === 3 || i === 4) && typeof value === "number") cell.className = value > 0 ? "ppi-rise" : value < 0 ? "ppi-fall" : ""; r.append(cell); }); tb.append(r); });
@@ -375,6 +376,7 @@ export function mount(content) {
       return (typeof av === "string" ? av.localeCompare(bv) : av - bv) * (prefs.asc ? 1 : -1);
     });
     const headers = ["Title", "Code", "Latest", "YoY %", "MoM %", ...months];
+    const sortKeys = ["title", "id", "latest", "yoy", "mom", ...months.map(m => `month:${m}`)];
     const asRow = r => [r.title, r.s.id, r.latest, r.yoy, r.mom, ...months.map(m => r.values.get(m) ?? null)];
     const label = prefs.sector !== "all" ? manifest.sectors.find(s => String(s.id) === prefs.sector)?.name : GROUPS.find(g => g.id === prefs.group)?.name || "전체 산업";
     body.append(element("h3", "", `${label} 스캐너`));
@@ -388,9 +390,10 @@ export function mount(content) {
     pagination.append(element("span", "", `${prefs.page + 1} / ${pages} 페이지 · ${rows.length.toLocaleString()}행`));
     button("다음", () => { prefs.page++; draw(); }, pagination).disabled = prefs.page >= pages - 1; body.append(pagination);
     const wrap = table(headers, rows.slice(prefs.page * pageSize, (prefs.page + 1) * pageSize).map(asRow), body, index => {
-      const key = ["title", "id", "latest", "yoy", "mom"][index] || `month:${months[index - 5]}`;
-      prefs.asc = prefs.sort === key ? !prefs.asc : key === "title" || key === "id"; prefs.sort = key; prefs.page = 0; draw();
-    }); wrap.style.maxHeight = `${prefs.height}px`;
+      const key = sortKeys[index];
+      const next = nextTableSort({key: prefs.sort, dir: prefs.asc ? 1 : -1}, key, key === "title" || key === "id" ? 1 : -1, {key: "yoy", dir: -1});
+      prefs.sort = next.key; prefs.asc = next.dir === 1; prefs.page = 0; buildControls(); draw();
+    }, sortKeys.indexOf(prefs.sort)); wrap.style.maxHeight = `${prefs.height}px`;
     body.append(element("p", "ppi-caption", "컬럼 제목을 눌러 정렬 · CSV에는 모든 페이지의 결과가 포함됩니다. 빈 관측값은 —로 표시합니다."));
     if (!rows.length) body.append(element("p", "ppi-message", "조건에 맞는 최근 관측값이 없습니다. 필터나 섹터를 바꿔 주세요."));
   }

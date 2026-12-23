@@ -344,8 +344,8 @@ export function renderParentRatio(doc, { colors = ["#2a78d6", "#1baf7a"], regist
   headRow.addEventListener("click", (event) => {
     const key = event.target.closest("[data-sort]")?.dataset.sort;
     if (!key) return;
-    sortDir = sortKey === key ? -sortDir : (["name", "subs", "pbr"].includes(key) ? 1 : -1);
-    sortKey = key;
+    ({ key: sortKey, dir: sortDir } = nextTableSort({ key: sortKey, dir: sortDir }, key,
+      ["name", "subs", "pbr"].includes(key) ? 1 : -1, { key: "weighted", dir: -1 }));
     page = 0;
     drawTable();
   });

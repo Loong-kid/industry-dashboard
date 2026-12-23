@@ -87,7 +87,7 @@ function renderGPUSpecs(doc) {
   search.addEventListener('input',()=>{draw();region.scrollTop=0;});
   table.addEventListener('click',event=>{
     const sort=event.target.closest('[data-sort]'),detail=event.target.closest('[data-detail]');
-    if(sort){direction=sortKey===sort.dataset.sort?-direction:columns.get(sort.dataset.sort).numeric?-1:1;sortKey=sort.dataset.sort;draw();}
+    if(sort){({key:sortKey,dir:direction}=nextTableSort({key:sortKey,dir:direction},sort.dataset.sort,columns.get(sort.dataset.sort).numeric?-1:1,{key:null,dir:1}));draw();}
     if(detail){hideMemo();const row=byId.get(detail.dataset.detail);dialog.querySelector('h2').textContent=name(row);dialog.querySelector('.cpu-specs-dialog-body').innerHTML=`<p>${esc(row.company+' · '+row.group)}${row.context?' · 인접 세대 '+esc(row.context):''} · ${row.sheet_row?'시트 '+row.sheet_row+'행':official?esc(doc.basis_label||'공식 제품 페이지 기준'):'공식 자료 추가 프로파일'}</p>${row.review_note&&(reviewed()||memory||asic)?`<p>${esc(row.review_note)}</p>`:''}<dl>${doc.columns.map(c=>fieldHTML(row,c.id)).join('')}</dl>${(ai||memory||asic)&&row.sheet_row?`<details class="specs-raw-row"><summary>시트 원본 행 · 셀 좌표</summary><dl>${row.source_values.map((v,i)=>v?`<div><dt>${String.fromCharCode(65+Math.floor(i/26)-1).replace('@','')}${String.fromCharCode(65+i%26)}${row.sheet_row}</dt><dd>${esc(v)}</dd></div>`:'').join('')}</dl></details>`:''}`;dialog.showModal();}
   });
   dialog.querySelector('button').addEventListener('click',()=>dialog.close());

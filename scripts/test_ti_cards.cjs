@@ -35,6 +35,7 @@ context.document.createElement = tag => {
 };
 context.state.tableRange = {};
 context.cutoffFor = () => '0000-00-00';
+vm.runInContext(fs.readFileSync('assets/table-sort.js','utf8'),context);
 vm.runInContext(source.slice(source.indexOf('function cycleSortState('), source.indexOf('// ── 지표 카드')), context);
 vm.runInContext(source.slice(source.indexOf('function renderTIFixtures('), source.indexOf('// ── 글로벌 신조프로젝트')), context);
 const doc = JSON.parse(fs.readFileSync('data/shipping/ti_vlcc_fixtures.json', 'utf8'));

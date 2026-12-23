@@ -126,8 +126,10 @@ function priceTable(doc, tab, parentRatios) {
     const [head, control] = tableHeader(table, column[1], { numerical: true, sort: true });
     headers.set(column[0], head);
     control.addEventListener("click", () => {
-      ascending = sort === column ? !ascending : ["per", "pbr", "krx_pbr"].includes(column[0]);
-      sort = column;
+      const next = nextTableSort({ key: sort[0], dir: ascending ? 1 : -1 }, column[0],
+        ["per", "pbr", "krx_pbr"].includes(column[0]) ? 1 : -1, { key: "pbr", dir: 1 });
+      sort = sortable.find(([key]) => key === next.key);
+      ascending = next.dir === 1;
       reset();
     });
   });

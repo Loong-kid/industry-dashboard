@@ -310,8 +310,8 @@ export function renderPreferred(doc, { colors = ["#2a78d6", "#1baf7a", "#eda100"
   headRow.addEventListener("click", (event) => {
     const b = event.target.closest("[data-sort]");
     if (!b) return;
-    sortDir = sortKey === b.dataset.sort ? -sortDir : (b.dataset.sort.includes("name") ? 1 : -1);
-    sortKey = b.dataset.sort;
+    ({ key: sortKey, dir: sortDir } = nextTableSort({ key: sortKey, dir: sortDir }, b.dataset.sort,
+      b.dataset.sort.includes("name") ? 1 : -1, { key: "gap", dir: -1 }));
     drawTable();
   });
   tbody.addEventListener("click", (event) => {

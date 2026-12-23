@@ -1128,12 +1128,12 @@ function cutoffFor(range) {
 }
 function rangeCutoff() { return cutoffFor(state.range); } // 전역(차트용)
 
-// 정렬 헤더 클릭 3단계 순환: (미정렬) → 내림차순 → 오름차순 → 미정렬(원래 순서)
+// 정렬 헤더 클릭 3단계 순환: 내림차순 → 오름차순 → 그 표의 기본 순서(첫 클릭 직전 상태)
 function cycleSortState(filt, key) {
-  if (filt.sortKey !== key) { filt.sortKey = key; filt.sortDir = -1; }
-  else if (filt.sortDir === -1) filt.sortDir = 1;
-  else if (filt.sortDir === 1) { filt.sortKey = null; filt.sortDir = 0; }
-  else filt.sortDir = -1;
+  filt.initialSort ??= { key: filt.sortKey, dir: filt.sortDir };
+  const next = nextTableSort({ key: filt.sortKey, dir: filt.sortDir }, key, -1, filt.initialSort);
+  filt.sortKey = next.key;
+  filt.sortDir = next.dir;
 }
 
 // 테이블 우측 상단 미니 기간필터. 전역 range와 독립적으로 동작.
@@ -2788,7 +2788,7 @@ function renderAsiasisTable(doc) {
     th.style.textAlign = col.align === "right" ? "right" : "left";
     if (col.key !== "_link") {
       th.classList.add("sortable");
-      th.title = "클릭: 내림차순 → 오름차순 → 정렬 해제";
+      th.title = "클릭: 내림차순 → 오름차순 → 기본 순서";
       th.addEventListener("click", () => { cycleSortState(filt, col.key); renderRows(); });
     }
     ths[col.key] = th;
@@ -3281,7 +3281,7 @@ function renderMajorHoldings(doc) {
     th.textContent = col.label;
     if (col.key !== "_link") {
       th.classList.add("sortable");
-      th.title = "클릭: 내림차순 → 오름차순 → 정렬 해제";
+      th.title = "클릭: 내림차순 → 오름차순 → 기본 순서";
       th.addEventListener("click", () => { cycleSortState(filt, col.key); renderRows(); });
     }
     ths[col.key] = th;
@@ -3808,7 +3808,7 @@ function renderPowerPipeline(doc) {
     th.textContent = col.label;
     th.style.textAlign = col.align === "right" ? "right" : "left";
     th.classList.add("sortable");
-    th.title = "클릭: 내림차순 → 오름차순 → 정렬 해제";
+    th.title = "클릭: 내림차순 → 오름차순 → 기본 순서";
     th.addEventListener("click", () => { cycleSortState(filt, col.key); renderRows(); });
     ths[col.key] = th;
     htr.appendChild(th);
@@ -4201,7 +4201,7 @@ function renderPowerFleet(doc) {
     th.textContent = col.label;
     th.style.textAlign = col.align === "right" ? "right" : "left";
     th.classList.add("sortable");
-    th.title = "클릭: 내림차순 → 오름차순 → 정렬 해제";
+    th.title = "클릭: 내림차순 → 오름차순 → 기본 순서";
     th.addEventListener("click", () => { cycleSortState(filt, col.key); renderRows(); });
     ths[col.key] = th;
     htr.appendChild(th);

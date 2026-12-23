@@ -238,7 +238,7 @@ function renderKoreaDataCenters(doc) {
       if (["area", "capacity"].includes(key)) th.className = "dc-numeric";
       th.setAttribute("scope", "col");
       if (filter.sort === key) th.setAttribute("aria-sort", filter.direction === -1 ? "descending" : "ascending");
-      button.addEventListener("click", () => { filter.direction = filter.sort === key ? -filter.direction : -1; filter.sort = key; renderRows(); wrap.querySelector?.(`[data-sort="${key}"]`)?.focus(); });
+      button.addEventListener("click", () => { ({ key: filter.sort, dir: filter.direction } = nextTableSort({ key: filter.sort, dir: filter.direction }, key, -1, { key: "permit", dir: -1 })); renderRows(); wrap.querySelector?.(`[data-sort="${key}"]`)?.focus(); });
       th.appendChild(button); tr.appendChild(th);
     }
     head.appendChild(tr); table.append(head, body);

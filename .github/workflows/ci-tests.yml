@@ -35,6 +35,7 @@ jobs:
       - name: 모든 워크플로 검증 시험
         run: |
           node scripts/test_chart_legend.cjs
+          node scripts/test_table_sort.cjs
           node scripts/test_materials_overview.cjs
           python -m unittest discover -s scripts -p test_shinyoung.py -v
           python -m unittest discover -s scripts -p test_asml_litho_specs.py -v

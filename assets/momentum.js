@@ -142,7 +142,7 @@ export function renderMomentum(doc,{market,state,colors,rangeBounds={}}={}){
     const y=scroll.scrollTop,x=scroll.scrollLeft;thead.replaceChildren();tbody.replaceChildren();
     const header=el('tr');
     for(const [key,label] of columns){
-      const th=el('th');th.scope='col';if(key){const b=button(label,()=>{prefs.ascending=prefs.sort===key?!prefs.ascending:false;prefs.sort=key;sortSelect.value=key;refresh();[...thead.querySelectorAll('button')].find(node=>node.getAttribute('aria-label')===label+' 기준 정렬')?.focus({preventScroll:true});});b.setAttribute('aria-label',label+' 기준 정렬');th.append(b);th.setAttribute('aria-sort',prefs.sort===key?(prefs.ascending?'ascending':'descending'):'none');
+      const th=el('th');th.scope='col';if(key){const b=button(label,()=>{const next=nextTableSort({key:prefs.sort,dir:prefs.ascending?1:-1},key,-1,{key:'ret_3m',dir:-1});prefs.sort=sortSelect.value=next.key;prefs.ascending=next.dir===1;refresh();[...thead.querySelectorAll('button')].find(node=>node.getAttribute('aria-label')===label+' 기준 정렬')?.focus({preventScroll:true});});b.setAttribute('aria-label',label+' 기준 정렬');th.append(b);th.setAttribute('aria-sort',prefs.sort===key?(prefs.ascending?'ascending':'descending'):'none');
         const start=doc.anchors[key==='breadth_1w'?'ret_1w':key];
         if(start)th.title=`${start} → ${key==='ret_prev_1w'?doc.anchors.ret_1w:doc.updated}`;
       }else th.textContent=label;header.append(th);

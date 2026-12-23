@@ -11,6 +11,7 @@ class Element {
   addEventListener(key, callback) { this.listeners[key] = callback; }
 }
 const context = vm.createContext({document: {createElement: tag => new Element(tag)}, state: {}, URL, console});
+vm.runInContext(fs.readFileSync('assets/table-sort.js','utf8'),context);
 vm.runInContext(fs.readFileSync('assets/korea-datacenter.js', 'utf8'), context);
 const doc = JSON.parse(fs.readFileSync('data/datacenter/dc_facilities.json', 'utf8'));
 const baseline = JSON.parse(fs.readFileSync('manual/korea_datacenter_baseline.json', 'utf8'));

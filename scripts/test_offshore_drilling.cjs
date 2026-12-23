@@ -8,6 +8,7 @@ class Element {
  replaceChildren(...els){this.children=els;}
 }
 const context=vm.createContext({document:{createElement:t=>new Element(t)},URL,console});
+vm.runInContext(fs.readFileSync('assets/table-sort.js','utf8'),context);
 vm.runInContext(fs.readFileSync('assets/offshore-drilling.js','utf8'),context);
 const doc=JSON.parse(fs.readFileSync('data/offshore/offshore_fleet.json','utf8'));
 const base={company:'',type:'',location:'',status:'',search:'',favorites:false,showRetired:false};

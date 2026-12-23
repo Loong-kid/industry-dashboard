@@ -127,7 +127,7 @@ const CopperMines = (() => {
       }
       if (!rows.length) tbody.innerHTML='<tr><td colspan="12" class="mine-empty">조건에 맞는 광산이 없습니다. 검색어 또는 필터를 변경하세요.</td></tr>';
       table.appendChild(tbody);
-      table.querySelectorAll("th[data-sort] button").forEach(btn=>btn.addEventListener("click",()=>{const key=btn.parentElement.dataset.sort;f.dir=f.sort===key?-f.dir:(key==="production"||key==="reserves"||key==="resources"?-1:1);f.sort=key;draw();}));
+      table.querySelectorAll("th[data-sort] button").forEach(btn=>btn.addEventListener("click",()=>{const key=btn.parentElement.dataset.sort;({key:f.sort,dir:f.dir}=nextTableSort({key:f.sort,dir:f.dir},key,["production","reserves","resources"].includes(key)?-1:1,{key:"production",dir:-1}));draw();}));
       card.querySelector(".order-table-wrap").replaceChildren(table);
     }
     draw();return card;

@@ -124,7 +124,7 @@ function renderOffshoreFleet(doc, timeline = false) {
     const table=ofEl('table','of-fleet-table'),colgroup=ofEl('colgroup'),head=ofEl('thead'),hr=ofEl('tr'),body=ofEl('tbody');
     const columns=[['watch','관심',44],['name','리그 · 운영 그룹',235],['type','유형·상태',120],['owner_group','소유 그룹 / 관리사',180],['location','작업 해역',130],['rate','계약 일당',122],['end','현재 계약 종료',118],['next','다음 계약 개시',118],['as_of','자료 기준',106]];
     for (const [key,label,width] of columns) { const col=ofEl('col');col.style.width=width+'px';colgroup.appendChild(col);const th=ofEl('th'); th.scope='col';
-      if(key==='watch')th.textContent=label; else {const button=ofButton(label+(filter.sort===key?(filter.direction===1?' ↑':' ↓'):''),()=>{filter.direction=filter.sort===key?-filter.direction:1;filter.sort=key;render();wrap.querySelector(`[data-sort="${key}"]`)?.focus();},'of-sort');button.dataset.sort=key;th.appendChild(button);if(filter.sort===key)th.setAttribute('aria-sort',filter.direction===1?'ascending':'descending');} hr.appendChild(th); }
+      if(key==='watch')th.textContent=label; else {const button=ofButton(label+(filter.sort===key?(filter.direction===1?' ↑':' ↓'):''),()=>{({key:filter.sort,dir:filter.direction}=nextTableSort({key:filter.sort,dir:filter.direction},key,1,{key:defaults.sort,dir:defaults.direction}));render();wrap.querySelector(`[data-sort="${key}"]`)?.focus();},'of-sort');button.dataset.sort=key;th.appendChild(button);if(filter.sort===key)th.setAttribute('aria-sort',filter.direction===1?'ascending':'descending');} hr.appendChild(th); }
     head.appendChild(hr);table.append(colgroup,head,body);
     for (const row of selected) {
       const tr=ofEl('tr');tr.dataset.rigId=row.id;
