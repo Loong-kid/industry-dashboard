@@ -6,6 +6,8 @@
   trials_other.json  병원·대학·정부 주관 진행 중 3상 (전체 목록에서 켤 때만 읽는다)
   drugs.json     기업 주관 3상의 약 목록(회사, FDA 승인 여부, 시험 번호)
   evidence/*.json  약별 1·2상 목록과 공개된 1차 지표 수치, 끝난 3상 결과 (약을 펼칠 때만 읽는다)
+  past.json      승인된 약과 3상 결과가 나온 약: 판정·승인일·연 매출 (한 줄에 한 약), past/*.json 은 펼침 자료
+  sales_sec.json 회사 공시에서 읽은 상표별 연 매출 원본(공시 통화). 새 공시만 더 읽는다
   changes.json   지난 수집과 비교한 새 등록·일정 이동·상태 변경 (180일 보관)
   benchmarks.json  manual/bio/benchmarks.json 에 FDA 승인 여부를 붙인 것
   state.json     기준일, 건수, 수집 상태
@@ -25,8 +27,11 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bio_build
+import bio_past
 from bio_names import CODE, Aliases, clean, drugs_of
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -131,6 +136,11 @@ def day(struct):
     return (struct or {}).get('date', '')
 
 
+def arms_of(p):
+    kinds = {'PLACEBO_COMPARATOR': 'P', 'ACTIVE_COMPARATOR': 'A', 'SHAM_COMPARATOR': 'P', 'NO_INTERVENTION': 'N'}
+    return ''.join(sorted({kinds.get(g.get('type'), '') for g in p.get('armsInterventionsModule', {}).get('armGroups', [])}))
+
+
 def trial_row(study, aliases, table):
     p = study['protocolSection']
     ident, status = p['identificationModule'], p['statusModule']
@@ -146,7 +156,7 @@ def trial_row(study, aliases, table):
            'pa': int((status.get('primaryCompletionDateStruct') or {}).get('type') == 'ACTUAL'), 'en': day(status.get('completionDateStruct')),
            'n': p.get('designModule', {}).get('enrollmentInfo', {}).get('count'), 'a': area_of(study),
            'cd': p.get('conditionsModule', {}).get('conditions', [])[:4], 'd': test, 'vs': versus, 'bb': backbone,
-           'arms': ''.join(sorted({{'PLACEBO_COMPARATOR': 'P', 'ACTIVE_COMPARATOR': 'A', 'SHAM_COMPARATOR': 'P', 'NO_INTERVENTION': 'N'}.get(g.get('type'), '') for g in p.get('armsInterventionsModule', {}).get('armGroups', [])})),
+           'arms': arms_of(p),
            'co': countries.most_common(), 'o': [[o.get('measure', '')[:220], o.get('timeFrame', '')[:80]] for o in outcomes[:2]],
            'on': len(outcomes), 'fp': day(status.get('studyFirstPostDateStruct')), 'up': day(status.get('lastUpdatePostDateStruct')), 'r': int(bool(study.get('hasResults')))}
     if lead['name'] != cname:
@@ -301,6 +311,20 @@ def shard_of(name, company, big):
     return company if company in big else f'x{zlib.crc32(name.encode()) % SHARDS:02d}'
 
 
+def cached_get(cache_dir):
+    if not cache_dir:
+        return get
+    folder = Path(cache_dir) / 'http'
+    folder.mkdir(parents=True, exist_ok=True)
+
+    def load(url):
+        path = folder / f'{zlib.crc32(url.encode()):08x}'
+        if not path.exists():
+            path.write_bytes(get(url))
+        return path.read_bytes()
+    return load
+
+
 def collect(cache_dir=None):
     today = datetime.now(KST).date()
     active = 'AREA[OverallStatus](' + ' OR '.join(ACTIVE) + ')'
@@ -310,8 +334,13 @@ def collect(cache_dir=None):
     jobs = {
         'active': (f'AREA[Phase]PHASE3 AND AREA[StudyType]INTERVENTIONAL AND {active}', FULL),
         'closed': (f'AREA[Phase]PHASE3 AND {industry} AND AREA[OverallStatus](COMPLETED OR TERMINATED OR SUSPENDED OR WITHDRAWN) AND AREA[PrimaryCompletionDate]RANGE[{since},MAX]', FULL),
-        'done3': (f'AREA[Phase]PHASE3 AND {industry} AND AREA[ResultsFirstPostDate]RANGE[2014-01-01,MAX]', BASE),
     }
+    over = f'AREA[Phase]PHASE3 AND AREA[StudyType]INTERVENTIONAL AND {industry} AND AREA[OverallStatus](COMPLETED OR TERMINATED OR SUSPENDED OR WITHDRAWN OR UNKNOWN)'
+    marks = ['MIN', '2007-01-01', '2010-01-01', '2013-01-01', '2017-01-01', '2021-01-01', 'MAX']
+    for a, b in zip(marks, marks[1:]):
+        end = b if b == 'MAX' else (date.fromisoformat(b) - timedelta(days=1)).isoformat()
+        jobs[f'ended3-{a}'] = (f'{over} AND AREA[StudyFirstPostDate]RANGE[{a},{end}]', BASE)
+        jobs[f'verdict-{a}'] = (f'{over} AND AREA[HasResults]true AND AREA[StudyFirstPostDate]RANGE[{a},{end}]', bio_past.VERDICT_FIELDS)
     cuts = ['MIN', '2010-01-01', '2014-01-01', '2017-01-01', '2020-01-01', '2022-07-01', '2024-07-01', 'MAX']
     for a, b in zip(cuts, cuts[1:]):
         end = b if b == 'MAX' else (date.fromisoformat(b) - timedelta(days=1)).isoformat()
@@ -338,6 +367,10 @@ def main():
     print({k: len(v) for k, v in got.items()}, round(time.time() - started), '초', flush=True)
     if len(got['active']) < 5000:
         raise RuntimeError('진행 중 3상이 너무 적다 — 응답 이상으로 보고 기존 자료를 보존')
+    verdicts = {s['protocolSection']['identificationModule']['nctId']: v for key in list(got) if key.startswith('verdict-') for s in got.pop(key) if (v := bio_past.verdict(s))}
+    ended = [s for key in got if key.startswith('ended3-') for s in got[key]]
+    if len(ended) < 15000:
+        raise RuntimeError('끝난 3상이 너무 적다 — 기존 자료를 보존')
     table = company_table()
     big = {c['id'] for c in table if c.get('group') == 'bigpharma'}
     aliases = Aliases(json.loads((MANUAL / 'drug_aliases.json').read_text(encoding='utf-8')))
@@ -373,6 +406,8 @@ def main():
         if key == 'active' or key == 'closed':
             continue
         for s in group:
+            if key.startswith('ended3-') and not s.get('hasResults'):
+                continue
             found = drugs_of(s['protocolSection'].get('armsInterventionsModule', {}), aliases)
             for d in found[0]:
                 if d in names:
@@ -431,6 +466,9 @@ def main():
     comparators = {v: a for v in sorted(versus) if (a := approved(v))}
 
     now = today.isoformat()
+    past, _ = bio_build.build(OUT, ended, [r for r in rows.values() if r['ind'] and r['s'] in 'RANE'], aliases, table,
+                              SimpleNamespace(arms_of=arms_of, early_row=early_row, company_of=company_of, area_of=area_of, day=day, dump_lines=dump_lines),
+                              cached_get(args.cache), verdicts, now, args.cache)
     old_path = OUT / 'trials.json'
     old = {t['id']: t for t in json.loads(old_path.read_text(encoding='utf-8'))['trials']} if old_path.exists() else {}
     log_path = OUT / 'changes.json'
@@ -463,7 +501,7 @@ def main():
     log_path.write_text(json.dumps({'since': log['since'], 'fetched': now, 'events': log['events']}, ensure_ascii=False, separators=(',', ':')).replace('},{', '},\n{'), encoding='utf-8', newline='\n')
     live = [r for r in rows.values() if r['s'] in 'RANE']
     state = dict(head, id='state', counts={'active': len(live), 'industry': sum(r['ind'] for r in live), 'bigpharma': sum(r.get('c') in big for r in live),
-                 'closed': len(rows) - len(live), 'companies': len({r['c'] for r in live if r['ind']}), 'drugs': len(catalog), 'results': len(results)},
+                 'closed': len(rows) - len(live), 'companies': len({r['c'] for r in live if r['ind']}), 'drugs': len(catalog), 'results': len(results), 'past': past['drugs'], 'past_trials': past['trials'], 'sales': past['sales']},
                  collection_status={'ok': True, 'checked': datetime.now(KST).isoformat(timespec='minutes')})
     (OUT / 'state.json').write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n')
     print(state['counts'], round(time.time() - started), '초')

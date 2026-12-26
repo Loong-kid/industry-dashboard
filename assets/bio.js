@@ -229,6 +229,158 @@ async function drugDetail(d, trials, ctx) {
   return box;
 }
 
+/* ---------- 지난 3상 · 승인 · 매출 ---------- */
+/** 백만 달러 → 읽기 쉬운 금액. */
+export function money(v) {
+  if (v == null) return "—";
+  if (v < 100) return `${num(Math.round(v * 100))}만 달러`;
+  return `${(v / 100).toLocaleString("ko-KR", {maximumFractionDigits: v < 10000 ? 1 : 0})}억 달러`;
+}
+/** 성장률(%). 올해 누적이 있으면 지난해 같은 기간과, 없으면 마지막 두 해를 견준다. 5천만 달러가 안 되는 약은 뺀다. */
+export function growthOf(s, year = new Date().getFullYear()) {
+  if (!s || s.ls[0] < year - 2) return null; // 오래전에 공개가 끊긴 약은 견주지 않는다
+  if (s.ytd?.[1] && s.ytd[1] >= 50) return {v: (s.ytd[0] / s.ytd[1] - 1) * 100, on: `${s.ytd[2].slice(0, 4)}년 ${+s.ytd[2].slice(5, 7)}월까지`};
+  const [y, v] = s.ls, before = s.y[y - 1];
+  return before >= 50 ? {v: (v / before - 1) * 100, on: `${y}년`} : null;
+}
+export const VERDICT = {W: "유의", P: "일부만 유의", L: "유의하지 않음", N: "비열등성 시험"};
+export function outcomeText(d) {
+  if (d.o === "sold") return "시판 중";
+  if (d.o === "pulled") return "승인 뒤 판매 중단";
+  if (d.o === "missed") return "3상 유의하지 않음";
+  return "3상 유의 · 미국 · 유럽 승인 없음";
+}
+const approvedOn = d => [d.fda?.[0], d.ema?.[0]].filter(Boolean).sort()[0] || "";
+const OUTCOMES = [["", "전체"], ["sold", "시판 중"], ["pulled", "승인 뒤 판매 중단"], ["met", "3상 유의 · 승인 없음"], ["missed", "3상 유의하지 않음"]];
+export function filterPast(list, f = {}) {
+  const words = (f.query || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const out = list.filter(d => (!f.outcome || d.o === f.outcome) && (!f.area || d.a === f.area) && (!f.company || d.cn === f.company) && (!f.big || (d.s?.pk[1] || 0) >= 1000) && (!f.since || approvedOn(d) >= f.since)
+    && words.every(w => (d.hay ||= [d.k, d.b, d.cn, d.s?.co, ...(d.s?.with || []), ...(d.cd || []), ...(d.cd || []).map(conditionKo)].join(" ").toLowerCase()).includes(w)));
+  const now = d => d.s?.ls[1] || 0, by = {
+    now: (a, b) => (b.s ? b.s.ls[0] >= f.year - 1 : 0) - (a.s ? a.s.ls[0] >= f.year - 1 : 0) || now(b) - now(a),
+    peak: (a, b) => (b.s?.pk[1] || 0) - (a.s?.pk[1] || 0),
+    growth: (a, b) => (growthOf(b.s)?.v ?? -1e9) - (growthOf(a.s)?.v ?? -1e9),
+    approved: (a, b) => approvedOn(b).localeCompare(approvedOn(a)),
+    ended: (a, b) => (b.pe || "").localeCompare(a.pe || ""),
+    trials: (a, b) => (b.nt || 0) - (a.nt || 0),
+  };
+  return out.sort((a, b) => by[f.sort || "now"](a, b) || (b.nt || 0) - (a.nt || 0) || a.k.localeCompare(b.k));
+}
+const pastName = d => d.b || drugName(d.k);
+const signedPct = v => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v) >= 1000 ? num(Math.round(Math.abs(v))) : Math.abs(v).toFixed(0)}%`;
+function pastTags(d) {
+  const tags = node("span", "bio-tags"); tags.append(node("span", d.o === "sold" ? "bio-tag is-ok" : d.o === "met" ? "bio-tag is-new" : "bio-tag is-head", outcomeText(d)));
+  if (d.fda) tags.append(node("span", "bio-tag", `미국 ${d.fda[0].slice(0, 4)}`)); if (d.ema) tags.append(node("span", "bio-tag", `유럽 ${d.ema[0].slice(0, 4)}`));
+  if (d.ew) tags.append(node("span", "bio-tag", "다른 곳 승인: " + d.ew)); if (d.gen) tags.append(node("span", "bio-tag", "복제약 있음")); if (d.live) tags.append(node("span", "bio-tag", `지금 3상 ${d.live}건`));
+  return tags;
+}
+function verdictLine(d) {
+  const n = d.n || {}, bits = ["W", "P", "L", "N"].filter(k => n[k]).map(k => `${VERDICT[k]} ${n[k]}`); if (n["-"]) bits.push(`판정 자료 없음 ${n["-"]}`);
+  return d.nt ? `끝난 3상 ${d.nt}건${bits.length ? ": " + bits.join(" · ") : ""}` : "이 이름으로 끝난 기업 3상 기록 없음";
+}
+/** 연 매출 막대. 높이는 약마다 자기 최고치를 기준으로 한다. */
+function salesBars(d, y0, y1, tall) {
+  const box = node("span", tall ? "bio-cols is-tall" : "bio-cols"), max = d.s.pk[1]; box.setAttribute("role", "img");
+  box.setAttribute("aria-label", `${pastName(d)} 연 매출 ${Object.entries(d.s.y).map(([y, v]) => `${y}년 ${money(v)}`).join(", ")}`);
+  for (let y = y0; y <= y1; y++) {
+    const v = d.s.y[y], col = node("span", "bio-col"), cut = (d.s.cut || []).includes(y);
+    if (tall) col.append(node("small", "bio-colv", v == null ? "" : (v / 100).toLocaleString("ko-KR", {maximumFractionDigits: v < 1000 ? 1 : 0})));
+    if (v != null) { const b = node("i", y === d.s.pk[0] ? "is-peak" : ""); b.style.height = Math.max(2, v / max * (tall ? 78 : 100)) + "%"; col.append(b); } else if (tall && cut) col.append(node("i", "is-cut"));
+    if (tall) col.append(node("small", "bio-coly", String(y).slice(2)));
+    if (v != null || cut) tip(col, () => [`${y}년 ${v == null ? "이어 그리지 않음" : money(v)}`, v == null ? "보고한 회사가 바뀌어 일부 몫만 공개된 해다. 아래 회사별 표에는 있다." : y === d.s.pk[0] ? "지금까지 가장 많이 팔린 해" : `최고치의 ${Math.round(v / max * 100)}%`]);
+    box.append(col);
+  }
+  return box;
+}
+function pastRow(d, y0, y1, ctx) {
+  const wrap = node("div", "bio-drug"), row = node("button", "bio-row bio-past-row"); row.type = "button"; row.setAttribute("aria-expanded", "false");
+  const left = node("span", "bio-drug-name"); left.append(node("b", "", pastName(d)));
+  if (d.b && d.b.toLowerCase() !== d.k) left.append(node("small", "", d.k.length > 70 ? d.k.slice(0, 68) + "…" : d.k));
+  left.append(pastTags(d), node("small", "", [d.cn, [...new Set((d.cd || []).map(conditionKo))].join(" · ")].filter(Boolean).join(" — ")));
+  const mid = node("span", "bio-past-mid"), right = node("span", "bio-drug-meta");
+  if (d.s) {
+    const [y, v] = d.s.ls, g = growthOf(d.s); mid.append(salesBars(d, y0, y1)); right.append(node("b", "", money(v)), node("small", "", `${y}년${y < y1 - 1 ? " · 이후 미공개" : ""}`));
+    if (g) right.append(node("small", "", `${g.on} ${signedPct(g.v)}`)); if (d.s.pk[0] !== y) right.append(node("small", "", `최고 ${money(d.s.pk[1])} (${d.s.pk[0]})`));
+  } else {
+    mid.append(node("small", "", verdictLine(d))); if (d.bad) mid.append(node("small", "bio-warn", d.bad));
+    const m = d.m && Object.entries(d.m).at(-1); if (m) { right.append(node("b", "", money(m[1])), node("small", "", `미국 메디케어 지출 ${m[0]}년`)); } else right.append(node("small", "", d.fda || d.ema ? "약별 매출 자료 없음" : "매출 자료 없음"));
+  }
+  row.append(left, mid, right); const panel = node("div", "bio-panel"); panel.hidden = true;
+  row.onclick = async () => { const open = panel.hidden; panel.hidden = !open; row.setAttribute("aria-expanded", String(open)); if (open && !panel.dataset.ready) { panel.dataset.ready = "1"; panel.append(node("p", "bio-dim", "불러오는 중…")); try { panel.replaceChildren(await pastDetail(d, y0, y1, ctx)); } catch (e) { delete panel.dataset.ready; panel.replaceChildren(node("p", "bio-warn", "자료를 불러오지 못했다: " + e.message)); } } };
+  wrap.append(row, panel); return wrap;
+}
+async function pastDetail(d, y0, y1, ctx) {
+  const doc = await ctx.load("past/" + d.sh), x = doc?.drugs.find(r => r.k === d.k); if (!x) throw new Error("약 자료 없음");
+  const box = node("div", "bio-detail");
+  if (d.s) {
+    box.append(node("h4", "", "연 매출 (억 달러)"), salesBars(d, Math.min(y0, +Object.keys(d.s.y)[0]), y1, true));
+    const g = growthOf(d.s), notes = [`${d.s.co} 보고 기준`, d.s.with ? `${[pastName(d), ...d.s.with].join(" · ")} 합산` : "", g && d.s.ytd ? `${g.on} ${money(d.s.ytd[0])}, 지난해 같은 기간보다 ${signedPct(g.v)}` : ""].filter(Boolean); box.append(node("p", "bio-dim", notes.join(" · ")));
+    if (d.note) box.append(node("p", "bio-dim", d.note));
+    if (d.s.cut) box.append(node("p", "bio-dim", `빗금 친 해(${d.s.cut[0]}${d.s.cut.length > 1 ? `~${d.s.cut.at(-1)}` : ""})는 다른 회사가 자기 몫만 공개했거나 인수 첫해라 몇 달 치만 있어 이어 그리지 않았다.`));
+  }
+  if (x.sales || d.m) {
+    const ys = [...new Set([...(x.sales || []).flatMap(c => Object.keys(c.y)), ...Object.keys(d.m || {})])].sort().reverse(), {wrap, body} = table(`${pastName(d)} 회사별 매출`, ["억 달러", ...ys]); wrap.classList.add("is-tight");
+    const line = (name, sub, values, cls) => { const tr = node("tr", cls), th = node("th"); th.scope = "row"; th.append(node("span", "", name)); if (sub) th.append(node("small", "", sub)); tr.append(th, ...ys.map(y => cell("bio-num", values[y] == null ? "—" : (values[y] / 100).toLocaleString("ko-KR", {maximumFractionDigits: values[y] < 100 ? 2 : 1})))); body.append(tr); };
+    for (const c of x.sales || []) {
+      line(c.n, `${c.src === "SEC" ? "미국 SEC 공시" : "회사 실적 자료"}${c.cur !== "USD" ? ` · ${c.cur} 연평균 환산` : ""}${c.mix ? " · 여러 약을 묶어 공개" : ""}`, c.y);
+      const brands = Object.entries(c.b || {}); if (brands.length > 1) for (const [b, v] of brands) line(b, "", v, "is-sub"); if (Object.keys(c.us || {}).length) line("그중 미국", "", c.us, "is-sub");
+    }
+    if (d.m) line("미국 메디케어 지출", "정부 보험이 낸 돈 · 리베이트 빼기 전", d.m, "is-other");
+    if ((x.sales || []).length > 1) box.append(node("p", "bio-dim", "같은 약을 여러 회사가 나눠 팔면 값이 겹칠 수 있다. 그래서 회사끼리 더하지 않고 가장 크게 보고한 회사를 대표로 쓴다."));
+    box.append(wrap);
+  }
+  if (x.prod?.length) {
+    box.append(node("h4", "", "승인 기록")); const ul = node("ul", "bio-an");
+    for (const [on, brand, src, live] of x.prod) ul.append(node("li", "", `${on} ${src === "FDA" ? "미국 FDA" : "유럽 EMA"} · ${brand}${live ? "" : " · 지금은 판매 안 함"}`)); box.append(ul);
+    if (x.also?.length) box.append(node("p", "bio-dim", `같은 성분의 다른 제품(바이오시밀러 · 새 제형 등): ${x.also.join(", ")}`));
+  }
+  box.append(node("h4", "", d.nt ? `끝난 3상 ${d.nt}건${d.nt > x.trials.length ? ` 중 ${x.trials.length}건` : ""}` : "끝난 3상"), node("p", "bio-dim", d.nt ? verdictLine(d) : "이 약 이름으로 끝난 기업 주관 3상을 찾지 못했다. 2상 결과로 승인됐거나 복합제 · 옛 이름으로 등록했을 수 있다."));
+  if (d.bad) box.append(node("p", "bio-warn", "통계 칸만 보면 유의로 읽히지만 실패한 약이다: " + d.bad));
+  if (x.trials.length) {
+    const {wrap, body} = table(`${pastName(d)} 끝난 3상`, ["시험", "질환", "비교 대상", "인원", "기간", "1차 목표", "지표와 수치(원문)"]);
+    for (const t of x.trials) {
+      const tr = node("tr"), name = cell("", link(t.ac || t.id, trialUrl(t.id))); name.append(node("small", "", t.ac ? t.id : (t.t || "").slice(0, 80)));
+      const mark = cell("bio-verdict", node("span", t.v === "W" ? "bio-tag is-ok" : t.v === "L" ? "bio-tag is-head" : "bio-tag is-new", VERDICT[t.v] || (t.r ? "통계 없음" : "결과 미등록"))); if ("TSW".includes(t.s)) mark.append(node("small", "", STATUS[t.s] + (t.w ? ": " + t.w : "")));
+      const goal = cell("bio-goal", t.m || "—"); if (t.p || t.e) goal.append(node("small", "", [t.e, t.p ? `p ${/^\s*[<>=]/.test(t.p) ? t.p : "= " + t.p}` : ""].filter(Boolean).join(" · ")));
+      tr.append(name, cell("", conditionsOf(t).slice(0, 3).join(", ")), cell((t.vs || []).length ? "bio-vs" : "", comparison(t)), cell("bio-num", t.n ? num(t.n) : "—"), cell("bio-nowrap", `${monthText(t.st)} → ${monthText(t.pc)}`), mark, goal); body.append(tr);
+    }
+    box.append(wrap);
+  }
+  return box;
+}
+function yearHead(y0, y1) { const h = node("span", "bio-cols bio-cols-head"); for (let y = y0; y <= y1; y++) h.append(node("span", "bio-col", (y1 - y) % 5 ? "" : String(y))); return h; }
+function pastBoard(ctx, y0, y1) {
+  const board = node("div", "bio-board"), head = node("div", "bio-row bio-row-head bio-past-row"), rows = node("div"); head.append(node("span", "", "약"), yearHead(y0, y1), node("span", "bio-drug-meta", "최근 연 매출")); board.append(head, rows);
+  return {board, fill: list => { rows.replaceChildren(...list.map(d => pastRow(d, y0, y1, ctx))); if (!list.length) rows.append(node("p", "bio-empty", "조건에 맞는 약이 없다.")); }};
+}
+async function past(root, ctx) {
+  const doc = await ctx.load("past"); if (!doc) throw new Error("past 자료를 읽지 못했다");
+  const list = doc.drugs, c = doc.counts, y1 = doc.years[1], y0 = y1 - 14, f = {query: "", outcome: "", area: "", company: "", since: "", big: false, sort: "now", year: y1}; let limit = 30;
+  root.append(node("p", "bio-lead", `기업이 끝낸 3상 ${num(c.trials)}건을 약 하나로 묶어, 1차 목표를 넘었는지 · 승인됐는지 · 얼마나 팔렸는지를 이어 본다. 약을 누르면 연도별 매출과 시험별 결과가 나온다.`));
+  const tiles = node("div", "bio-tiles"), big = list.filter(d => (d.s?.pk[1] || 0) >= 1000), now = big.filter(d => d.s.ls[0] >= y1 - 1 && d.s.ls[1] >= 1000);
+  for (const [k, v, note] of [["시판 중인 약", c.sold, `${num(c.sales)}개는 회사 매출 공개`], ["연 10억 달러를 넘긴 약", big.length, `${y1}년에도 넘긴 약 ${now.length}개`], ["3상 유의 · 승인 없음", c.met, "미국 · 유럽 승인 기록 기준"], ["3상 유의하지 않음", c.missed, `승인 뒤 판매 중단은 ${c.pulled}개`]]) { const t = node("div", "bio-tile"); t.append(node("span", "", k), node("strong", "", num(v) + "개"), node("small", "", note)); tiles.append(t); }
+  const firms = new Map(); for (const d of list) if (d.cn) firms.set(d.cn, (firms.get(d.cn) || 0) + 1 + (d.s ? 1 : 0)); const top = [...firms].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([n]) => n).sort((a, b) => a.localeCompare(b, "ko"));
+  const set = k => v => { f[k] = v; limit = 30; draw(); }, bar = node("div", "bio-filters"), count = node("p", "bio-dim"), {board, fill} = pastBoard(ctx, y0, y1), more = button("30개 더 보기", () => { limit += 30; draw(); });
+  bar.append(search("찾기", "", set("query"), "약 · 상표 · 질환 · 회사"), select("결과", OUTCOMES, "", set("outcome")), select("질환 분야", [["", "전체"], ...AREA_ORDER.map(a => [a, a])], "", set("area")), select("회사", [["", "전체"], ...top.map(n => [n, n])], "", set("company")),
+    select("첫 승인", [["", "전체"], [`${y1 - 2}-01-01`, `${y1 - 2}년부터`], [`${y1 - 5}-01-01`, `${y1 - 5}년부터`], [`${y1 - 10}-01-01`, `${y1 - 10}년부터`]], "", set("since")), select("정렬", [["now", "최근 연 매출 많은 순"], ["peak", "최고 연 매출 많은 순"], ["growth", "매출 성장률 높은 순"], ["approved", "최근 승인한 순"], ["ended", "3상이 최근 끝난 순"], ["trials", "끝난 3상 많은 순"]], "now", set("sort")), check("연 10억 달러 넘긴 약만", false, set("big")));
+  root.append(tiles, bar, count, node("p", "bio-dim", "막대는 연 매출이고 높이는 약마다 자기 최고치가 기준이다. 진한 막대가 가장 많이 팔린 해. 1차 목표 판정은 등록된 통계값(p < 0.05)을 자동으로 읽은 것이다."), board, more);
+  function draw() { const hit = filterPast(list, f); count.textContent = `${num(hit.length)}개 · ${num(Math.min(limit, hit.length))}개 표시`; fill(hit.slice(0, limit)); more.hidden = hit.length <= limit; }
+  draw();
+}
+/** 기업 화면 아래: 이 회사가 파는 약. 펼칠 때만 불러온다. */
+function companySales(id, name, ctx) {
+  const box = node("details", "bio-month"), s = node("summary"); s.append(node("b", "", "이 회사의 지난 3상 약과 매출"), node("span", "bio-dim", "승인된 약, 연도별 매출, 실패한 3상")); box.append(s);
+  box.addEventListener("toggle", async () => {
+    if (!box.open || box.dataset.ready) return; box.dataset.ready = "1"; const wait = node("p", "bio-dim", "불러오는 중…"); box.append(wait);
+    try {
+      const doc = await ctx.load("past"), y1 = doc.years[1], hit = filterPast(doc.drugs.filter(d => d.c === id || d.cn === name), {year: y1}); let limit = 15;
+      const {board, fill} = pastBoard(ctx, y1 - 14, y1), more = button("더 보기", () => { limit += 30; draw(); }), draw = () => { fill(hit.slice(0, limit)); more.hidden = hit.length <= limit; };
+      wait.textContent = `${num(hit.length)}개. 매출 많은 순. 여러 회사가 같이 파는 약은 가장 크게 보고한 회사 쪽에만 나온다.`; box.append(board, more); draw();
+    } catch (e) { delete box.dataset.ready; wait.textContent = "자료를 불러오지 못했다: " + e.message; }
+  });
+  return box;
+}
+
 /* ---------- 기업 화면 ---------- */
 function companyView(root, id, ctx) {
   const {trials, drugs} = ctx, byId = ctx.byId, info = drugs.companies[id] || {ko: trials.find(t => t.c === id)?.cn || id};
@@ -243,7 +395,7 @@ function companyView(root, id, ctx) {
   bar.append(search("찾기", "", v => { f.query = v; draw(); }), select("질환 분야", [["", "전체"], ...areas], "", v => { f.area = v; draw(); }), select("정렬", [["count", "시험 많은 순"], ["soon", "1차 완료 가까운 순"], ["new", "최근 시작한 순"]], "count", v => { f.sort = v; draw(); }), check("승인 기록 없는 약만", false, v => { f.fresh = v; draw(); }));
   root.append(bar, legend());
   const board = node("div", "bio-board"), headRow = node("div", "bio-row bio-row-head"); headRow.append(node("span", "", "약"), axisHead(), node("span", "", "진행 중 · 다음 완료")); board.append(headRow);
-  const rows = node("div"), more = button("약 더 보기", () => { limit += 25; draw(); }); board.append(rows, more); root.append(board);
+  const rows = node("div"), more = button("약 더 보기", () => { limit += 25; draw(); }); board.append(rows, more); root.append(board, companySales(id, info.ko, ctx));
   const next = d => { const m = d.live.map(t => t.pc).filter(p => p && monthIndex(p) >= nowMonth()).sort(); return m[0] || ""; };
   function draw() {
     let shown = list.map(d => ({...d, hit: filterTrials(d.trials, {query: f.query, area: f.area})})).filter(d => d.hit.length && (!f.fresh || (!d.fda && !outsideFdaList(d.name))));
@@ -401,6 +553,13 @@ function sources(root, ctx) {
   item("빠지는 것", "미국 등록 사이트에 올리지 않은 시험은 없다. 중국 · 일본 · 유럽 · 한국(CRIS)에만 등록한 시험이 여기 해당한다. 미국 허가를 노리는 약은 거의 다 들어 있다.");
   item("약과 회사를 묶는 방법", "개발 코드명과 상품명을 등록 자료의 '다른 이름' 칸으로 이어 한 약으로 묶는다. 시험군에만 있는 약을 시험약으로, 활성 대조군에만 있는 약을 비교 대상으로 본다. 자동 분류라 드물게 틀린다. 이상하면 원문 링크로 확인하면 된다.");
   item("FDA 승인 표시", "openFDA의 의약품 승인 목록과 성분 이름을 맞춘 것이다. 그 약이 어떤 병으로든 승인된 적이 있다는 뜻이고, 지금 3상 중인 병으로 승인됐다는 뜻은 아니다. 백신 · 세포 · 유전자 치료제는 이 목록에 없어서 승인 여부를 따로 표시하지 못한다. '승인 기록 없음'은 미국 기준이라 다른 나라에서는 팔리고 있을 수 있다.");
+  const p = ctx.state.counts; if (p.past) {
+    item("지난 3상과 매출에 들어 있는 것", `기업이 끝낸 3상 ${num(p.past_trials)}건에 나온 약 가운데, 미국 FDA나 유럽 EMA에서 승인된 약과 미승인으로 확인한 약을 합쳐 ${num(p.past)}개다. 이 가운데 ${num(p.sales)}개는 회사가 공개한 약별 매출이 있다. 한 나라에서만 승인된 약은 아는 범위에서 나라를 적었다.`);
+    item("1차 목표 판정", "회사가 등록 사이트에 올린 1차 지표의 p값을 자동으로 읽었다. 0.05보다 작으면 '유의', 여러 지표 중 일부만 작으면 '일부만 유의'다. 등록된 숫자만 보므로 임상적 성공과 다를 수 있다. 비열등성 시험은 판정하지 않고, 통계가 등록되지 않은 시험은 '판정 자료 없음'이다. 옛 시험은 결과를 올릴 의무가 없어 비어 있는 경우가 많다. 유의했지만 나빠진 방향이었던 약은 찾아서 따로 고쳤다.");
+    item("승인과 판매 중단", "미국은 FDA 의약품 목록과 생물의약품 목록(백신 · 세포 · 유전자 치료제 포함), 유럽은 EMA 중앙 허가 목록이다. 유럽 나라별로만 허가된 약은 빠질 수 있다. 오리지널은 철수했어도 복제약이 팔리면 '시판 중'으로 본다.");
+    item("약별 매출", "미국에 상장한 회사는 SEC 공시(10-K · 20-F · 10-Q)의 약별 숫자를 자동으로 읽는다. 로슈 · GSK · 베링거인겔하임 · 다이이찌산쿄 · 아스텔라스 · UCB는 실적 자료에서 손으로 옮긴다. 달러가 아닌 값은 유럽중앙은행 연평균 환율로 바꿨다. 대체로 2010년대부터 있고, 비상장 회사와 일본 · 중국 · 국내 회사 다수, 바이엘은 약별 매출이 빠져 있다.");
+    item("대표 매출을 고르는 법", "여러 회사가 같은 약을 팔면 해마다 가장 크게 보고한 회사의 값을 쓴다. 더하면 같은 매출이 두 번 잡히는 약이 있기 때문이다. 그래서 지역을 나눠 파는 약은 세계 매출보다 작게 보일 수 있다. 메디케어 지출은 미국 정부 보험이 낸 돈이고 제약사가 돌려주는 리베이트를 빼기 전이라 회사 매출과 다르다.");
+  }
   item("1 · 2상 결과", "회사가 등록 사이트에 올린 수치를 그대로 옮긴다. 결과 등록은 보통 시험이 끝나고 1년 넘게 걸리고, 1상은 올리지 않아도 되는 경우가 많다. 군 이름과 지표는 영어 원문이다.");
   root.append(box);
 }
@@ -410,7 +569,7 @@ export async function mount(root, tab, load) {
   const [state, main, drugs, bench] = await Promise.all([need("state"), need("trials"), need("drugs"), need("benchmarks", false)]);
   const ctx = {state, trials: main.trials, drugs, bench, load, byId: new Map(main.trials.map(t => [t.id, t]))};
   const view = node("div", "bio"); root.append(view);
-  if (tab === "all") all(view, ctx); else if (tab === "companies") companies(view, ctx); else if (tab === "readouts") readouts(view, ctx);
+  if (tab === "all") all(view, ctx); else if (tab === "past") await past(view, ctx); else if (tab === "companies") companies(view, ctx); else if (tab === "readouts") readouts(view, ctx);
   else if (tab === "compare") compare(view, ctx); else if (tab === "changes") changes(view, ctx, await need("changes", false)); else if (tab === "sources") sources(view, ctx); else bigpharma(view, ctx);
   return state;
 }
