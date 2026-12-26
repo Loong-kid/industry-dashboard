@@ -1,0 +1,90 @@
+{
+ "note": "시판약과 3상 약의 핵심 효능 비교. 숫자는 전부 PubMed 초록에서 직접 확인했다(pmid). value=약, control=대조군, diff=대조군과의 차이(초록에 적힌 값, 없으면 비움). 시험마다 환자·기간·분석법이 달라 직접 비교가 아니다. 새 결과는 여기 한 줄을 더하면 화면에 나온다.",
+ "checked": "2026-12-26",
+ "groups": [
+  {"id":"obesity","name":"비만","area":"비만·당뇨·대사","metric":"체중 변화율","unit":"%","better":"low","control_label":"위약",
+   "why":"막대가 길수록 체중이 많이 빠진 것. 기간이 길수록 더 빠지는 경향이 있어 주수를 같이 봐야 한다.",
+   "rows":[
+    {"drug":"semaglutide","ko":"위고비","co":"노보 노디스크","dose":"2.4mg 주 1회","trial":"STEP 1","phase":"3","when":"68주","n":1961,"value":-14.9,"control":-2.4,"diff":-12.4,"pmid":"33567185"},
+    {"drug":"tirzepatide","ko":"젭바운드","co":"일라이 릴리","dose":"15mg 주 1회","trial":"SURMOUNT-1","phase":"3","when":"72주","n":2539,"value":-20.9,"control":-3.1,"pmid":"35658024"},
+    {"drug":"orforglipron","co":"일라이 릴리","dose":"36mg 먹는 약","trial":"ATTAIN-1","phase":"3","when":"72주","n":3127,"value":-11.2,"control":-2.1,"pmid":"40960239"},
+    {"drug":"retatrutide","co":"일라이 릴리","dose":"12mg 주 1회","trial":"TRIUMPH-1","phase":"3","when":"80주","n":2339,"value":-25.0,"control":-3.9,"diff":-21.0,"pmid":"42814954"},
+    {"drug":"retatrutide","co":"일라이 릴리","dose":"12mg 주 1회","trial":"2상","phase":"2","when":"48주","n":338,"value":-24.2,"control":-2.1,"pmid":"37366315"},
+    {"drug":"cagrisema","co":"노보 노디스크","dose":"2.4/2.4mg 주 1회","trial":"REDEFINE 1","phase":"3","when":"68주","n":3417,"value":-20.4,"control":-3.0,"diff":-17.3,"pmid":"40544433"},
+    {"drug":"survodutide","co":"베링거인겔하임","dose":"6.0mg 주 1회","trial":"SYNCHRONIZE-1","phase":"3","when":"76주","n":725,"value":-13.0,"control":-5.4,"pmid":"42253238"},
+    {"drug":"maridebart cafraglutide","ko":"MariTide","co":"암젠","dose":"월 1회, 최고 용량군","trial":"2상","phase":"2","when":"52주","n":465,"value":-16.2,"control":-2.5,"pmid":"40549887"},
+    {"drug":"eloralintide","co":"일라이 릴리","dose":"9mg 주 1회","trial":"2상","phase":"2","when":"48주","n":263,"value":-20,"control":-0.4,"pmid":"41207310","note":"투약을 지킨 사람 기준(효능 추정치)"},
+    {"drug":"tirzepatide","ko":"젭바운드","co":"일라이 릴리","dose":"최대 내약 용량","trial":"SURMOUNT-5","phase":"3","when":"72주","n":751,"value":-20.2,"control":-13.7,"control_label":"위고비","head":true,"pmid":"40353578"}
+   ]},
+  {"id":"ldl","name":"고지혈증 (LDL)","area":"심장·신장","metric":"LDL 콜레스테롤 변화, 위약 대비","unit":"%p","better":"low","control_label":"위약","use":"diff",
+   "why":"위약보다 LDL이 몇 % 더 떨어졌는지. 주사제가 먼저 시판됐고, 뒤이어 먹는 약이 나오고 있다.",
+   "rows":[
+    {"drug":"evolocumab","ko":"레파타","co":"암젠","dose":"주사 2주·월 1회","trial":"FOURIER","phase":"3","when":"48주","diff":-59,"pmid":"28304224"},
+    {"drug":"inclisiran","ko":"렉비오","co":"노바티스","dose":"주사 연 2회","trial":"ORION-10","phase":"3","when":"510일","n":1561,"diff":-52.3,"pmid":"32187462"},
+    {"drug":"enlicitide","co":"머크(MSD)","dose":"먹는 약","trial":"3상 (NEJM 2026)","phase":"3","when":"24주","n":2909,"value":-57.1,"control":3.0,"diff":-55.8,"pmid":"41879224"},
+    {"drug":"obicetrapib","co":"뉴암스테르담 파마","dose":"먹는 약","trial":"BROADWAY","phase":"3","when":"84일","n":2530,"value":-29.9,"control":2.7,"diff":-32.6,"pmid":"40337982"}
+   ]},
+  {"id":"lpa","name":"지단백(a)","area":"심장·신장","metric":"Lp(a) 변화, 위약 대비","unit":"%p","better":"low","control_label":"위약","use":"diff",
+   "why":"Lp(a)는 유전으로 정해지는 심장병 위험 인자다. 수치를 낮추는 것까지는 확인됐고, 심근경색이 실제로 주는지를 3상에서 보고 있다.",
+   "rows":[
+    {"drug":"lepodisiran","co":"일라이 릴리","dose":"400mg 주사","trial":"2상","phase":"2","when":"60~180일 평균","n":320,"diff":-93.9,"pmid":"40162643"},
+    {"drug":"zerlasiran","co":"사일런스","dose":"450mg 24주 간격","trial":"2상","phase":"2","when":"36주 평균","n":178,"diff":-85.6,"pmid":"39556769"},
+    {"drug":"muvalaplin","co":"일라이 릴리","dose":"240mg 먹는 약","trial":"2상","phase":"2","when":"12주","diff":-85.8,"pmid":"39556768","note":"온전한 Lp(a)를 재는 검사 기준. 다른 검사법으로는 -68.9"},
+    {"drug":"pelacarsen","co":"노바티스","dose":"20mg 주 1회","trial":"2상","phase":"2","when":"","value":-80,"control":-6,"pmid":"31893580"}
+   ]},
+  {"id":"htn","name":"고혈압 (조절 안 되는)","area":"심장·신장","metric":"수축기 혈압 변화","unit":"mmHg","better":"low","control_label":"위약",
+   "why":"이미 혈압약을 먹는데도 안 떨어지는 사람에게 더했을 때의 효과. 질레베시란만 다른 약 없이 쓴 시험이다.",
+   "rows":[
+    {"drug":"baxdrostat","co":"아스트라제네카","dose":"2mg 먹는 약","trial":"3상 (NEJM 2025)","phase":"3","when":"12주","n":796,"value":-15.7,"control":-5.8,"diff":-9.8,"pmid":"40888730"},
+    {"drug":"lorundrostat","co":"미네랄리스","dose":"50mg 먹는 약","trial":"Launch-HTN","phase":"3","when":"6주","n":1083,"value":-16.9,"control":-7.9,"diff":-9.1,"pmid":"40587141"},
+    {"drug":"zilebesiran","co":"로슈·앨나일람","dose":"300mg 주사","trial":"KARDIA-1","phase":"2","when":"3개월","n":394,"value":-10.0,"control":6.8,"diff":-16.7,"pmid":"38363577","note":"24시간 혈압 평균. 위약군 혈압이 올라 차이가 커졌다"}
+   ]},
+  {"id":"ad","name":"아토피 피부염","area":"피부·면역","metric":"피부가 거의 깨끗해진 비율 (IGA 0·1)","unit":"%","better":"high","control_label":"위약",
+   "why":"듀피젠트와 엡글리스는 16주, OX40 계열 두 약은 24주 시점이라 뒤쪽이 시간상 유리한데도 수치가 낮다.",
+   "rows":[
+    {"drug":"dupilumab","ko":"듀피젠트","co":"사노피·리제네론","dose":"2주 1회","trial":"SOLO 1","phase":"3","when":"16주","n":671,"value":38,"control":10,"pmid":"27690741"},
+    {"drug":"lebrikizumab","ko":"엡글리스","co":"일라이 릴리","dose":"2주 1회","trial":"ADvocate1","phase":"3","when":"16주","n":424,"value":43.1,"control":12.7,"pmid":"36920778"},
+    {"drug":"rocatinlimab","co":"암젠·교와기린","dose":"300mg","trial":"ROCKET-IGNITE","phase":"3","when":"24주","n":769,"value":24,"control":9,"diff":14.9,"pmid":"41314226"},
+    {"drug":"amlitelimab","co":"사노피","dose":"12주 1회","trial":"COAST-1","phase":"3","when":"24주","n":601,"value":23,"control":9,"diff":12.7,"pmid":"43112881"}
+   ]},
+  {"id":"pso","name":"건선 (먹는 약)","area":"피부·면역","metric":"피부가 거의 깨끗해진 비율 (IGA 0·1)","unit":"%","better":"high","control_label":"위약",
+   "why":"icotrokinra 3상(ICONIC-ADVANCE)은 소틱투를 직접 대조약으로 넣은 시험이다.",
+   "rows":[
+    {"drug":"deucravacitinib","ko":"소틱투","co":"BMS","dose":"하루 1회","trial":"POETYK PSO-1","phase":"3","when":"16주","value":53.6,"control":7.2,"pmid":"35820547"},
+    {"drug":"icotrokinra","ko":"아이코타이드","co":"존슨앤드존슨","dose":"하루 1회","trial":"ICONIC-LEAD","phase":"3","when":"16주","n":684,"value":65,"control":8,"pmid":"41191940"},
+    {"drug":"icotrokinra","ko":"아이코타이드","co":"존슨앤드존슨","dose":"하루 1회","trial":"ICONIC-ADVANCE 1","phase":"3","when":"16주","n":774,"value":68,"control":11,"diff":58,"pmid":"40976249"}
+   ]},
+  {"id":"uc","name":"궤양성 대장염","area":"간·소화기","metric":"증상이 사라진 비율 (임상적 관해)","unit":"%","better":"high","control_label":"위약",
+   "why":"TL1A 항체(tulisokibart · afimkibart · duvakitug)가 여러 빅파마의 3상에 올라 있다. 2상은 인원이 적어 수치가 크게 흔들린다.",
+   "rows":[
+    {"drug":"risankizumab","ko":"스카이리치","co":"애브비","dose":"1200mg","trial":"INSPIRE","phase":"3","when":"12주","n":975,"value":20.3,"control":6.2,"diff":14.0,"pmid":"39037800"},
+    {"drug":"tulisokibart","co":"머크(MSD)","dose":"정맥 주사","trial":"ARTEMIS-UC","phase":"2","when":"12주","n":135,"value":26,"control":1,"diff":25,"pmid":"39321363"},
+    {"drug":"duvakitug","co":"사노피·테바","dose":"900mg","trial":"RELIEVE UCCD","phase":"2","when":"14주","n":137,"value":48,"control":20,"diff":26,"pmid":"42462750"},
+    {"drug":"afimkibart","co":"로슈","dose":"450mg","trial":"TUSCANY-2","phase":"2","when":"14주","n":246,"value":24,"control":12,"diff":12.2,"pmid":"40706613","note":"통계적으로 유의하지 않음(p=0.064)"},
+    {"drug":"icotrokinra","co":"존슨앤드존슨","dose":"400mg 먹는 약","trial":"2상","phase":"2","when":"12주","n":252,"value":30,"control":11,"pmid":"42874103","other_use":"건선"}
+   ]},
+  {"id":"mash","name":"지방간염 (MASH)","area":"간·소화기","metric":"간 섬유화가 한 단계 이상 좋아진 비율","unit":"%","better":"high","control_label":"위약",
+   "why":"조직검사로 본 섬유화 개선. 시험마다 환자의 간 굳은 정도와 검사 시점이 다르다.",
+   "rows":[
+    {"drug":"resmetirom","ko":"레즈디프라","co":"매드리갈","dose":"100mg 먹는 약","trial":"MAESTRO-NASH","phase":"3","when":"52주","n":966,"value":25.9,"control":14.2,"pmid":"38324483"},
+    {"drug":"semaglutide","ko":"위고비","co":"노보 노디스크","dose":"2.4mg 주 1회","trial":"ESSENCE","phase":"3","when":"72주","n":800,"value":36.8,"control":22.4,"diff":14.4,"pmid":"40305708"},
+    {"drug":"pegozafermin","co":"로슈","dose":"44mg","trial":"ENLIVEN","phase":"2","when":"24주","n":222,"value":27,"control":7,"diff":20,"pmid":"37356033"},
+    {"drug":"survodutide","co":"베링거인겔하임","dose":"6.0mg 주 1회","trial":"2상","phase":"2","when":"48주","n":293,"value":34,"control":22,"pmid":"38847460"}
+   ]},
+  {"id":"igan","name":"IgA 신장병","area":"심장·신장","metric":"단백뇨 감소, 대조군 대비","unit":"%","better":"low","control_label":"위약","use":"diff",
+   "why":"소변으로 새는 단백질이 대조군보다 몇 % 더 줄었는지. 필스파리의 대조군만 위약이 아니라 기존 약(이르베사르탄)이다.",
+   "rows":[
+    {"drug":"sparsentan","ko":"필스파리","co":"트래비어","dose":"먹는 약","trial":"PROTECT","phase":"3","when":"36주","n":404,"value":-49.8,"control":-15.1,"diff":-41,"control_label":"이르베사르탄","head":true,"pmid":"37015244"},
+    {"drug":"iptacopan","ko":"파발타","co":"노바티스","dose":"먹는 약","trial":"APPLAUSE-IgAN","phase":"3","when":"9개월","n":250,"diff":-38.3,"pmid":"39453772"},
+    {"drug":"sibeprenlimab","co":"오츠카","dose":"월 1회 주사","trial":"VISIONARY","phase":"3","when":"9개월","n":320,"value":-50.2,"control":2.1,"diff":-51.2,"pmid":"41211929"},
+    {"drug":"atacicept","co":"베라 테라퓨틱스","dose":"주 1회 주사","trial":"ORIGIN 3","phase":"3","when":"36주","n":203,"value":-45.7,"control":-6.8,"diff":-41.8,"pmid":"41196369"}
+   ]},
+  {"id":"nsclc","name":"폐암 1차 (키트루다와 직접 비교)","area":"암","metric":"암이 나빠질 위험 (무진행 생존 위험비)","unit":"배","better":"low","control_label":"키트루다","use":"hr",
+   "why":"1보다 작을수록 대조약보다 낫다. 0.51이면 나빠질 위험이 49% 낮다는 뜻. 맨 위는 기준선으로, 키트루다가 항암화학요법을 이겼던 시험이다.",
+   "rows":[
+    {"drug":"pembrolizumab","ko":"키트루다","co":"머크(MSD)","dose":"단독","trial":"KEYNOTE-024","phase":"3","when":"PD-L1 50% 이상","value":10.3,"control":6.0,"hr":0.50,"lo":0.37,"hi":0.68,"control_label":"항암화학요법","pmid":"27718847"},
+    {"drug":"ivonescimab","co":"아케소·서밋","dose":"단독","trial":"HARMONi-2 (중국)","phase":"3","when":"PD-L1 양성","n":398,"value":11.1,"control":5.8,"hr":0.51,"lo":0.38,"hi":0.69,"head":true,"pmid":"40057343"},
+    {"drug":"sacituzumab tirumotecan","co":"켈룬·머크(MSD)","dose":"키트루다와 함께","trial":"OptiTROP-Lung05 (중국)","phase":"3","when":"PD-L1 양성","n":413,"control":5.7,"hr":0.35,"lo":0.26,"hi":0.47,"head":true,"pmid":"42214392"}
+   ]}
+ ]
+}

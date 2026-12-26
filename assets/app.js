@@ -265,7 +265,7 @@ function renderNav() {
   nav.innerHTML = "";
   const groups = [
     {name: "지도", ids: ["globe"]},
-    {name: "산업", ids: ["semicon", "datacenter", "power", "ess", "solar", "natgas", "oil", "shipbuilding", "shipping", "telecom", "games", "cosmetics", "entertainment", "movies", "quantum", "drone", "vrar", "bitcoin"]},
+    {name: "산업", ids: ["semicon", "datacenter", "power", "ess", "solar", "natgas", "oil", "shipbuilding", "shipping", "telecom", "bio", "games", "cosmetics", "entertainment", "movies", "quantum", "drone", "vrar", "bitcoin"]},
     {name: "시장", ids: ["momentum", "cycles", "buybacks", "capital_market", "commodities", "macro", "housing", "ppi"]},
     {name: "수급·공시", ids: ["institution", "gifts", "expansion"]},
     {name: "정책·예산", ids: ["national_budget", "darpa"]},
@@ -341,8 +341,8 @@ async function renderIndustry(options = {}) {
   // 탭별 수집 워크플로와 갱신 버튼 라벨은 refresh.js에서 정한다.
   // 테이블 전용 탭은 자체 기간 필터를 사용하므로 전역 차트 기간필터를 뺀다.
   const tableTab = (ind.id === "semicon" && state.subtab === "materials_overview") || ind.id === "gifts" || ind.id === "expansion" || ind.id === "buybacks" || ind.id === "capital_market" || (ind.id === "movies" && state.subtab === "slate") || (ind.id === "institution" && (!state.subtab || state.subtab === "domestic"));
-  document.querySelector(".refresh-wrap").style.display = (ind.id === "momentum" || ind.id === "shipbuilding" || ind.id === "institution" || ind.id === "ppi" || ind.id === "oil" || ind.id === "games" || ind.id === "telecom" || ind.id === "quantum" || ind.id === "bitcoin" || ind.id === "drone" || ind.id === "solar" || ind.id === "cosmetics" || ind.id === "entertainment" || ind.id === "movies" || ind.id === "vrar" || ind.id === "national_budget" || treasuryView || (ind.id === "datacenter" && (state.subtab === "us" || (state.subtab === "korea" && state.datacenterKoreaView === "gnc"))) || ind.id === "natgas" || (ind.id === "semicon" && (state.subtab === "cpu" || ["cleaning_summary", "cleanroom_summary", "process_chemicals", "specialty_gases", "test_components", "package_substrates", "plasma_components", "pcb_boards"].includes(state.subtab) || state.subtab?.startsWith("osat_") || state.subtab?.startsWith("equipment_"))) || tableTab) ? "" : "none";
-  document.getElementById("range-picker").style.display = tableTab || koreaHousing || irLibrary || aixtronLibrary || (ind.id === "datacenter" && ["ai_overview", "ai_overview2", "ai_companies"].includes(state.subtab)) || ind.id === "ppi" || ind.id === "games" || ind.id === "globe" || ind.id === "darpa" || ind.id === "national_budget" || treasuryView || (ind.id === "semicon" && ["gpu", "ai_asic"].includes(state.subtab)) || (oilView && ["fleet", "contracts"].includes(oilView.id)) ? "none" : "";
+  document.querySelector(".refresh-wrap").style.display = (ind.id === "bio" || ind.id === "momentum" || ind.id === "shipbuilding" || ind.id === "institution" || ind.id === "ppi" || ind.id === "oil" || ind.id === "games" || ind.id === "telecom" || ind.id === "quantum" || ind.id === "bitcoin" || ind.id === "drone" || ind.id === "solar" || ind.id === "cosmetics" || ind.id === "entertainment" || ind.id === "movies" || ind.id === "vrar" || ind.id === "national_budget" || treasuryView || (ind.id === "datacenter" && (state.subtab === "us" || (state.subtab === "korea" && state.datacenterKoreaView === "gnc"))) || ind.id === "natgas" || (ind.id === "semicon" && (state.subtab === "cpu" || ["cleaning_summary", "cleanroom_summary", "process_chemicals", "specialty_gases", "test_components", "package_substrates", "plasma_components", "pcb_boards"].includes(state.subtab) || state.subtab?.startsWith("osat_") || state.subtab?.startsWith("equipment_"))) || tableTab) ? "" : "none";
+  document.getElementById("range-picker").style.display = tableTab || koreaHousing || irLibrary || aixtronLibrary || (ind.id === "datacenter" && ["ai_overview", "ai_overview2", "ai_companies"].includes(state.subtab)) || ind.id === "ppi" || ind.id === "bio" || ind.id === "games" || ind.id === "globe" || ind.id === "darpa" || ind.id === "national_budget" || treasuryView || (ind.id === "semicon" && ["gpu", "ai_asic"].includes(state.subtab)) || (oilView && ["fleet", "contracts"].includes(oilView.id)) ? "none" : "";
   if (corporateBonds || capacityAuctions || ind.id === "cycles" || (ind.id === "housing" && state.subtab === "us")) document.querySelector(".refresh-wrap").style.display = "";
   if (ind.id === "capital_market" && state.subtab === "policy") document.querySelector(".refresh-wrap").style.display = "none";
   if (window.setRefreshLabel) window.setRefreshLabel();
@@ -382,6 +382,31 @@ async function renderIndustry(options = {}) {
       renderFootStatus(doc?.updated || "", doc?.fetched ? [{name: "증설 투자", fetched: doc.fetched}] : [], ind);
     } catch (e) { if (mySeq === renderSeq) content.append(errorCard("expansion", "investments", e.message)); }
     loading.remove(); return;
+  }
+
+  if (ind.id === "bio") {
+    const loading = document.createElement("p"); loading.className = "page-loading";
+    loading.textContent = "임상 3상 자료 불러오는 중…"; content.appendChild(loading);
+    const stage = document.createElement("div"); stage.style.display = "contents";
+    const bioTabs = document.createElement("nav");
+    bioTabs.className = "commodity-tabs"; bioTabs.setAttribute("aria-label", "바이오 화면");
+    for (const tab of ind.tabs) {
+      const a = document.createElement("a"); a.href = `#/bio/${tab.id}`; a.textContent = tab.name;
+      if (tab.id === state.subtab) { a.className = "active"; a.setAttribute("aria-current", "page"); }
+      bioTabs.appendChild(a);
+    }
+    pageTabs.appendChild(bioTabs);
+    try {
+      const bio = await import("./bio.js");
+      const doc = await bio.mount(stage, state.subtab, id => loadDoc("bio", id));
+      if (mySeq !== renderSeq) return;
+      content.appendChild(stage);
+      renderFootStatus(doc.updated, [{name: "임상 3상", fetched: doc.fetched, stale: staleDays({...doc, frequency: "daily"})}], ind);
+    } catch (e) {
+      if (mySeq === renderSeq) content.appendChild(errorCard("bio", "임상 3상", e.message));
+    }
+    loading.remove();
+    return;
   }
 
   if (ind.id === "games") {
