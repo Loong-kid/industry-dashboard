@@ -36,7 +36,8 @@ export function csvText(rows, date) {
   const quote = v => { let t = String(v ?? ''); if (/^[=+@-]/.test(t)) t = "'" + t; return `"${t.replaceAll('"', '""')}"`; };
   return '\ufeff' + [['누계 조회일', '기업·주식종류', '시장', '신고일', '시작일', '종료일', '예정금액(원)', '체결누계(원)', '금액진행률(%)', '신고수량(주)', '체결누계(주)', '수량진행률(%)', '원문'], ...rows.map(r => [date, r.corp_name, r.market, r.declared_date, r.start_date, r.end_date, r.planned_amount_krw, r.executed_amount_krw, progress(r), r.planned_shares, r.executed_shares, progress(r, 'shares'), r.decision_url])].map(row => row.map(quote).join(',')).join('\r\n');
 }
-export function render(doc) {
+export function render(doc, ratios) {
+  const byCode = new Map((ratios?.rows || []).map(r => [r.code, r]));
   const root = el('section', null, 'bb-root');
   const date = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Seoul'}).format(new Date());
   const c = doc.coverage;
@@ -55,6 +56,8 @@ export function render(doc) {
   const basis = select('진행률 기준', [['amount', '금액 기준'], ['shares', '수량 기준']]);
   const searchLabel = el('label', null, 'bb-search'); searchLabel.append(el('span', '기업·목적 검색'));
   const query = el('input'); query.type = 'search'; query.placeholder = '기업명 또는 취득 목적'; query.setAttribute('aria-label', '기업·목적 검색'); searchLabel.append(query); controls.append(searchLabel);
+  const focus = location.hash.match(/^#\/buybacks\/([0-9A-Z]{5})0$/)?.[1];
+  if (focus) {view.value = 'all'; query.value = focus;}
   const csv = el('button', 'CSV 내려받기'); csv.type = 'button'; controls.append(csv);
   const count = el('p', '', 'bb-meta'); count.setAttribute('aria-live', 'polite');
   const list = el('div', null, 'bb-list'); const pager = el('div', null, 'bb-pager');
@@ -89,6 +92,15 @@ export function render(doc) {
       const title = el('h3', `${page * pageSize + i + 1}. ${r.corp_name}`); title.append(el('span', r.market, 'bb-market'));
       const left = Math.ceil((Date.parse(r.end_date + 'T00:00:00Z') - Date.parse(date + 'T00:00:00Z')) / 864e5);
       const timing = el('span', `${r.start_date} ~ ${r.end_date} · ${left > 0 ? `D-${left}` : left === 0 ? 'D-day' : '기간 종료'}`, 'bb-timing'); header.append(title, timing); card.append(header);
+      const stock = byCode.get(r.issuer_id + '0');
+      if (stock) {
+        const info = el('div', null, 'bb-meta');
+        const href = el('a', '자사주비율 보기');
+        href.href = '#/capital_market/treasury_ratio/' + stock.code;
+        info.append(href);
+        if (stock.cancelled) info.append(' · 정기보고서 이후 보통주 소각 ' + shares(stock.cancelled) + ' (회사 전체)');
+        card.append(info);
+      }
       const p = progress(r, basis.value); const bar = el('div', null, 'bb-track');
       const fill = el('div', null, 'bb-fill'); fill.style.width = `${p == null ? 0 : Math.min(100, Math.max(0, p))}%`; bar.append(fill);
       bar.setAttribute('role', 'meter'); bar.setAttribute('aria-label', `${r.corp_name} ${basis.selectedOptions[0].textContent} 진행률`); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', String(Math.max(100, p || 0))); if (p != null) bar.setAttribute('aria-valuenow', String(p)); bar.setAttribute('aria-valuetext', p == null ? '미확인' : `${p.toFixed(2)}%`);

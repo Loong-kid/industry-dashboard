@@ -1,0 +1,33 @@
+.trr-card { font-variant-numeric: tabular-nums; }
+.trr-card .cmt-tools > span { margin-left: auto; }
+.trr-card .cmt-tools button, .trr-card .trr-source {
+  font: inherit; font-size: 12px; font-weight: 450; background: var(--tint); color: var(--accent-text);
+  padding: 5px 10px; border-radius: var(--pill); border: none; cursor: pointer; white-space: nowrap;
+}
+.trr-card .trr-warn { color: var(--warn); background: var(--neutral-tint); }
+.trr-card .trr-source::after { content: " ▾"; }
+.trr-card .trr-source[aria-expanded=true]::after { content: " ▴"; }
+.trr-scroll { max-height: 65vh; overflow: auto; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; }
+.trr-card .cmt-table { min-width: 0; table-layout: fixed; }
+.trr-card .cmt-table thead th { position: sticky; top: 0; z-index: 2; }
+.trr-card .cmt-table th:first-child { position: static; min-width: 0; max-width: none; width: 24%; border-right: 0; }
+.trr-card .cmt-table thead th:first-child { position: sticky; }
+.trr-card .cmt-table tbody th span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.trr-card .cmt-table th:nth-child(6), .trr-card .cmt-table td:nth-child(6) { width: 116px; text-align: center; }
+.trr-card .cmt-table th:nth-child(2) { width: 18%; }
+.trr-card .cmt-table tbody tr:hover { background: var(--neutral-tint); }
+.trr-value { font-size: 15px; color: var(--accent-text); font-weight: 500; }
+.trr-value i { display: block; margin-top: 4px; margin-left: auto; background: var(--accent); height: 3px; border-radius: var(--pill); }
+.trr-info { display: grid; gap: 5px; font-size: 13px; color: var(--ink-2); line-height: 1.6; word-break: keep-all; }
+.trr-method { margin-top: 10px; }
+.trr-method summary { cursor: pointer; }
+@media(max-width: 1000px) {
+  .trr-card .trr-wide, .trr-card .cmt-table thead th:is(:nth-child(3),:nth-child(4),:nth-child(5)) { display: none; }
+  .trr-card .cmt-table th:nth-child(2) { width: 29%; }
+  .trr-card .cmt-table th:first-child { width: auto; }
+  .trr-card .cmt-table th, .trr-card .cmt-table td { padding: 7px 5px; font-size: 12px; }
+  .trr-card .cmt-table th:nth-child(6), .trr-card .cmt-table td:nth-child(6) { width: 86px; }
+  .trr-card .trr-source { padding: 5px; font-size: 11px; }
+  .trr-card .cmt-tools > span { flex-basis: 100%; }
+  .trr-card .cmt-table small { font-size: 10px; }
+}

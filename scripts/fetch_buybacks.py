@@ -123,12 +123,12 @@ def declarations(s, begin, end):
     return result
 
 
-def decision_list(s, begin, end):
+def decision_list(s, begin, end, report='자기주식취득결정'):
     initial = get(s, '/disclosure/details.do', {'method': 'searchDetailsMain'})
     form = BeautifulSoup(initial, 'html.parser').find('form', id='searchForm')
     p = {i['name']: i.get('value', '') for i in form.find_all('input', type='hidden')}
     p.update(method='searchDetailsSub', forward='details_sub', currentPageSize=100, pageIndex=1,
-             fromDate=begin, toDate=end, reportNm='자기주식취득결정', marketType='', lastReport='T',
+             fromDate=begin, toDate=end, reportNm=report, marketType='', lastReport='T',
              orderMode='1', orderStat='D', business='', settlementMonth='', securities='',
              submitOblgNm='', enterprise='', kosdaqSegment='')
     rows = []
@@ -185,21 +185,8 @@ def parse_plan(html):
                 acquisition_method=section(r'6[.]취득방법', r'7[.]'))
 
 
-def fetch_plan(listing):
-    metadata = CACHE / (listing['receipt'] + '.json')
-    if metadata.exists():
-        cached = json.loads(metadata.read_text(encoding='utf-8'))
-        if cached.get('parser_version') == 3:
-            return cached
-        # Reparse the immutable original after a parser upgrade without issuing
-        # another request for every historical document.
-        body = CACHE / (cached['document_id'] + '.html')
-        if body.exists():
-            cached.update(parse_plan(body.read_text(encoding='utf-8')), parser_version=3)
-            metadata.write_text(json.dumps(cached, ensure_ascii=False), encoding='utf-8')
-            return cached
+def kind_document(receipt):
     with session() as s:
-        receipt = listing['receipt']
         viewer = get(s, '/common/disclsviewer.do', dict(method='search', acptno=receipt))
         main = BeautifulSoup(viewer, 'html.parser').find('select', id='mainDoc')
         selected = main.find('option', selected=True) if main else None
@@ -218,11 +205,28 @@ def fetch_plan(listing):
             url_file.write_text(url, encoding='utf-8')
         html = cache.read_text(encoding='utf-8') if cache.exists() else get(s, url.removeprefix(BASE))
         cache.write_text(html, encoding='utf-8')
-        result = dict(**listing, **parse_plan(html), document_id=doc, document_url=url,
-                    url=BASE + '/common/disclsviewer.do?' + urlencode(dict(method='search', acptno=receipt)),
+        return doc, url, html
+
+
+def fetch_plan(listing):
+    metadata = CACHE / (listing['receipt'] + '.json')
+    if metadata.exists():
+        cached = json.loads(metadata.read_text(encoding='utf-8'))
+        if cached.get('parser_version') == 3:
+            return cached
+        # Reparse the immutable original after a parser upgrade without issuing
+        # another request for every historical document.
+        body = CACHE / (cached['document_id'] + '.html')
+        if body.exists():
+            cached.update(parse_plan(body.read_text(encoding='utf-8')), parser_version=3)
+            metadata.write_text(json.dumps(cached, ensure_ascii=False), encoding='utf-8')
+            return cached
+    doc, url, html = kind_document(listing['receipt'])
+    result = dict(**listing, **parse_plan(html), document_id=doc, document_url=url,
+                    url=BASE + '/common/disclsviewer.do?' + urlencode(dict(method='search', acptno=listing['receipt'])),
                     content_sha256=hashlib.sha256(html.encode()).hexdigest(), parser_version=3)
-        metadata.write_text(json.dumps(result, ensure_ascii=False), encoding='utf-8')
-        return result
+    metadata.write_text(json.dumps(result, ensure_ascii=False), encoding='utf-8')
+    return result
 
 
 def attach_plan(row, plans):

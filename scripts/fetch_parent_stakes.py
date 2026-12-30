@@ -54,7 +54,7 @@ LETTERS = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (
 WORDS = {'POSCO': '포스코', 'NAVER': '네이버', 'KISCO': '키스코'}
 
 
-def market_list():
+def market_list(*, include_unpriced=False):
     """code -> name, market, close, common-stock market cap (won), listed shares, last trade time, market status."""
     stocks = {}
     for market in MARKETS:
@@ -63,9 +63,9 @@ def market_list():
             data = fetch(LIST.format(market=market), page=page, pageSize=100).json()
             for s in data['stocks']:
                 cap, close = int(s.get('marketValueRaw') or 0), float(s.get('closePriceRaw') or 0)
-                if s.get('stockEndType') == 'stock' and cap > 0 and close > 0:
+                if s.get('stockEndType') == 'stock' and (include_unpriced or (cap > 0 and close > 0)):
                     stocks[s['itemCode']] = {'name': s['stockName'], 'market': market, 'close': close, 'cap': cap,
-                                             'shares': round(cap / close), 'traded_at': s.get('localTradedAt') or '',
+                                             'shares': round(cap / close) if cap and close else None, 'traded_at': s.get('localTradedAt') or '',
                                              'status': s.get('marketStatus')}
             if page * 100 >= int(data['totalCount']):
                 break

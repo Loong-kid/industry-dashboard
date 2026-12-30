@@ -13,13 +13,13 @@ jobs:
   collect:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install requests beautifulsoup4
+      - run: pip install requests beautifulsoup4 xlrd
       - name: Validate source and matching rules
         id: precheck
         continue-on-error: true
@@ -43,12 +43,24 @@ jobs:
         if: steps.fetch.outcome == 'success'
         continue-on-error: true
         run: python -m unittest discover -s scripts -p test_buybacks.py -v
-      - name: Commit buyback snapshot only
+      - name: Validate treasury stock reconciliation
+        id: ratio_test
+        continue-on-error: true
+        run: |
+          python -m unittest discover -s scripts -p test_treasury_ratio.py -v
+          node scripts/test_treasury_ratio.cjs
+      - name: Reconcile DART shares with KIND executions and cancellations
+        id: ratio
+        if: steps.postcheck.outcome == 'success' && steps.ratio_test.outcome == 'success'
+        continue-on-error: true
+        run: python -u scripts/fetch_treasury_ratio.py
+      - name: Commit buyback snapshot and verified ratios
         if: steps.fetch.outcome == 'success' && steps.postcheck.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/buybacks/tracker.json
+          if [ "${{ steps.ratio.outcome }}" = "success" ]; then git add data/capital_market/treasury_ratio.json; fi
           git diff --cached --quiet || git commit -m "chore: refresh actual buyback progress"
           for attempt in 1 2 3; do
             git pull --rebase origin main
@@ -56,5 +68,5 @@ jobs:
           done
           exit 1
       - name: Report source or validation failure
-        if: steps.precheck.outcome == 'failure' || steps.ui.outcome == 'failure' || steps.fetch.outcome == 'failure' || steps.postcheck.outcome == 'failure'
+        if: steps.precheck.outcome == 'failure' || steps.ui.outcome == 'failure' || steps.fetch.outcome == 'failure' || steps.postcheck.outcome == 'failure' || steps.ratio_test.outcome == 'failure' || steps.ratio.outcome == 'failure'
         run: exit 1

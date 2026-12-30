@@ -100,10 +100,10 @@ class CapitalMarketTests(unittest.TestCase):
         catalog = json.loads((ROOT / "data/catalog.json").read_bytes())
         industry = next(ind for ind in catalog["industries"] if ind["id"] == "capital_market")
         self.assertEqual(industry["name"], "자본시장활성화 TF")
-        self.assertEqual([tab["id"] for tab in industry["tabs"]], ["policy", "holdings", "parent_ratio", "low_pbr", "preferred", "succession"])
+        self.assertEqual([tab["id"] for tab in industry["tabs"]], ["policy", "holdings", "parent_ratio", "low_pbr", "treasury_ratio", "preferred", "succession"])
         self.assertEqual([(section["tab"], section["indicators"]) for section in industry["sections"]],
                          [("policy", ["policy"]), ("holdings", ["watchlist"]), ("parent_ratio", ["parent_ratio"]),
-                          ("low_pbr", ["watchlist"]), ("preferred", ["preferred"]), ("succession", ["succession"])])
+                          ("low_pbr", ["watchlist"]), ("treasury_ratio", ["treasury_ratio"]), ("preferred", ["preferred"]), ("succession", ["succession"])])
         doc = json.loads(OUT.read_bytes())
         registry = json.loads(WATCHLIST.read_bytes())
         by_code = {row["code"]: row for row in doc["rows"]}

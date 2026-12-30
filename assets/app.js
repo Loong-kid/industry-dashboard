@@ -362,10 +362,10 @@ async function renderIndustry(options = {}) {
     const loading = document.createElement("p"); loading.className = "page-loading";
     loading.textContent = "자사주 실제 매입 내역을 불러오는 중…"; content.append(loading);
     try {
-      const [doc, buybacks] = await Promise.all([loadDoc("buybacks", "tracker"), import("./buybacks.js")]);
+      const [doc, buybacks, ratios] = await Promise.all([loadDoc("buybacks", "tracker"), import("./buybacks.js"), loadDoc("capital_market", "treasury_ratio")]);
       if (mySeq !== renderSeq) return;
       const err = docError("buybacks", "tracker");
-      content.append(err || !doc ? errorCard("buybacks", "tracker", err || "매입 내역을 불러오지 못했습니다.") : buybacks.render(doc));
+      content.append(err || !doc ? errorCard("buybacks", "tracker", err || "매입 내역을 불러오지 못했습니다.") : buybacks.render(doc, ratios));
       renderFootStatus(doc?.updated || "", doc?.fetched ? [{name: "자사주 매입", fetched: doc.fetched}] : [], ind);
     } catch (e) { if (mySeq === renderSeq) content.append(errorCard("buybacks", "tracker", e.message)); }
     loading.remove(); return;
@@ -518,7 +518,7 @@ async function renderIndustry(options = {}) {
       row.append(label, tabs);
       pageTabs.appendChild(row);
     } else if (!ind.groups) pageTabs.appendChild(tabs);
-    if (ind.id === "semicon" || (ind.id === "oil" && state.subtab === "coal")) {
+    if (ind.id === "semicon" || ind.id === "capital_market" || (ind.id === "oil" && state.subtab === "coal")) {
       const activeTab = tabs.querySelector('[aria-current="page"]');
       if (activeTab && tabs.scrollWidth > tabs.clientWidth) {
         const selected = activeTab.getBoundingClientRect(), bounds = tabs.getBoundingClientRect();
@@ -870,6 +870,7 @@ async function renderIndustry(options = {}) {
         : section.table_kind === "bitcoin_onchain" ? (await import("./bitcoin-onchain.js")).renderBitcoinOnchain
         : section.table_kind === "bitcoin_protocol" ? (await import("./bitcoin-protocol.js")).renderBitcoinProtocol
         : section.table_kind === "capital_market" ? doc => capitalMarketRenderer(doc, section.tab, successionQuotes, parentRatios)
+        : section.table_kind === "treasury_ratio" ? (await import("./treasury-ratio.js")).renderTreasuryRatio
         : section.table_kind === "preferred_gap" ? (preferredModule => doc => preferredModule.renderPreferred(doc, {colors: SERIES_COLORS[isDark() ? "dark" : "light"], registerChart: chart => state.charts.push(chart)}))(await import("./preferred.js"))
         : section.table_kind === "parent_ratio" ? (parentModule => doc => parentModule.renderParentRatio(doc, {colors: SERIES_COLORS[isDark() ? "dark" : "light"], registerChart: chart => state.charts.push(chart)}))(await import("./parent-ratio.js"))
         : section.table_kind === "oil_futures_curves" ? doc => oilFuturesRenderer(doc, {state, colors: SERIES_COLORS[isDark() ? "dark" : "light"], from: rangeCutoff(), to: state.range === "custom" ? state.rangeTo : null})

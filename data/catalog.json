@@ -1570,12 +1570,13 @@
       "name": "자본시장활성화 TF",
       "default_range": "all",
       "auto_collect_time": "18:55",
-      "cadence": "한국시간 매일 18:55에 국내 정규장 종가와 네이버페이 증권의 EPS·BPS·상장주식수를 수집하고, 거래소 KIND 공표 명단을 확인합니다. 상장 자회사 지분율은 DART 정기보고서가 새로 나올 때 갱신합니다. 상속·승계와 제도·입법 연혁은 공식 공시와 자료를 검토해 반영합니다.",
+      "cadence": "한국시간 매일 18:55에 국내 정규장 종가와 네이버페이 증권의 EPS·BPS·상장주식수를 수집하고, 거래소 KIND 공표 명단을 확인합니다. 자사주비율은 매일 08:20·18:40에 자사주매입과 함께 정기보고서 및 거래소 변경상장을 확인합니다. 상장 자회사 지분율은 DART 정기보고서가 새로 나올 때 갱신합니다. 상속·승계와 제도·입법 연혁은 공식 공시와 자료를 검토해 반영합니다.",
       "tabs": [
         {"id": "policy", "name": "정책·입법 연혁"},
         {"id": "holdings", "name": "지주사"},
         {"id": "parent_ratio", "name": "모회사·자회사 시총"},
         {"id": "low_pbr", "name": "KRX 저PBR 공표기업"},
+        {"id": "treasury_ratio", "name": "자사주비율"},
         {"id": "preferred", "name": "우선주"},
         {"id": "succession", "name": "상속·승계"}
       ],
@@ -1608,6 +1609,13 @@
           "type": "table",
           "table_kind": "capital_market",
           "indicators": ["watchlist"]
+        },
+        {
+          "tab": "treasury_ratio",
+          "title": "종목별 자사주 보유비율",
+          "type": "table",
+          "table_kind": "treasury_ratio",
+          "indicators": ["treasury_ratio"]
         },
         {
           "tab": "preferred",
