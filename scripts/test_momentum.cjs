@@ -21,7 +21,18 @@ const fs=require('node:fs');
   assert.equal(comparisonData(doc,['a'],{range:'custom',rangeFrom:'2027-01-01'}).dates.length,0);
   for(const market of ['us','kr']){
     const published=JSON.parse(fs.readFileSync('data/momentum/momentum_'+market+'.json','utf8'));
-    const ids=published.rows.filter(r=>r.eligible).slice(0,5).map(r=>r.id);
+    let candidates=published.rows.filter(r=>r.eligible);
+    // On a failed benchmark refresh rankings must be empty. Still exercise the full chart
+    // against the retained histories so the next scheduled refresh can recover.
+    if(published.benchmark.ok===false){
+      assert.equal(published.collection_status.ok,false);
+      assert.equal(candidates.length,0);
+      assert(published.rows.every(r=>r.status==='benchmark_error'));
+      assert.equal(comparisonData(published,[],{range:'1y'}).dates.length,0);
+      candidates=published.rows.filter(r=>r.history.length>100);
+    }
+    assert(candidates.length>0);
+    const ids=candidates.slice(0,5).map(r=>r.id);
     const chart=comparisonData(published,ids,{range:'1y'});
     assert(chart.dates.length>100);assert(chart.series.every(s=>s.values[0]===100));
     assert(chart.series.every(s=>s.values.every(v=>v===null||Number.isFinite(v))));
