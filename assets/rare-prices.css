@@ -2,7 +2,7 @@
 .rare-card .cmt-tools span { margin-left: auto; }
 .rare-card .cmt-scroll { max-height: 620px; }
 .rare-card .cmt-table { min-width: 780px; }
-.rare-card .cmt-table th:first-child { min-width: 108px; white-space: nowrap; }
+.rare-card .cmt-table th:first-child { min-width: 160px; white-space: nowrap; }
 .rare-card .cmt-table thead th { position: sticky; top: 0; z-index: 2; }
 .rare-card .cmt-table thead th:first-child { z-index: 3; }
 .rare-card .cmt-table th button { color: var(--accent-text); }
@@ -12,10 +12,19 @@
 .rare-card .cmt-table td:nth-child(2), .rare-card .cmt-table td:nth-child(3) { font-weight: 500; }
 .rare-notes { display: grid; gap: 3px; word-break: keep-all; }
 .rare-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 5px; }
+.rare-card .cmt-tools .rare-jump, .rare-card .cmt-table th .rare-jump {
+  color: var(--accent-text); background: var(--tint); font: inherit; font-size: 12px;
+  border: 0; border-radius: var(--pill); padding: 4px 9px; cursor: pointer;
+}
+.rare-card .cmt-table th .rare-jump { margin-left: 8px; float: right; }
+.rare-card .cmt-table tbody th { vertical-align: middle; line-height: 24px; }
 @media (max-width: 660px) {
+  .rare-card .cmt-table th .rare-jump { padding: 2px 5px; margin-left: 4px; font-size: 11px; }
+  .rare-card .rare-long { display: none; }
+  .rare-card .cmt-table td:nth-child(4) span { display: block; font-size: 11px; }
   .rare-card .cmt-tools select { max-width: calc(50% - 4px); padding-inline: 6px; }
   .rare-card .cmt-tools span { margin-left: 0; width: 100%; }
   .rare-card .cmt-table { min-width: 0; font-size: 12px; }
-  .rare-card .cmt-table th, .rare-card .cmt-table td { padding: 8px 5px; }
-  .rare-card .cmt-table th:first-child { min-width: 90px; }
+  .rare-card .cmt-table th, .rare-card .cmt-table td { padding: 8px 4px; }
+  .rare-card .cmt-table th:first-child { min-width: 115px; }
 }

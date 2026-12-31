@@ -821,6 +821,7 @@ async function renderIndustry(options = {}) {
       return mode === "summary" ? valuationSession.summary(ids) : valuationSession.company(ids);
     } catch (e) { return mySeq === renderSeq ? errorCard(valuationPath, valuationIndex, e.message) : null; }
   };
+  let rareCards;
   for (const section of ind.sections) {
     if (ind.tabs && section.tab !== state.subtab) continue;
     if (nestedView && section.view !== nestedView.id) continue;
@@ -852,6 +853,7 @@ async function renderIndustry(options = {}) {
       // 지주사 탭은 모회사·자회사 시총 탭의 비율을 같이 보여 준다.
       const parentRatios = capitalMarketRenderer && section.tab === "holdings" ? await loadDoc(dataIndustry, "parent_ratio") : null;
       const gncRenderer = section.table_kind === "gnc_disclosures" ? (await import("./gnc-energy.js")).renderGNCDisclosures : null;
+      const rarePrices = section.table_kind === "rare_prices" ? await import("./rare-prices.js") : null;
       const oilFuturesRenderer = section.table_kind === "oil_futures_curves" ? (await import("./oil-futures.js")).renderOilFutures : null;
       const processFamily = section.process_family ? (await import("./process-matrix.js")).filterProcessFamily : null;
       const renderer = section.table_kind === "offshore_overview" ? renderOffshoreOverview
@@ -870,7 +872,7 @@ async function renderIndustry(options = {}) {
         : section.table_kind === "bitcoin_onchain" ? (await import("./bitcoin-onchain.js")).renderBitcoinOnchain
         : section.table_kind === "bitcoin_protocol" ? (await import("./bitcoin-protocol.js")).renderBitcoinProtocol
         : section.table_kind === "capital_market" ? doc => capitalMarketRenderer(doc, section.tab, successionQuotes, parentRatios)
-        : section.table_kind === "rare_prices" ? (await import("./rare-prices.js")).renderRarePrices
+        : rarePrices ? rarePrices.renderRarePrices
         : section.table_kind === "treasury_ratio" ? (await import("./treasury-ratio.js")).renderTreasuryRatio
         : section.table_kind === "preferred_gap" ? (preferredModule => doc => preferredModule.renderPreferred(doc, {colors: SERIES_COLORS[isDark() ? "dark" : "light"], registerChart: chart => state.charts.push(chart)}))(await import("./preferred.js"))
         : section.table_kind === "parent_ratio" ? (parentModule => doc => parentModule.renderParentRatio(doc, {colors: SERIES_COLORS[isDark() ? "dark" : "light"], registerChart: chart => state.charts.push(chart)}))(await import("./parent-ratio.js"))
@@ -917,6 +919,7 @@ async function renderIndustry(options = {}) {
         const doc = processFamily && sourceDoc ? processFamily(sourceDoc, section.process_family) : sourceDoc;
         const err = docError(dataIndustry, indicatorId);
         content.appendChild(err ? errorCard(dataIndustry, indicatorId, err) : renderer(doc));
+        if (rarePrices && doc && !err) rareCards = sym => rarePrices.comparisonCards(doc, sym);
         if (doc && doc.updated > latestUpdate) latestUpdate = doc.updated;
         if (doc) collected.push({ name: doc.name || indicatorId, fetched: doc.fetched, stale: staleDays(doc) });
       }
@@ -933,6 +936,10 @@ async function renderIndustry(options = {}) {
     grid.className = "grid";
     if (section.layout === "financial") grid.classList.add("financial-grid");
     content.appendChild(grid);
+    if (section.rare_symbol && rareCards) {
+      grid.id = "rare-charts-" + section.rare_symbol;
+      for (const chart of rareCards(section.rare_symbol)) grid.appendChild(renderCard(chart, chart.id));
+    }
 
     for (const indicatorId of section.indicators) {
       const doc = await loadDoc(dataIndustry, indicatorId);

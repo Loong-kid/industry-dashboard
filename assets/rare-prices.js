@@ -14,8 +14,59 @@ export function compare(spec, issue, symbol) {
   const quote = issue.usd[symbol];
   const fob = spec.basis === "FOB" ? quote : null;
   const exw = spec.basis === "EXW" ? quote : null;
-  const gap = fob > 0 && midpoint > 0 && spec.purity === spec.komisPurity ? (fob / midpoint - 1) * 100 : null;
-  return {low, high, midpoint, fob, exw, gap};
+  const gap = fob > 0 && midpoint > 0 ? (fob / midpoint - 1) * 100 : null;
+  return {low, high, midpoint, fob, exw, gap, mismatch: spec.purity !== spec.komisPurity};
+}
+
+// Use only bulletin dates. A sparse history must not look like daily observations.
+export function comparisonCards(doc, sym) {
+  const spec = doc.specs[sym];
+  if (!spec || !names[sym]) return [];
+  const fob = spec.basis === "FOB";
+  const basis = fob ? "중국 수출 FOB" : "중국 공장 EXW";
+  const mismatch = spec.purity !== spec.komisPurity ? " (순도 다름)" : "";
+  const local = [], quotes = [], gaps = [];
+  for (const day of Object.keys(doc.history).sort()) {
+    const row = compare(spec, doc.history[day], sym);
+    if (row.midpoint != null) local.push([day, row.midpoint]);
+    const quote = fob ? row.fob : row.exw;
+    if (quote != null) quotes.push([day, quote]);
+    if (row.gap != null) gaps.push([day, row.gap]);
+  }
+  const common = {
+    frequency_label: "협회 발표일", updated: doc.updated, fetched: doc.fetched,
+    daily_axis: true, highlight_gaps: true, compact_ticks: true, strict_range: true,
+    table_scroll: true, change_mode: "none", source: "중국희토류업협회 · KOMIS · ECB",
+    description: "순도 하한은 내수 " + spec.purity + "%, " + spec.basis + " " + spec.komisPurity +
+      "%입니다. 점선은 7일 넘게 떨어진 관측값을 잇습니다."
+  };
+  const cards = [{
+    ...common, id: "rare_price_" + sym, name: names[sym] + " · 내수와 " + spec.basis + mismatch,
+    unit: "USD/kg", series: {"내수 중간값": local, [basis]: quotes},
+    default_series: ["내수 중간값", basis]
+  }];
+  if (fob) cards.push({
+    ...common, id: "rare_gap_" + sym, name: names[sym] + " · FOB 차이" + mismatch,
+    unit: "%", series: {"FOB 차이": gaps}, series_palette_slots: {"FOB 차이": 2},
+    note: "같은 날짜의 내수 중간값 대비 차이입니다. 순도·세금·인도 조건을 보정하지 않았습니다."
+  });
+  return cards;
+}
+
+function chartButton(parent, sym) {
+  const button = add(parent, "button", "차트", "rare-jump");
+  button.type = "button";
+  button.dataset.symbol = sym;
+  if (sym) button.setAttribute("aria-label", names[sym] + " 가격 차트로 이동");
+  button.onclick = () => {
+    const grid = document.getElementById("rare-charts-" + button.dataset.symbol);
+    if (!grid) return;
+    const header = document.querySelector(".dashboard-header")?.offsetHeight || 0;
+    grid.tabIndex = -1;
+    grid.focus({preventScroll: true});
+    window.scrollBy({top: grid.getBoundingClientRect().top - header - 12});
+  };
+  return button;
 }
 
 function add(parent, tag, text, cls) {
@@ -50,6 +101,7 @@ export function renderRarePrices(doc) {
   const common = dates.find(day => doc.history[day].cnyPerUsd &&
     Object.keys(doc.history[day].usd).some(sym => doc.specs[sym].basis === "FOB"));
   if (common) date.value = common;
+  const jump = chartButton(tools, "");
   const summary = add(tools, "span", "", "cmt-muted");
   const scroll = add(card, "div", "", "cmt-scroll");
   scroll.tabIndex = 0;
@@ -58,15 +110,17 @@ export function renderRarePrices(doc) {
   const head = add(add(table, "thead"), "tr");
   const first = add(head, "th");
   for (const title of ["내수 중간값", "중국 수출 FOB", "FOB 차이", "중국 공장 EXW", "내수 범위", "순도 하한 · 내수 / KOMIS"]) {
-    add(head, "th", title, "cmt-number");
+    const th = add(head, "th", "", "cmt-number");
+    if (title === "중국 수출 FOB") add(th, "span", "중국 수출 ", "rare-long");
+    th.append(title === "중국 수출 FOB" ? "FOB" : title);
   }
   const body = add(table, "tbody");
   const notes = add(card, "div", "", "cmt-muted rare-notes");
   if (common && common !== dates[0]) {
-    add(notes, "div", dates[0] + " ???? ?? ???? ? ? ????. ?? ??? ??? ???? ?? ?? ?? ??????.");
+    add(notes, "div", dates[0] + " 내수가는 날짜를 선택하면 볼 수 있습니다. 기본 화면은 환율과 수출가가 함께 있는 최근 발표일입니다.");
   }
   add(notes, "div", "중국희토류업협회 참고가 범위의 중간값을 당일 환율로 환산했습니다. FOB는 중국 항구 선적 기준이며 해외 도착가·현지 현물가와 다릅니다.");
-  add(notes, "div", "FOB 차이는 같은 날 최소 순도가 일치할 때만 (FOB ÷ 내수 중간값 − 1) × 100으로 계산합니다. 세금과 인도 조건 차이가 포함될 수 있습니다.");
+  add(notes, "div", "FOB 차이는 같은 날의 가격으로 (FOB ÷ 내수 중간값 − 1) × 100으로 계산합니다. 순도·세금·인도 조건에 따른 차이도 포함됩니다.");
   add(notes, "div", "2025년 4월 4일 수출통제 대상 원소 7종을 따로 볼 수 있습니다. 과거 내수가는 일부 발표일만 수록하며 2026년 KOMIS 자료원이 바뀌었습니다.");
   const sources = add(notes, "div", "", "rare-links");
   link(sources, "KOMIS", "https://www.komis.or.kr/Komis/RsrcPrice/MinorMetals");
@@ -77,6 +131,9 @@ export function renderRarePrices(doc) {
   function draw() {
     const series = !!names[mode.value];
     date.hidden = series;
+    jump.hidden = !series;
+    jump.dataset.symbol = mode.value;
+    if (series) jump.setAttribute("aria-label", names[mode.value] + " 가격 차트로 이동");
     first.textContent = series ? "발표일" : "산화물";
     const issue = doc.history[date.value];
     summary.textContent = "USD/kg · 내수 범위는 CNY/kg" + (series ? "" :
@@ -91,21 +148,25 @@ export function renderRarePrices(doc) {
       .filter(sym => mode.value !== "control" || controlled.has(sym)).map(sym => [date.value, sym]);
     for (const [day, sym] of rows) {
       const spec = doc.specs[sym];
-      const {low, high, midpoint, fob, exw, gap} = compare(spec, doc.history[day], sym);
+      const {low, high, midpoint, fob, exw, gap, mismatch} = compare(spec, doc.history[day], sym);
       const row = add(body, "tr");
       const name = add(row, "th");
       name.scope = "row";
       if (series) link(name, day, article(day));
       else {
-        const button = add(name, "button", names[sym] + " " + sym);
+        const button = add(name, "button", names[sym]);
+        add(button, "span", " " + sym, "rare-long");
         button.title = names[sym] + " 발표일별 비교";
         button.onclick = () => { mode.value = sym; draw(); mode.focus(); };
+        chartButton(name, sym);
       }
       const number = (text, cls = "") => add(row, "td", text, "cmt-number " + cls);
       number(fmt(midpoint));
       number(fmt(fob));
-      if (gap != null) number((gap > 0 ? "+" : "") + fmt(gap, 1) + "%", gap > 0 ? "cmt-up" : gap < 0 ? "cmt-down" : "");
-      else number(spec.basis === "FOB" && spec.purity !== spec.komisPurity ? "순도 다름" : "—", "cmt-muted");
+      if (gap != null) {
+        const cell = number((gap > 0 ? "+" : "") + fmt(gap, 1) + "%", gap > 0 ? "cmt-up" : gap < 0 ? "cmt-down" : "");
+        if (mismatch) add(cell, "span", " (순도 다름)", "cmt-muted");
+      } else number("—", "cmt-muted");
       number(fmt(exw));
       number(fmt(low) + " – " + fmt(high));
       number(spec.purity + "% / " + spec.komisPurity + "%");
