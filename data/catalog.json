@@ -1646,6 +1646,11 @@
           "description": "광물별로 가격과 국가별 생산량·매장량을 함께 표시합니다. 가격의 제품·단위와 생산량·매장량의 기준은 각 카드에서 확인하세요."
         },
         {
+          "id": "rare_earth",
+          "name": "희토류",
+          "description": "산화물 15종의 중국 내수 참고가를 KOMIS 중국 수출가(FOB 9종)·공장인도가(EXW 6종)와 비교합니다. 전체 생산량과 매장량은 산화물(REO) 환산 기준입니다."
+        },
+        {
           "id": "copper",
           "name": "구리",
           "description": "구리 가격·세계 전체 및 국가별 생산량·매장량·거래소 재고·건설 수요 지표를 함께 봅니다. USGS 세계 전체와 KOMIS 공개 국가 합계를 구분해서 표시합니다.",
@@ -1672,11 +1677,6 @@
           "name": "광산기업",
           "default_range": "all",
           "description": "글로벌 상장 광산기업 시가총액 상위 10개사 · 석탄 주력사 제외. 전사 연결 매출·영업손익·현금 CAPEX를 공시 통화와 주기로 비교합니다."
-        },
-        {
-          "id": "rare_earth",
-          "name": "희토류",
-          "description": "희토류 전체 생산량·매장량과 개별 원소의 가격입니다. 전체 물량은 산화물(REO) 환산 기준이며 개별 원소별 생산량으로 나누지 않습니다."
         },
         {
           "id": "aluminum",
@@ -2585,6 +2585,15 @@
           "view": "miners"
         },
         {
+          "title": "중국 내수·수출 가격 비교",
+          "tab": "rare_earth",
+          "type": "table",
+          "table_kind": "rare_prices",
+          "indicators": [
+            "comm_rare_prices"
+          ]
+        },
+        {
           "title": "희토류 전체 · 산화물 환산",
           "tab": "rare_earth",
           "indicators": [],
@@ -2606,7 +2615,7 @@
           ]
         },
         {
-          "title": "가돌리늄",
+          "title": "가돌리늄 · 중국 공장인도 EXW",
           "tab": "rare_earth",
           "indicators": [
             "comm_komis_gadolinium_809"
@@ -2614,7 +2623,7 @@
           "supply_note": "KOMIS 광물지도는 이 원소의 국가별 물량을 별도로 제공하지 않습니다. 희토류 전체 생산량·매장량은 이 탭 상단에서 확인하세요."
         },
         {
-          "title": "네오디뮴",
+          "title": "네오디뮴 · 중국 수출 FOB",
           "tab": "rare_earth",
           "indicators": [
             "comm_neodymium"
@@ -2622,7 +2631,7 @@
           "supply_note": "KOMIS 광물지도는 이 원소의 국가별 물량을 별도로 제공하지 않습니다. 희토류 전체 생산량·매장량은 이 탭 상단에서 확인하세요."
         },
         {
-          "title": "디스프로슘",
+          "title": "디스프로슘 · 중국 수출 FOB",
           "tab": "rare_earth",
           "indicators": [
             "comm_dysprosium"
@@ -2630,7 +2639,7 @@
           "supply_note": "KOMIS 광물지도는 이 원소의 국가별 물량을 별도로 제공하지 않습니다. 희토류 전체 생산량·매장량은 이 탭 상단에서 확인하세요."
         },
         {
-          "title": "란탄",
+          "title": "란탄 · 중국 수출 FOB",
           "tab": "rare_earth",
           "indicators": [
             "comm_komis_lanthanum_813"
@@ -2638,7 +2647,7 @@
           "supply_note": "KOMIS 광물지도는 이 원소의 국가별 물량을 별도로 제공하지 않습니다. 희토류 전체 생산량·매장량은 이 탭 상단에서 확인하세요."
         },
         {
-          "title": "루테튬",
+          "title": "루테튬 · 중국 공장인도 EXW",
           "tab": "rare_earth",
           "indicators": [
             "comm_komis_lutetium_807"
@@ -2646,7 +2655,7 @@
           "supply_note": "KOMIS 광물지도는 이 원소의 국가별 물량을 별도로 제공하지 않습니다. 희토류 전체 생산량·매장량은 이 탭 상단에서 확인하세요."
         },
         {
-          "title": "사마륨",
+          "title": "사마륨 · 중국 수출 FOB",
           "tab": "rare_earth",
           "indicators": [
             "comm_komis_samarium_804"
@@ -2654,7 +2663,7 @@
           "supply_note": "KOMIS 광물지도는 이 원소의 국가별 물량을 별도로 제공하지 않습니다. 희토류 전체 생산량·매장량은 이 탭 상단에서 확인하세요."
         },
         {
-          "title": "세륨",
+          "title": "세륨 · 중국 수출 FOB",
           "tab": "rare_earth",
           "indicators": [
             "comm_komis_cerium_802"
@@ -2662,7 +2671,7 @@
           "supply_note": "KOMIS 광물지도는 이 원소의 국가별 물량을 별도로 제공하지 않습니다. 희토류 전체 생산량·매장량은 이 탭 상단에서 확인하세요."
         },
         {
-          "title": "스칸듐",
+          "title": "스칸듐 · 중국 공장인도 EXW",
           "tab": "rare_earth",
           "indicators": [
             "comm_komis_scandium_812"
@@ -2670,7 +2679,7 @@
           "supply_note": "KOMIS 광물지도는 이 원소의 국가별 물량을 별도로 제공하지 않습니다. 희토류 전체 생산량·매장량은 이 탭 상단에서 확인하세요."
         },
         {
-          "title": "에르븀",
+          "title": "에르븀 · 중국 수출 FOB",
           "tab": "rare_earth",
           "indicators": [
             "comm_komis_erbium_810"
@@ -2678,7 +2687,7 @@
           "supply_note": "KOMIS 광물지도는 이 원소의 국가별 물량을 별도로 제공하지 않습니다. 희토류 전체 생산량·매장량은 이 탭 상단에서 확인하세요."
         },
         {
-          "title": "유로퓸",
+          "title": "유로퓸 · 중국 공장인도 EXW",
           "tab": "rare_earth",
           "indicators": [
             "comm_komis_europium_808"
@@ -2686,14 +2695,14 @@
           "supply_note": "KOMIS 광물지도는 이 원소의 국가별 물량을 별도로 제공하지 않습니다. 희토류 전체 생산량·매장량은 이 탭 상단에서 확인하세요."
         },
         {
-          "title": "이터븀",
+          "title": "이터븀 · 중국 공장인도 EXW",
           "tab": "rare_earth",
           "indicators": [
             "comm_komis_ytterbium_9005221"
           ]
         },
         {
-          "title": "이트륨",
+          "title": "이트륨 · 중국 수출 FOB",
           "tab": "rare_earth",
           "indicators": [
             "comm_komis_yttrium_805"
@@ -2701,7 +2710,7 @@
           "supply_note": "KOMIS 광물지도는 이 원소의 국가별 물량을 별도로 제공하지 않습니다. 희토류 전체 생산량·매장량은 이 탭 상단에서 확인하세요."
         },
         {
-          "title": "테르븀",
+          "title": "테르븀 · 중국 수출 FOB",
           "tab": "rare_earth",
           "indicators": [
             "comm_terbium"
@@ -2709,7 +2718,7 @@
           "supply_note": "KOMIS 광물지도는 이 원소의 국가별 물량을 별도로 제공하지 않습니다. 희토류 전체 생산량·매장량은 이 탭 상단에서 확인하세요."
         },
         {
-          "title": "프라세오디뮴",
+          "title": "프라세오디뮴 · 중국 수출 FOB",
           "tab": "rare_earth",
           "indicators": [
             "comm_praseodymium"
@@ -2717,7 +2726,7 @@
           "supply_note": "KOMIS 광물지도는 이 원소의 국가별 물량을 별도로 제공하지 않습니다. 희토류 전체 생산량·매장량은 이 탭 상단에서 확인하세요."
         },
         {
-          "title": "홀뮴",
+          "title": "홀뮴 · 중국 공장인도 EXW",
           "tab": "rare_earth",
           "indicators": [
             "comm_komis_holmium_811"

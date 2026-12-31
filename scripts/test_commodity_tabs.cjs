@@ -24,6 +24,7 @@ const valuationModule = {createSession(doc, options) {
     company(id) { valuations.push(['company', id]); return new Element(); }, destroy() {}};
 }};
 const renderCode = source.slice(source.indexOf('let renderSeq = 0;'), source.indexOf('\nfunction renderFootStatus'))
+  .replace('import("./rare-prices.js")', 'Promise.resolve({renderRarePrices: () => document.createElement("div")})')
   .replace('import(shippingValuation ? "./shipping-nav.js" : "./semicon-valuation.js")', 'Promise.resolve(valuationModule)');
 const routeCode = source.slice(source.indexOf('function route()'), source.indexOf('\nfunction setRange'));
 const api = new Function('state', 'document', 'window', 'location', 'loadDoc', 'docError', 'renderCard', 'staleDays',
@@ -31,6 +32,9 @@ const api = new Function('state', 'document', 'window', 'location', 'loadDoc', '
   state, document, {}, location, async (industry, id) => {loaded.push(id); return {name:id, updated:'2026-10-01'};},
   () => undefined, () => new Element(), () => null, () => {}, () => {}, () => new Element(), () => new Element(), () => new Element(), () => {}, () => new Element(), () => new Element(), () => new Element(), valuationModule);
 (async () => {
+  const commodities = catalog.industries.find(i => i.id === 'commodities');
+  assert.deepEqual(commodities.tabs.slice(0, 2).map(t => t.id), ['normal', 'rare_earth']);
+  assert.deepEqual(commodities.sections.filter(s => s.indicators?.includes('comm_rare_prices')).map(s => s.tab), ['rare_earth']);
   api.route();
   await api.renderIndustry();
   assert.equal(state.subtab, 'copper');

@@ -215,6 +215,18 @@ jobs:
         continue-on-error: true
         run: python scripts/fetch_mineral_prices.py
 
+      - name: 희토류 산화물 가격 기준·환산 검증
+        id: gate_rare_prices
+        continue-on-error: true
+        run: |
+          python -m unittest discover -s scripts -p test_rare_prices.py
+          node scripts/test_rare_prices.cjs
+
+      - name: 중국희토류업협회 내수 참고가·KOMIS 가격 비교
+        if: steps.gate_rare_prices.outcome == 'success'
+        continue-on-error: true
+        run: python scripts/fetch_rare_prices.py
+
       - name: 광물 관련 기업 공시·기간·통화 검증
         id: gate_mineral_companies
         continue-on-error: true

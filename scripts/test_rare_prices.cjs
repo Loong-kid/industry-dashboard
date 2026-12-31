@@ -1,0 +1,15 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const source = fs.readFileSync('assets/rare-prices.js', 'utf8');
+const {compare} = new Function(source.replaceAll('export function', 'function') + '\nreturn {compare};')();
+const spec = {basis: 'FOB', purity: '99.9', komisPurity: '99.9'};
+const issue = {cny: {Sm: [12, 16]}, usd: {Sm: 3}, cnyPerUsd: 7};
+assert.equal(compare(spec, issue, 'Sm').gap, 50);
+assert.equal(compare({...spec, purity: '99'}, issue, 'Sm').gap, null);
+assert.equal(compare(spec, {...issue, usd: {}}, 'Sm').gap, null);
+assert.equal(compare(spec, {...issue, cnyPerUsd: undefined}, 'Sm').gap, null);
+const exw = compare({...spec, basis: 'EXW'}, issue, 'Sm');
+assert.equal(exw.fob, null);
+assert.equal(exw.exw, 3);
+assert.equal(exw.gap, null);
+console.log('PASS: oxide prices by specification and delivery term');
